@@ -5,6 +5,7 @@ import { buildRotationReport, type RotationExtras } from "../scrapers/crawl/rota
 import { STORE_LIST, storeCountWord } from "../lib/stores";
 import { lisbonDate, lisbonDayMonth } from "../lib/dates";
 import { LOG_KEEP_DAYS, logsToPrune } from "./log-retention";
+import { MAX_CHARS, failedChecks } from "./check-log";
 
 /**
  * The crawl reports say what the run did, and nothing it did not (code review
@@ -108,6 +109,22 @@ export async function verifyReports(): Promise<number> {
   check("many warns: the store may have changed how it shows it", unknownAvailabilityReason(night(6)) !== null);
   check("a report from before availability was read never warns",
     unknownAvailabilityReason({ opened: 0, changed: 0, unchanged: 100, skipped: 0 }) === null);
+  console.log("\n  the nightly summary names the checks that failed (28 November 2026)");
+  const log28 = [
+    "  ok    escalate moves OK to WARN then FAIL",
+    "  FAIL  3614 verified products keep their kind   AUCHAN 755803 FOLAR TRANSMONTANO PRODUÇÃO PRÓPRIA KG: verified pao, now no kind",
+    "",
+    "1 CHECK(S) FAILED",
+  ].join("\n");
+  check("the failed check of 28 November is named, an ok line that says FAIL is not",
+    failedChecks(log28) === ": 3614 verified products keep their kind AUCHAN 755803 FOLAR TRANSMONTANO PRODUÇÃO PRÓPRIA KG: verified pao, now no kind",
+    failedChecks(log28));
+  check("no failure, nothing added", failedChecks("  ok    a\n\nall checks passed") === "");
+  const many = ["a | b", "two", "three", "four", "x".repeat(300)].map((l) => `  FAIL  ${l}`).join("\r\n");
+  const named = failedChecks(many);
+  check("three named and the rest counted, no \"|\" to break the table row",
+    named === ": a / b; two; three (and 2 more)", named);
+  check("a long line is cut", failedChecks(`  FAIL  ${"x".repeat(300)}`).length === 2 + MAX_CHARS);
   console.log("\n  the number of stores, in words, for the site (code review M11)");
   check("three stores read \"três\", four would read \"quatro\"", storeCountWord() === "três" && storeCountWord(4) === "quatro" && STORE_LIST.length === 3);
   console.log("\n  dates on the site are Lisbon days (code review M14)");

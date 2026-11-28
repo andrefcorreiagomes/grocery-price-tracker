@@ -159,7 +159,9 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // Okra. 20 October 2026.
   { id: "quiabo", label: "Quiabo", unit: "kg", heads: ["quiabo"] },
   // Not tomato paste in a tube or tin: "Tomate Duplo Concentrado". 20 October 2026.
-  { id: "tomate", label: "Tomate", unit: "kg", heads: ["tomate"], exclude: /concentrad/i },
+  // Nor "Tomate Frito", a cooked tomato sauce in a jar or carton (9 products):
+  // it is molho-tomate below. 28 November 2026.
+  { id: "tomate", label: "Tomate", unit: "kg", heads: ["tomate"], exclude: /concentrad|\btomate frit/i },
   { id: "cogumelo", label: "Cogumelo", nameOnly: true, unit: "kg", heads: ["cogumelo"] },
   // Leek is "alho francês": a different vegetable sharing garlic's head word,
   // so it is listed first and claims the names that say "francês".
@@ -514,7 +516,11 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "molho-alho", label: "Molho de alho", unit: "either", heads: ["molho"], require: /molho de alho|\balho\b/i, exclude: /\bcom molho\b|piri|pesto|soja|tomate|passata|tempero/i },
   // A teriyaki sauce labelled "BBQ KOREAN STYLE" is not barbecue sauce. 29 October 2026.
   { id: "barbecue", label: "Molho barbecue", unit: "either", heads: ["molho"], require: /barbecue|\bbbq\b/i, exclude: /\bcom molho\b|teriyaki/i },
-  { id: "molho-tomate", label: "Molho de tomate", unit: "either", heads: ["molho"], require: /\btomate\b/i, exclude: /\bcom molho\b|ketchup/i },
+  // "Tomate Frito" too (28 November 2026): 7 of 9 were fresh tomatoes, 2 tomato
+  // sauce by hand (kind-reviews.ts batch 9). Under the head "tomate" only
+  // fried tomato is sauce; a tomato paste stays nothing, as before.
+  { id: "molho-tomate", label: "Molho de tomate", unit: "either", heads: ["molho", "tomate"],
+    require: /\bmolhos?\b.*\btomate\b|\btomate\b.*\bmolhos?\b|\btomate frit/i, exclude: /\bcom molho\b|ketchup/i },
   // massa the pasta, not massa the dough
   // Ravioli and tortellini are filled fresh pasta (a sub-kind), not a kind of
   // their own. 18 October 2026.

@@ -7,6 +7,7 @@ import { prisma } from "../lib/db";
 import { fetchPage, paceFromEnv, requireCrawlerContact, secondsPerPage } from "../scrapers/http";
 import { LOG_KEEP_DAYS, pruneLogs } from "./log-retention";
 import { takeLock } from "./run-lock";
+import { failedChecks } from "./check-log";
 
 /**
  * The whole night in one command: the three crawls, then everything that
@@ -261,8 +262,9 @@ async function main() {
       if (review) note = `${review[4]} products uncertain in all kinds; ${visible?.[1] ?? "?"} in kinds shown on the site`;
     }
     if (a.script === "verify:nightly") {
-      const failed = readFileSync(r.log, "utf8").match(/(\d+) CHECK\(S\) FAILED/)?.[1];
-      note = failed ? `${failed} checks FAILED` : "all checks passed";
+      const text = readFileSync(r.log, "utf8");
+      const failed = text.match(/(\d+) CHECK\(S\) FAILED/)?.[1];
+      note = failed ? `${failed} checks FAILED${failedChecks(text)}` : "all checks passed";
     }
     if (a.script === "validate:comparisons") {
       // Not failures: kinds whose prices look odd, for Claude to check (the AI review stage).

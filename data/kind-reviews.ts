@@ -2066,6 +2066,8 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   // listed in the private notes, simplifications.md, to come back to).
   { batch: 14, store: "AUCHAN", id: "3986357", name: "FLOCOS ESPELTA RINATURA INTEGRAL BIO 500G", kind: null, why: "Rolled spelt grain for porridge, compared with toasted corn flakes at 2.1 times (the AI review, 16 November 2026); was verified as cereais." },
   { batch: 14, store: "PINGO_DOCE", id: "950020", name: "Leite UHT Magro com Coco sem Lactose", kind: null, why: "Skimmed cow's milk with coconut, not coconut milk; it was in the coconut-milk comparison." },
+  // 28 November 2026 (the owner's yes, 28 November 2026).
+  { batch: 15, store: "AUCHAN", id: "755803", name: "FOLAR TRANSMONTANO PRODUÇÃO PRÓPRIA KG", kind: "pao", why: "A bread with meats baked inside, sold by the kilo, verified as bread; Auchan moved it on 28 November 2026 from its bread shelf (pão-fresco-e-broa) to its traditional-pastry shelf, the name does not say pão, so it was read as no kind and the nightly check of verified kinds failed." },
 ];
 
 /**

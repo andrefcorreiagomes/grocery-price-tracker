@@ -149,6 +149,9 @@ export const REVIEWED_TIN_WEIGHTS: ReviewedTinWeight[] = [
   { batch: 1, store: "PINGO_DOCE", id: "978190", name: "Atum Posta em Tomate", shows: 0.072, is: "drained", why: "a drained weight of tuna: tins that label both are 110-120 g full and 72-90 g drained (385 g full, 270 g drained; 200 g full, 130 g drained)" },
   { batch: 1, store: "PINGO_DOCE", id: "978191", name: "Atum Posta em Azeite", shows: 0.072, is: "drained", why: "a drained weight of tuna: tins that label both are 110-120 g full and 72-90 g drained (385 g full, 270 g drained; 200 g full, 130 g drained)" },
   { batch: 1, store: "PINGO_DOCE", id: "989428", name: "Lula Recheada", shows: 0.073, is: "drained", why: "stuffed squid tins are 115 g full, 72-73 g drained" },
+  // Batch 2, 28 November 2026 (the owner's yes): from the 56 rows checked on the
+  // stores' pages on 27 November.
+  { batch: 2, store: "CONTINENTE", id: "8061421", name: "Atum Posta em Óleo Vegetal Continente", shows: 0.65, is: "full", why: "its page gives only \"emb. 650 gr\", the size of the pack; large tuna tins that label both are 385 g full, 270 g drained, so 650 g is the full weight. It was compared as drained with Auchan's and Pingo Doce's 270 g drained tins" },
 ];
 
 export function reviewedTinWeight(store: string, id: string, packageSize: number | null): ReviewedTinWeight | null {

@@ -106,6 +106,19 @@ export interface SubKind {
 
 const s = (id: string, label: string, match: RegExp): SubKind => ({ id, label, match });
 
+/**
+ * The kinds where gluten is normally an ingredient (wheat, barley, rye, or oats
+ * milled with them), so that "sem glúten" names a different product; the label
+ * "sem-gluten" applies only to these. 28 November 2026.
+ */
+export const GLUTEN_KINDS = [
+  "pao", "tortilha", "pao-ralado", "tosta", "massa", "cereais", "farinha", "aveia", "cuscuz", "bulgur",
+  "bolacha", "bolo", "croissant", "tarte", "pastel-nata", "panqueca",
+  "pizza", "lasanha", "refeicao", "quiche", "empada", "rissol", "croquete", "pastel-bacalhau", "folhado", "sande", "sopa-instantanea",
+  "douradinho", "filete-panado", "delicias-do-mar", "hamburguer", "nugget", "almondega", "salsicha", "alheira", "farinheira",
+  "molho-soja", "bechamel", "cerveja", "bebida-cereais",
+];
+
 // Plant-based meat substitutes, by the words and brands the three chains use.
 // 29 October 2026.
 const PLANT = /vegetal|vegetarian|vegan|\bveg\b|veggie|\bveg in\b|\bsoja\b|heura|beyond|seitan|tofu|green cuisine|garden gourmet|alterveg|linda mccartney|revolugreen|vegplanet|vegalia|wheaty|veggis|cem porcento|proteina vegetal/;
@@ -319,7 +332,11 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   cereais: [
     s("granola", "Granola e muesli", /granola|muesli/), // x1.21
     s("flocos", "Flocos e corn flakes", /floco|corn ?flakes/), // x0.76
-    s("infantis", "Infantis e com chocolate", /chocolate|choco|\bmel\b|crianca|infantil|kids|chocapic|estrelitas|nesquik/), // x0.90
+    // "Cacau" is chocolate too (28 November 2026): Auchan's "CEREAIS ... RECHEADOS
+    // CACAU E AVELÃS" had no sub-kind. Not porridge, Nestum, fitness, protein or
+    // "super pequeno-almoço" mixes, which are not children's chocolate cereals.
+    s("infantis", "Infantis e com chocolate",
+      /chocolate|choco|\bmel\b|crianca|infantil|kids|chocapic|estrelitas|nesquik|^(?!.*(\bpapas?\b|nestum|fitness|protei|pequeno.?almoco)).*\bcacau\b/), // x0.90
   ],
   farinha: [
     s("trigo", "Trigo", /trigo|\bt\d{2,3}\b/), // x0.50
@@ -351,7 +368,10 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   chourico: [
     s("corrente", "Corrente", /corrente/), // x0.49
     // Blood sausage was the cheapest meat chouriço. 21 October 2026.
-    s("sangue", "De sangue", /sangue/),
+    // "Chouriço mouro" is a blood chouriço: Pingo Doce's 989964 lists pig's blood
+    // among its ingredients (its page, opened 27 November 2026); 11 products, all
+    // filed as meat chouriço (28 November 2026).
+    s("sangue", "De sangue", /sangue|\bmouro\b/),
     s("carne", "De carne", /./), // x1.04
   ],
   // Half-fat butter was the cheapest butter at Auchan. Salted and unsalted
@@ -435,7 +455,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   // was in the own-brand row against baking powder at a third of its price.
   // 29 October 2026.
   fermento: [
-    s("padeiro", "De padeiro", /padeiro|levedura|fermento biologico/),
+    // Fermipan is a brand of dry baker's yeast: Auchan's "FERMENTO FERMIPAN 44G"
+    // was compared with baking powder (28 November 2026).
+    s("padeiro", "De padeiro", /padeiro|levedura|fermento biologico|fermipan/),
     s("po", "Em pó", /./),
   ],
   feijao: [
@@ -494,7 +516,10 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   ],
   lasanha: [
     s("peixe", "De peixe", /salmao|bacalhau|atum|peixe|marisco|camarao/),
-    s("vegetal", "Vegetariana", /vegetal|vegetarian|vegan|legumes|espinafre|ricot|beringela|cogumelo/),
+    // "Vegetais" and "veggie" too: Continente's and Pingo Doce's "Lasanha de
+    // Vegetais" and Auchan's "LASANHA AUCHAN VEGGIE" were meat lasagnas (28
+    // November 2026; "vegetal" does not match "vegetais").
+    s("vegetal", "Vegetariana", /vegetal|vegetais|vegetarian|vegan|veggie|legumes|espinafre|ricot|beringela|cogumelo/),
     s("carne", "De carne", /./),
   ],
   fiambre: [
@@ -602,7 +627,10 @@ export const LABELS: Label[] = [
   },
   // At the start of a word: "perfumado" (Thai fragrant rice) is not smoked.
   // 21 October 2026.
-  { id: "fumado", label: "Fumado", match: /\b(de)?fumad/ },
+  // Not bacon (the owner's yes, 28 November 2026): nearly all bacon is smoked,
+  // and only the names say so unevenly - Continente in 16 of 29, Auchan in 2 of
+  // 26 - so the label split the same product by how a store writes its names.
+  { id: "fumado", label: "Fumado", match: /\b(de)?fumad/, notKinds: ["bacon"] },
   // Not "frutos secos" (nuts), which names a whole aisle.
   { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/ },
   // Forms compared apart (the user's decision, 29 October 2026): a whole 8.5 kg
@@ -663,7 +691,15 @@ export const LABELS: Label[] = [
   // Pingo Doce sells its lactose-free milk as "... Livre" - but "Ovos de Ar
   // Livre" are free-range eggs. 21 October 2026.
   { id: "sem-lactose", label: "Sem lactose", match: /sem lactose|lactose free|(?<!\bar )\blivre\b/, categories: ["laticinios"] },
-  { id: "sem-gluten", label: "Sem glúten", match: /sem gluten|gluten free/ },
+  // Gluten-free only where gluten is normally an ingredient (the owner's yes, 28
+  // November 2026): a gluten-free loaf is another product, a gluten-free ketchup
+  // is ordinary ketchup, and the label split it from ketchup that never had any.
+  // Measured on the 28 November data, products on sale: 628 in 63 kinds carried
+  // it; it stays on 440 in 29 (435 in these kinds, 5 oat drinks). Oat drinks only
+  // among plant drinks: oats are often grown and milled with wheat, soy and
+  // almond never hold gluten.
+  { id: "sem-gluten", label: "Sem glúten", match: /sem gluten|gluten free/, kinds: GLUTEN_KINDS },
+  { id: "sem-gluten", label: "Sem glúten", match: /aveia.*(sem gluten|gluten free)|(sem gluten|gluten free).*aveia/, kinds: ["bebida-vegetal"] },
   {
     // The Iberian black pig (Alentejano in Portugal, Ibérico in Spain): the same
     // cut costs 1.9 to 4 times more. Measured 18 October 2026.

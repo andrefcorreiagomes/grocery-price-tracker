@@ -328,6 +328,11 @@ function verifyFoodTypes(): number {
   is("Massa de Alho", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Outros Molhos e Temperos", null);
   // tomato paste is neither fresh tomato nor pulp: no kind yet
   is("TOMATE DUPLO CONCENTRADO MUTTI TUBO 130G", "AUCHAN", "alimentação/mercearia/polpas,-caldos-e-temperos/polpa-tomate", null);
+  // Fried tomato is a tomato sauce (the owner's yes, 28 November 2026).
+  is("TOMATE FRITO HEINZ  350(210)G", "AUCHAN", "alimentação/mercearia/polpas,-caldos-e-temperos/polpa-tomate", "molho-tomate");
+  is("Tomate Frito", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Polpas e Concentrados", "molho-tomate");
+  is("Molho de Tomate com Manjericão Continente", "CONTINENTE", "Mercearia/Molhos", "molho-tomate");
+  is("Tomate Cherry Continente", "CONTINENTE", "Frutas e Legumes/Legumes/Tomate", "tomate");
   is("PÃO LÓ OVAR IGP 500 GR", "AUCHAN", "produtos-frescos/pastelaria/bolos-embalados", "bolo");
   is("Cebola Frita Crocante", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Especiarias e Ervas Aromaticas", null);
   is("AMEIXA D? ELVAS FRASCO 500G", "AUCHAN", "alimentação/mercearia/cremes,-compotas-e-mel/compotas", null);
@@ -1295,6 +1300,34 @@ function verifyFoodTree(): number {
     labelsOf("douradinho", "Douradinhos de Salmão").includes("salmao") && !labelsOf("douradinho", "Douradinhos de Peixe Continente").includes("salmao") &&
     labelsOf("pepino", "PEPINO DOCE 200G").includes("mini") && labelsOf("pepino", "Mini Pepino").includes("mini") && !labelsOf("pepino", "Pepino Continente").includes("mini") &&
     labelsOf("azeitona", "AZEITONAS KALAMATA DÍMITRA KG").includes("kalamata") && !labelsOf("azeitona", "Azeitona Verde Continente").includes("kalamata"));
+  // The owner's yes of 28 November 2026, from the 56 rows checked on the stores' pages.
+  check("gluten-free only where gluten is normally an ingredient: bread and oat drinks yes, ketchup, chocolate and soy drinks no",
+    labelsOf("pao", "Pão de Forma sem Glúten Schär").includes("sem-gluten") && labelsOf("massa", "Esparguete sem Glúten Continente").includes("sem-gluten") &&
+    labelsOf("bebida-vegetal", "BEBIDA AVEIA MONSOY AVEIA SEM GLÚTEN BIO 1 L").includes("sem-gluten") &&
+    !labelsOf("bebida-vegetal", "BEBIDA SOJA UHT AUCHAN SEM GLÚTEN 1L").includes("sem-gluten") &&
+    !labelsOf("ketchup", "Ketchup sem Glúten Heinz").includes("sem-gluten") &&
+    !labelsOf("chocolate", "Tablete de Chocolate Negro sem Glúten Nestlé").includes("sem-gluten") &&
+    !labelsOf("iogurte", "IOGURTE AUCHAN LÍQUIDO MORANGO SEM GLÚTEN 1KG").includes("sem-gluten"));
+  check("bacon is never split by \"smoked\"; other foods still are",
+    !labelsOf("bacon", "Bacon Fumado em Cubos Continente").includes("fumado") && labelsOf("salmao", "Salmão Fumado Fatiado").includes("fumado"));
+  check("Fermipan is baker's yeast, baking powder stays baking powder",
+    subKindOf("fermento", "FERMENTO FERMIPAN 44G") === "padeiro" && subKindOf("fermento", "FERMENTO ROYAL 80G") === "po");
+  check("vegetable and veggie lasagnas are vegetarian, bolognese is meat",
+    subKindOf("lasanha", "Lasanha de Vegetais Continente") === "vegetal" && subKindOf("lasanha", "LASANHA AUCHAN VEGGIE 400 G") === "vegetal" &&
+    subKindOf("lasanha", "Lasanha Bolonhesa Continente") === "carne");
+  check("cocoa cereals are chocolate cereals, but not porridge, Nestum, fitness or protein cereals",
+    subKindOf("cereais", "CEREAIS SEM GLÚTEN AUCHAN RECHEADOS CACAU E AVELÃS 375G") === "infantis" &&
+    subKindOf("cereais", "CEREAIS AROS AVEIA AUCHAN COM CACAU 400G") === "infantis" &&
+    subKindOf("cereais", "PAPAS DE AVEIA ORIGENS BIO BANANA E CACAU 300G") === null &&
+    subKindOf("cereais", "Nestum Pro Cacau") === null &&
+    subKindOf("cereais", "Cereais Fitness Proteína com Trigo, Aveia, Quinoa e Cacau") === null &&
+    subKindOf("cereais", "Super Pequeno-Almoço de Cacau e Canela") === null &&
+    subKindOf("cereais", "GRANOLA CEM PORCENTO CACAU SEM AÇÚCAR ADICIONADO 350G") === "granola");
+  check("chouriço mouro is a blood chouriço",
+    subKindOf("chourico", "Chouriço Mouro do Fundão") === "sangue" && subKindOf("chourico", "CHOURIÇO MOURO MINHO FUMEIRO 190 G") === "sangue" &&
+    subKindOf("chourico", "Chouriço de Carne Continente") === "carne");
+  const tuna650 = REVIEWED_TIN_WEIGHTS.find((e) => e.store === "CONTINENTE" && e.id === "8061421");
+  check("Continente's 650 g tuna tin is judged a full weight", tuna650?.is === "full" && reviewedTinWeight("CONTINENTE", "8061421", 0.65) === tuna650);
   check("pork belly apart from pork ribs",
     subKindOf("porco", "Entremeada com Osso Continente") === "entremeada" && subKindOf("porco", "Entremeada de Porco com Entrecosto") === "entremeada" &&
     subKindOf("porco", "Tiras de Entrecosto de Porco Continente") === "entrecosto" && subKindOf("porco", "COSTELA DE PORCO AUCHAN KG") === "entrecosto");
