@@ -365,7 +365,10 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "polvo", label: "Polvo", unit: "kg", heads: ["polvo"] },
   { id: "douradinho", label: "Douradinho", unit: "kg", heads: ["douradinho"] },
   { id: "pota", label: "Pota", unit: "kg", heads: ["pota"], exclude: /\bikroff\b/i },
-  { id: "choco", label: "Choco", unit: "kg", heads: ["choco"], exclude: /chocolate/i },
+  // Not Auchan's "CHOCO POWER" cereal nor Pingo Doce's Milka "Choco Croissant"
+  // (the owner's yes, 29 November 2026; these 3 were the only cuttlefish-filed
+  // products to change, of 47,760 on sale on 28 November).
+  { id: "choco", label: "Choco", unit: "kg", heads: ["choco"], exclude: /chocolate|croissant|\bpower\b/i },
   { id: "ameijoa", label: "Amêijoa", unit: "kg", heads: ["ameijoa"] },
   { id: "dourada", label: "Dourada", unit: "kg", heads: ["dourada"] },
   { id: "robalo", label: "Robalo", unit: "kg", heads: ["robalo"] },

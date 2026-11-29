@@ -333,6 +333,14 @@ function verifyFoodTypes(): number {
   is("Tomate Frito", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Polpas e Concentrados", "molho-tomate");
   is("Molho de Tomate com Manjericão Continente", "CONTINENTE", "Mercearia/Molhos", "molho-tomate");
   is("Tomate Cherry Continente", "CONTINENTE", "Frutas e Legumes/Legumes/Tomate", "tomate");
+  // A cereal and a croissant whose names start with "choco" are not cuttlefish
+  // (the owner's yes, 29 November 2026); cuttlefish still is.
+  is("CHOCO POWER CEM PORCENTO SEM GLÚTEN E SEM AÇÚCAR ADICIONADOS 250G", "AUCHAN", "alimentação/mercearia/cereais-e-barras/flocos-cereais", "cereais");
+  check("Pingo Doce's Milka \"Choco Croissant\" is not cuttlefish",
+    classifyFoodType("Choco Croissant", "PINGO_DOCE", "Mercearia/Pao e Bolos Embalados/Bolos e Tortas") !== "choco");
+  is("CHOCO KG", "AUCHAN", "produtos-frescos/peixaria/peixe-fresco", "choco");
+  is("Chocos Limpos Ultracongelados Continente", "CONTINENTE", "Peixaria/Polvo e Lula/Choco", "choco");
+  is("Choco Fresco", "PINGO_DOCE", "Peixaria/Polvo Lula Pota e Choco/Fresco", "choco");
   is("PÃO LÓ OVAR IGP 500 GR", "AUCHAN", "produtos-frescos/pastelaria/bolos-embalados", "bolo");
   is("Cebola Frita Crocante", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Especiarias e Ervas Aromaticas", null);
   is("AMEIXA D? ELVAS FRASCO 500G", "AUCHAN", "alimentação/mercearia/cremes,-compotas-e-mel/compotas", null);
@@ -1326,6 +1334,25 @@ function verifyFoodTree(): number {
   check("chouriço mouro is a blood chouriço",
     subKindOf("chourico", "Chouriço Mouro do Fundão") === "sangue" && subKindOf("chourico", "CHOURIÇO MOURO MINHO FUMEIRO 190 G") === "sangue" &&
     subKindOf("chourico", "Chouriço de Carne Continente") === "carne");
+  // The owner's yes of 29 November 2026.
+  check("a spring-vegetable or cheese lasagna is vegetarian, unless it names a meat",
+    subKindOf("lasanha", "LASANHA GIOVANNI PRIMAVERA 350G") === "vegetal" && subKindOf("lasanha", "Lasanha de Queijo Continente") === "vegetal" &&
+    subKindOf("lasanha", "Lasanha de Fiambre e Queijo") === "carne" && subKindOf("lasanha", "Lasanha Bolonhesa com Queijo") === "carne" &&
+    subKindOf("lasanha", "Lasanha de Frango Continente") === "carne");
+  check("sugar in sachets or sticks is apart from bags",
+    labelsOf("acucar", "AÇUCAR MASCAVADO AUCHAN EM SAQUETAS 50 UN 200 G").includes("saquetas") &&
+    labelsOf("acucar", "Açúcar Branco 200 Sticks Continente").includes("saquetas") && labelsOf("acucar", "Açúcar Branco 125 Saquetas Sidul").includes("saquetas") &&
+    !labelsOf("acucar", "AÇUCAR AUCHAN AMARELO 1 KG").includes("saquetas") && !labelsOf("acucar", "Açúcar Branco Continente").includes("saquetas"));
+  check("red banana apart from ordinary banana",
+    subKindOf("banana", "BANANA VERMELHA KG") === "vermelha" && subKindOf("banana", "Banana Continente") === "banana" &&
+    subKindOf("banana", "BANANA DA MADEIRA KG") === "madeira");
+  const seeds = { name: "Sementes de Girassol", labels: null, unit: "kg", packageSize: 0.2, fullWeight: null, fullWeightSource: null, drainedWeight: 2.8, drainedWeightSource: "page" };
+  const seedRow = tinRow([seeds, { ...seeds, name: "Sementes de Girassol Continente", drainedWeight: null, drainedWeightSource: null }]);
+  check("a drained weight larger than the whole pack is ignored: Pingo Doce's 200 g seeds \"Escorrido 2800g\" are compared at 200 g",
+    seedRow.rows[0].packageSize === 0.2 && seedRow.basis === null);
+  const sardines = tinRow([tin("Sardinhas em Tomate", 0.084, { drained: 0.085 }), tin("B", 0.084, { drained: 0.084 })]);
+  check("a drained weight within 2% of the pack is kept (Pingo Doce's 84 g sardines labelled 85 g)",
+    sardines.basis === "drained" && sardines.rows[0].packageSize === 0.085);
   const tuna650 = REVIEWED_TIN_WEIGHTS.find((e) => e.store === "CONTINENTE" && e.id === "8061421");
   check("Continente's 650 g tuna tin is judged a full weight", tuna650?.is === "full" && reviewedTinWeight("CONTINENTE", "8061421", 0.65) === tuna650);
   check("pork belly apart from pork ribs",

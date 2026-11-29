@@ -476,6 +476,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   // other product, so nothing that was compared before becomes "Outros".
   banana: [
     s("madeira", "Banana da Madeira", /madeira/), // Auchan's at 3.19/kg against ordinary at 1.19
+    // Auchan's red banana (7.99/kg) was its own-brand banana against ordinary
+    // ones at 1.19, 6.71 times (the owner's yes, 29 November 2026).
+    s("vermelha", "Banana vermelha", /vermelh/),
     s("banana", "Banana", /./),
   ],
   coco: [
@@ -519,7 +522,11 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     // "Vegetais" and "veggie" too: Continente's and Pingo Doce's "Lasanha de
     // Vegetais" and Auchan's "LASANHA AUCHAN VEGGIE" were meat lasagnas (28
     // November 2026; "vegetal" does not match "vegetais").
-    s("vegetal", "Vegetariana", /vegetal|vegetais|vegetarian|vegan|veggie|legumes|espinafre|ricot|beringela|cogumelo/),
+    // "Primavera" and "queijo" too, unless a meat is named (the owner's yes, 29
+    // November 2026): Auchan's "LASANHA GIOVANNI PRIMAVERA" carries the barcode
+    // of Rana's vegetable and hummus lasagna; Continente's "Lasanha de Queijo"
+    // has no ingredient list on its page (the private notes, 8.62 and 8.63).
+    s("vegetal", "Vegetariana", /vegetal|vegetais|vegetarian|vegan|veggie|legumes|espinafre|ricot|beringela|cogumelo|^(?!.*(bolonhes|carne|frango|vitela|porco|novilho|peru|fiambre|presunto|bacon|chourico|barbecue)).*(primavera|queijo)/),
     s("carne", "De carne", /./),
   ],
   fiambre: [
@@ -726,4 +733,9 @@ export const LABELS: Label[] = [
   // Kalamata olives (3) apart from ordinary green or black ones: Auchan's deli
   // Kalamata was 3.76 times Continente's green olives.
   { id: "kalamata", label: "Kalamata", match: /kalamata/, kinds: ["azeitona"] },
+  // Sugar in single sachets or sticks (17 on sale at the three chains, 28
+  // November 2026) apart from bags: with Auchan's brown-sugar bags out of stock,
+  // its 50 sachets were its own-brand brown sugar, 5.34 times the bags (the
+  // owner's yes, 29 November 2026).
+  { id: "saquetas", label: "Saquetas e sticks", match: /saquetas?\b|\bsticks?\b/, kinds: ["acucar"] },
 ];

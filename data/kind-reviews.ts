@@ -2068,6 +2068,9 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   { batch: 14, store: "PINGO_DOCE", id: "950020", name: "Leite UHT Magro com Coco sem Lactose", kind: null, why: "Skimmed cow's milk with coconut, not coconut milk; it was in the coconut-milk comparison." },
   // 28 November 2026 (the owner's yes, 28 November 2026).
   { batch: 15, store: "AUCHAN", id: "755803", name: "FOLAR TRANSMONTANO PRODUÇÃO PRÓPRIA KG", kind: "pao", why: "A bread with meats baked inside, sold by the kilo, verified as bread; Auchan moved it on 28 November 2026 from its bread shelf (pão-fresco-e-broa) to its traditional-pastry shelf, the name does not say pão, so it was read as no kind and the nightly check of verified kinds failed." },
+  // 29 November 2026 (the owner's yes, 29 November 2026).
+  { batch: 16, store: "PINGO_DOCE", id: "995760", name: "Choco Croissant", kind: "croissant", why: "A Milka chocolate croissant, 50 g, filed as cuttlefish by its first word; once cuttlefish refuses \"croissant\" its cakes shelf made it a cake. Auchan's same Milka croissants (\"CROISSANTS MILKA CHOCOLATE 50G\") are croissants." },
+  { batch: 16, store: "PINGO_DOCE", id: "1002003", name: "Choco Croissant de Baunilha", kind: "croissant", why: "The vanilla Milka croissant, 50 g; as above (Auchan's \"CROISSANTS MILKA BAUNILHA 50G\")." },
 ];
 
 /**
