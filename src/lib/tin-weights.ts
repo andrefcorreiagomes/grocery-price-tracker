@@ -132,16 +132,22 @@ export function weightNote(basis: Basis, source: string | null | undefined): str
  * page says why. Every other product is passed through untouched.
  */
 /**
- * A drained weight larger than the whole pack (beyond sameWeight's 2%) cannot
- * be: it is the store's typing error. Pingo Doce's 200 g "Sementes de Girassol"
- * page says "Escorrido 2800g", and the seeds were compared at 0.45 EUR/kg, 13.89
- * times below the others (15 products had one on 28 November 2026; the owner's
- * yes, 29 November). The store's figure stays in the database; the comparisons
- * do not use it. The 2% keeps Pingo Doce's 84 g sardine tins labelled 85 g.
+ * A drained weight at least 5 times the whole pack cannot be: it is the store's
+ * typing error. Pingo Doce's 200 g "Sementes de Girassol" page says "Escorrido
+ * 2800g", and the seeds were compared at 0.45 EUR/kg, 13.89 times below the
+ * others. The store's figure stays in the database; the comparisons do not use
+ * it (the owner's yes, 29 November 2026).
+ *
+ * Only from 5 times: on 29 November the 9 products with a drained weight above
+ * the pack (beyond 2%), all Pingo Doce, were 14 to 16 times (the seeds, a
+ * chocolate, a nut mix: the drained figure is wrong) or 1.1 to 1.9 times, where
+ * the PACK SIZE is the wrong one - Minerva tuna salads "144 g" are 160 g at every
+ * store and on their own page, the own mackerel fillets "78 g" are one 90 g
+ * portion (the private notes' assumption 8.61).
  */
 export function impossibleDrained(r: { packageSize: number | null; drainedWeight?: number | null }): boolean {
   const d = r.drainedWeight ?? null;
-  return d !== null && r.packageSize !== null && d > r.packageSize && !sameWeight(d, r.packageSize);
+  return d !== null && r.packageSize !== null && r.packageSize > 0 && d >= 5 * r.packageSize;
 }
 
 export function tinRow<T extends TinFields>(given: T[]): { basis: Basis | null; rows: (T & { weightNote?: string | null; tinSitsOut?: Basis })[] } {

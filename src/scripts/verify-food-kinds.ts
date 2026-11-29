@@ -1348,8 +1348,11 @@ function verifyFoodTree(): number {
     subKindOf("banana", "BANANA DA MADEIRA KG") === "madeira");
   const seeds = { name: "Sementes de Girassol", labels: null, unit: "kg", packageSize: 0.2, fullWeight: null, fullWeightSource: null, drainedWeight: 2.8, drainedWeightSource: "page" };
   const seedRow = tinRow([seeds, { ...seeds, name: "Sementes de Girassol Continente", drainedWeight: null, drainedWeightSource: null }]);
-  check("a drained weight larger than the whole pack is ignored: Pingo Doce's 200 g seeds \"Escorrido 2800g\" are compared at 200 g",
+  check("a drained weight at least 5 times the pack is ignored: Pingo Doce's 200 g seeds \"Escorrido 2800g\" are compared at 200 g",
     seedRow.rows[0].packageSize === 0.2 && seedRow.basis === null);
+  const salads = tinRow([tin("Salada de Atum Mexicana", 0.144, { drained: 0.16 }), tin("SALADA DE ATUM MINERVA MEXICANA 160G", 0.16, {})]);
+  check("a drained weight under 5 times the pack is kept: Pingo Doce's Minerva tuna salad \"144 g\", 160 g on its page, is compared at 160 g",
+    salads.basis === "drained" && salads.rows[0].packageSize === 0.16);
   const sardines = tinRow([tin("Sardinhas em Tomate", 0.084, { drained: 0.085 }), tin("B", 0.084, { drained: 0.084 })]);
   check("a drained weight within 2% of the pack is kept (Pingo Doce's 84 g sardines labelled 85 g)",
     sardines.basis === "drained" && sardines.rows[0].packageSize === 0.085);

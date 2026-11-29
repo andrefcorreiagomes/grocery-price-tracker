@@ -2071,6 +2071,7 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   // 29 November 2026 (the owner's yes, 29 November 2026).
   { batch: 16, store: "PINGO_DOCE", id: "995760", name: "Choco Croissant", kind: "croissant", why: "A Milka chocolate croissant, 50 g, filed as cuttlefish by its first word; once cuttlefish refuses \"croissant\" its cakes shelf made it a cake. Auchan's same Milka croissants (\"CROISSANTS MILKA CHOCOLATE 50G\") are croissants." },
   { batch: 16, store: "PINGO_DOCE", id: "1002003", name: "Choco Croissant de Baunilha", kind: "croissant", why: "The vanilla Milka croissant, 50 g; as above (Auchan's \"CROISSANTS MILKA BAUNILHA 50G\")." },
+  { batch: 16, store: "PINGO_DOCE", id: "975666", name: "Salada Toscana", kind: "salada-pronta", why: "Minerva's tinned tuna salad, 160 g: lentils, carrot, pepper, sweetcorn, tuna 25%, barley and spelt (its page, opened 29 November 2026). Its name has no \"atum\", so it was filed as a bagged leaf salad; Continente's \"Salada de Atum Toscana Minerva\" and Auchan's \"SALADA DE ATUM MINERVA TOSCANA 160G\" are ready-made salads." },
 ];
 
 /**
