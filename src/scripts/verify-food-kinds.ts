@@ -1,7 +1,7 @@
 import { classifyFoodType, isFoodSection, kindFromName } from "../lib/food-types";
 import { sectionKey, sectionOf } from "../lib/store-sections";
 import { keepInCatalogue } from "../lib/catalogue-filter";
-import { capsuleCountFromName, eggCountFromName, eggCountFromUnitPrice, itemCount, sachetCountFromName, teaFormKind } from "../lib/egg-count";
+import { capsuleCountFromName, eggCountFromName, eggCountFromUnitPrice, itemCount, packCount, sachetCountFromName, teaFormKind } from "../lib/egg-count";
 import { categoryOf, labelsOf, laterCategoryOf, subKindOf, treeProblems } from "../lib/food-tree";
 import { FOOD_TYPES } from "../../data/food-types";
 import { LeftOutTally, SectionTally, compareSections, sectionProblems } from "../scrapers/crawl/section-watch";
@@ -1358,6 +1358,11 @@ function verifyFoodTree(): number {
     sachetCountFromName("Infusão Chá Verde Nº25 Saquetas Raízes da Natureza") === null && sachetCountFromName("Chá Verde Citrus") === null);
   check("a sachet count from the store's price per sachet: 2.00 EUR at 0,10 EUR/un is 20",
     itemCount("cha-saquetas", "Chá Verde Citrus", 2.0, 0.1, "un") === 20 && itemCount("infusao-saquetas", "INFUSÃO AUCHAN BIO FUNCHO 20 SAQUETAS", 1.59, 0.08, "un") === 20);
+  check("the page's count comes first: Continente's Tetley box, 0,28 EUR/un at 2,79 EUR, is 20 as its page says, not 10",
+    packCount("cha-saquetas", "Chá Verde, Mirtilo e Matcha Saquetas Tetley", 2.79, 0.28, "un", 20) === 20 &&
+      packCount("cha-saquetas", "Chá Verde, Mirtilo e Matcha Saquetas Tetley", 2.79, 0.28, "un", null) === 10 &&
+      packCount("cha-saquetas", "Chá Verde Citrus", 2.0, 0.1, "un", 1) === 20 && packCount("ovo", "Ovos de Solo Classe M", 2.99, 0.25, "un", 12) === 12 &&
+      packCount("arroz", "Arroz Agulha", 1.2, null, null, 5) === null);
   check("flocão is flour, apart from ordinary maize flour",
     classifyFoodType("Kimilho Flocão Ferbar", "CONTINENTE", "Mercearia/Arroz, Massa e Farinha/Farinha") === "farinha" &&
     classifyFoodType("FLOCÃO DE MILHO DA TERRINHA 400G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-brasileira/arroz-farinha-e-massas") === "farinha" &&

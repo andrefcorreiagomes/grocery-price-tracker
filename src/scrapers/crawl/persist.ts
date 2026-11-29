@@ -88,6 +88,7 @@ export function enrichment(p: {
   unit?: string | null;
   sizeSource?: "page" | "listing";
   tinWeights?: { full: number | null; drained: number | null };
+  pageCount?: number | null;
   onPromotion?: boolean;
   regularPrice?: number | null;
   promoEndsAt?: Date | null;
@@ -113,6 +114,9 @@ export function enrichment(p: {
           drainedWeight: p.tinWeights.drained,
           drainedWeightSource: p.tinWeights.drained === null ? null : "page",
         }),
+    // The count a page's label gives ("emb. 20 un"), written whenever the page
+    // was read, a null included (the owner's yes, 29 November 2026).
+    ...(p.pageCount === undefined ? {} : { pageCount: p.pageCount }),
     // Same rule for the promotion and the store's displayed unit price: written
     // only by a source that could see them, so a source that cannot (a listing
     // tile has no promotion) never erases what a page recorded.

@@ -171,6 +171,7 @@ export async function fetchPingoDoceProducts(
       packageSize: product.packageSize,
       unit: product.packageUnit,
       tinWeights: product.tinWeights,
+      pageCount: product.pageCount,
       onPromotion: product.onPromotion,
       regularPrice: product.regularPrice,
       promoEndsAt: product.promoEndsAt,

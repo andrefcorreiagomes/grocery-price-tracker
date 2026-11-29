@@ -52,6 +52,12 @@ export interface ScrapeResult {
    * gives both in the name instead).
    */
   tinWeights?: { full: number | null; drained: number | null };
+  /**
+   * How many items the page's size label says the pack holds, when the label is
+   * a count ("emb. 20 un", "20 Un"); null when it is a weight or absent. Absent
+   * where the reader does not look (Auchan gives counts in the name).
+   */
+  pageCount?: number | null;
 
   /**
    * Whether `price` is a promotional price - a price cut, at every store (see

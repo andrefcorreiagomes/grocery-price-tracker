@@ -207,38 +207,6 @@ export function confirmedSize(
 export const RECHECK_AFTER_DAYS = 30;
 
 export const STORE_ERRORS: StoreError[] = [
-  // Continente's per-sachet figure for these two Tetley boxes is the price over
-  // 10, while its own page says "emb. 20 un" and the same barcode is Auchan's
-  // "20 SAQUETAS" (both pages opened 29 November 2026, the day teas began to be
-  // compared per sachet; the owner's yes).
-  {
-    store: "CONTINENTE",
-    storeProductId: "6718832",
-    name: "Chá Verde, Mirtilo e Matcha Saquetas Tetley",
-    problem: "Read as 10 sachets from the page's 0,28 €/un at 2,79 €; the page says emb. 20 un (Auchan, same barcode, 20 SAQUETAS).",
-    evidence: '"emb. 20 un" and "0,28€/un" beside 2,79 €; barcode 5014328039500 is "20 SAQUETAS" at Auchan',
-    checkedOn: "2026-11-29",
-    listedSize: { packageSize: 10, unit: "un" },
-    trueSize: {
-      packageSize: 20, unit: "un", holdsWhile: "listing-unchanged",
-      listedFigure: { unit: "un", equalsPrice: false },
-      sameBarcodeAt: { store: "AUCHAN", storeProductId: "2879330" },
-    },
-  },
-  {
-    store: "CONTINENTE",
-    storeProductId: "7623742",
-    name: "Infusão Hibisco, Mirtilo e Framboesa Saquetas Tetley",
-    problem: "Read as 10 sachets from the page's 0,21 €/un at 2,13 €; the page says emb. 20 un (Auchan, same barcode, 20SAQ).",
-    evidence: '"emb. 20 un" and "0,21€/un" beside 2,13 €; barcode 5014328000166 is "20SAQ" at Auchan',
-    checkedOn: "2026-11-29",
-    listedSize: { packageSize: 10, unit: "un" },
-    trueSize: {
-      packageSize: 20, unit: "un", holdsWhile: "listing-unchanged",
-      listedFigure: { unit: "un", equalsPrice: false },
-      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3623509" },
-    },
-  },
   // Continente's per-item figure for these two Lavazza boxes is per BOX of
   // capsules, not per capsule, so the count worked out from it is wrong: the
   // same barcode is Auchan's "60UN" and "30 UN". Found by the comparison check

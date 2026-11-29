@@ -1,7 +1,7 @@
 import { prisma } from "../lib/db";
 import { parseSize, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
 import { classifyFoodType, isFoodSection } from "../lib/food-types";
-import { itemCount, teaFormKind } from "../lib/egg-count";
+import { packCount, teaFormKind } from "../lib/egg-count";
 import { FOOD_TYPES } from "../../data/food-types";
 import { implausiblePodSize } from "../scrapers/page-size";
 
@@ -40,7 +40,7 @@ async function main() {
     where: { delistedAt: null },
     select: {
       id: true, store: true, name: true, categoryPath: true, packageSize: true, unit: true, sizeSource: true,
-      enrichedAt: true, foodType: true, price: true, shownUnitPrice: true, shownUnitPriceUnit: true,
+      enrichedAt: true, foodType: true, price: true, shownUnitPrice: true, shownUnitPriceUnit: true, pageCount: true,
     },
   });
   const food = rows.filter((r) => isFoodSection(r.store, r.categoryPath));
@@ -59,7 +59,8 @@ async function main() {
     const kind = teaFormKind(classifyFoodType(r.name, r.store, r.categoryPath), r.name, r.shownUnitPriceUnit);
     if (kind === null || !PER_ITEM.has(kind)) continue;
     eggIds.add(r.id);
-    const count = itemCount(kind, r.name, r.price, r.shownUnitPrice, r.shownUnitPriceUnit);
+    // The page's own count first ("emb. 20 un"), then the name, then the price per item.
+    const count = packCount(kind, r.name, r.price, r.shownUnitPrice, r.shownUnitPriceUnit, r.pageCount);
     if (count !== null && !(r.packageSize === count && r.unit === "un")) eggs.push({ id: r.id, count });
   }
 

@@ -166,6 +166,27 @@ export function sachetCountFromName(name: string): number | null {
   return countFromName(n, TEA_SACHETS);
 }
 
+/**
+ * The count for a kind compared per item, the PAGE's count first: Continente's
+ * "emb. 20 un" and Pingo Doce's "20 Un" are the store saying it, where the count
+ * worked out from its price per item is a deduction that its own figure can
+ * spoil (two Continente Tetley boxes priced per sachet as boxes of 10 were 20
+ * on their pages, 29 November 2026). A page count of 1 is the box, not its
+ * contents, and is not used.
+ */
+export function packCount(
+  kind: string,
+  name: string,
+  price: number | null,
+  shownUnitPrice: number | null,
+  shownUnitPriceUnit: string | null,
+  pageCount: number | null
+): number | null {
+  const counted = ["ovo", "cafe-capsula", "cha-saquetas", "infusao-saquetas"].includes(kind);
+  if (counted && pageCount !== null && pageCount >= 2) return pageCount;
+  return itemCount(kind, name, price, shownUnitPrice, shownUnitPriceUnit);
+}
+
 /** The count for a kind compared per item, or null when the kind is not one of them. */
 export function itemCount(
   kind: string,

@@ -231,6 +231,24 @@ export function verifyStorePages(): number {
       w(pdTin("0.36 Kg | 8,28 €/Kg", "0.36 Quilograma")) === JSON.stringify({ full: null, drained: 0.36 }) &&
       w(pdTin("0.12 Kg", null)) === JSON.stringify({ full: null, drained: null }),
     w(pdTin("0.35 Kg | 6,43 €/Kg", "210 g")));
+  // A count on the size label, as on the pages opened 29 November 2026 (the
+  // owner's yes to reading it, that day).
+  // A tea page as Continente prints it: 4,99 € and "0,20€/un" under it.
+  const coTea = (label: string) =>
+    parseContinentePage(
+      `<script type="application/ld+json">{"@type":"Product","name":"Chá Lady Grey Saquetas Twinings","offers":{"price":"4.99"}}</script>` +
+        `<div class="ct-pdp--prices"><span class="pwc-tile--price-primary">4,99€</span><span class="pwc-tile--price-secondary">0,20€/un</span></div>` +
+        `<div class="ct-pdp--unit">${label}</div>`,
+      "co-tea"
+    );
+  check("Continente: a count label \"emb. 20 un\" gives the count; a weight with \"(1 un)\" gives none",
+    coTea("emb. 25 un").pageCount === 25 && coTea("emb. 2 x 10 un").pageCount === 20 && coTea("emb. 25 un").packageSize === null &&
+      coTin("Pato Assado Cozinha Continente", "emb. 1,1 kg (1 un)").pageCount === null && coTin("Atum em Azeite Ramirez", "emb. 120 gr").pageCount === null,
+    `${coTea("emb. 25 un").pageCount} ${coTea("emb. 25 un").packageSize}`);
+  check("Pingo Doce: a count line \"20 Un | 0,1 €/Un\" gives the count; a weight gives none",
+    pdTin("20 Un | 0,1 €/Un", null).pageCount === 20 && pdTin("25 Un | 0,03 €/Un", null).pageCount === 25 &&
+      pdTin("0.2 Kg | 6,25 €/Kg", null).pageCount === null && pdTin("4 x0.17 Kg | 2,93 €/Kg", null).pageCount === null &&
+      pdTin("20 Un | 0,1 €/Un", null).packageSize === null);
   const tile = (price: string) =>
     `<div data-gtm='{"id":"1","name":"PAO","price":"${price}","category":"alimentacao/padaria"}' data-urls='{"absoluteProductUrl":"https://www.auchan.pt/p/1.html"}'></div>`;
   const zeroTile = parseAuchanTilesDetailed(tile("0.00"));

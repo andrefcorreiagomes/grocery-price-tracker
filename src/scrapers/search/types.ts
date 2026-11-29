@@ -46,6 +46,12 @@ export interface SearchHit {
    * written; nulls: the page was read and labels none, so a stale pair goes.
    */
   tinWeights?: { full: number | null; drained: number | null };
+  /**
+   * The count a product page's size label gives ("emb. 20 un"), ScrapeResult's
+   * `pageCount`. `undefined`: this source does not read it, so nothing is
+   * written; null: the page was read and gives no count.
+   */
+  pageCount?: number | null;
 
   /**
    * Promotion state, from a product page - and, since 22 October 2026, from an

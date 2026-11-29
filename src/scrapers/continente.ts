@@ -91,6 +91,7 @@ export function parseContinentePage(html: string, url: string): ScrapeResult {
     packageSize: size?.total ?? null,
     packageUnit: size?.unit ?? null,
     tinWeights: continenteTinWeights($(".ct-pdp--unit").first().text().trim()),
+    pageCount: continentePageCount($(".ct-pdp--unit").first().text().trim()),
     ...parsePromotion(html, price),
     // Usually the line under the price; for goods sold by weight, the price
     // itself is per kilo ("2,49€/kg") and the line under it is per item.
@@ -206,6 +207,19 @@ export function continenteTinWeights(text: string): { full: number | null; drain
   const drained = (net[1] ? Number(net[1]) : count) * kg(net[2], net[3]);
   if (!(full > 0) || !(drained > 0) || drained > full * 1.001) return none;
   return { full: Number(full.toFixed(4)), drained: Number(drained.toFixed(4)) };
+}
+
+/**
+ * The count a size label gives when it is a count, not a weight: "emb. 20 un"
+ * (a box of 20 tea sachets), "emb. 2 x 10 un". Null for a weight, even one with
+ * a count after it - "emb. 1,5 kg (1 un)" is one 1.5 kg dish (the owner's yes,
+ * 29 November 2026; 9 of 9 count labels on pages opened that day read so).
+ */
+export function continentePageCount(text: string): number | null {
+  const m = text.trim().match(/^emb\.\s*(?:(\d{1,3})\s*[x×]\s*)?(\d{1,3})\s*un\b/i);
+  if (!m) return null;
+  const count = (m[1] ? Number(m[1]) : 1) * Number(m[2]);
+  return count >= 1 && count <= 500 ? count : null;
 }
 
 function parsePackageSize(text: string): { total: number; unit: "kg" | "l" } | null {

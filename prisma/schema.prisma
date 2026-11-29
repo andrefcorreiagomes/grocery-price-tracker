@@ -166,6 +166,14 @@ model CatalogueProduct {
   drainedWeight       Float?
   drainedWeightSource String?
 
+  /// The number of items the product PAGE says the pack holds, where its label
+  /// is a count rather than a weight: Continente's "emb. 20 un", Pingo Doce's
+  /// "20 Un | 0,1 €/Un" (the owner's yes, 29 November 2026). Written whenever
+  /// a page is read, null when the label gives a weight or nothing. Used only
+  /// for the kinds compared per item (eggs, coffee capsules, tea sachets), where
+  /// it is preferred to the count worked out from the store's price per item.
+  pageCount           Int?
+
   /// Promotion state as the store showed it at the last crawl that could see it.
   /// Null means "not known", never "not on promotion": only a product page shows
   /// it (Continente, Pingo Doce), and Auchan's listing tiles have not been

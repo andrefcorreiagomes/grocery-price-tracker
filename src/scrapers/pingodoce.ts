@@ -110,6 +110,7 @@ export function parsePingoDocePage(html: string, url: string): ScrapeResult {
     packageSize: size?.total ?? null,
     packageUnit: size?.unit ?? null,
     tinWeights: pingoDoceTinWeights(label, $("#drained-net-weight").first().clone().children("b").remove().end().text()),
+    pageCount: pingoDocePageCount(label),
     ...parsePingoDocePromotion($, price),
     // The price itself when it is per kilo ("12,49 €/Kg"), otherwise the figure
     // after the size in the label ("0.1 Kg | 13,9 €/Kg").
@@ -158,6 +159,18 @@ export function pingoDoceTinWeights(sizeLine: string, drainedBlock: string): { f
   const drained = count > 1 && sizeTotal !== null && drainedEach * count <= sizeTotal * 1.03 ? drainedEach * count : drainedEach;
   const full = sizeTotal !== null && sizeTotal >= drained * 1.03 ? sizeTotal : null;
   return { full: full === null ? null : Number(full.toFixed(4)), drained: Number(drained.toFixed(4)) };
+}
+
+/**
+ * The count the size line gives when it is a count, not a weight: "20 Un |
+ * 0,1 €/Un" (a box of 20 tea sachets), "2 x 10 Un". Null for a weight (the
+ * owner's yes, 29 November 2026; 5 of 5 tea pages opened that day read so).
+ */
+export function pingoDocePageCount(text: string): number | null {
+  const m = text.trim().match(/^(?:(\d{1,3})\s*[x×]\s*)?(\d{1,3})\s*un\b/i);
+  if (!m) return null;
+  const count = (m[1] ? Number(m[1]) : 1) * Number(m[2]);
+  return count >= 1 && count <= 500 ? count : null;
 }
 
 function parsePackageSize(text: string): { total: number; unit: "kg" | "l" } | null {
