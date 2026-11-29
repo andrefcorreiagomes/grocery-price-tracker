@@ -1343,6 +1343,14 @@ function verifyFoodTree(): number {
     labelsOf("acucar", "AÇUCAR MASCAVADO AUCHAN EM SAQUETAS 50 UN 200 G").includes("saquetas") &&
     labelsOf("acucar", "Açúcar Branco 200 Sticks Continente").includes("saquetas") && labelsOf("acucar", "Açúcar Branco 125 Saquetas Sidul").includes("saquetas") &&
     !labelsOf("acucar", "AÇUCAR AUCHAN AMARELO 1 KG").includes("saquetas") && !labelsOf("acucar", "Açúcar Branco Continente").includes("saquetas"));
+  check("flocão is flour, apart from ordinary maize flour",
+    classifyFoodType("Kimilho Flocão Ferbar", "CONTINENTE", "Mercearia/Arroz, Massa e Farinha/Farinha") === "farinha" &&
+    classifyFoodType("FLOCÃO DE MILHO DA TERRINHA 400G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-brasileira/arroz-farinha-e-massas") === "farinha" &&
+    subKindOf("farinha", "FARINHA AUCHAN FLOCÃO DE MILHO 500G") === "flocao" && subKindOf("farinha", "Farinha de Milho Flocada Kimilho Flocão") === "flocao" &&
+    subKindOf("farinha", "Farinha de Milho") === "milho" && subKindOf("farinha", "FUBÁ YOKI MIMOSO 500G") === "milho");
+  check("blue jack mackerel (negrão) apart from ordinary mackerel",
+    subKindOf("carapau", "Carapau Negrão Fresco") === "negrao" && subKindOf("carapau", "CARAPAU MÉDIO NEGRÃO KG") === "negrao" &&
+    subKindOf("carapau", "Carapau Médio Fresco") === "carapau" && subKindOf("carapau", "CARAPAU MEDIO FRESCO INTEIRO KG") === "carapau");
   check("red banana apart from ordinary banana",
     subKindOf("banana", "BANANA VERMELHA KG") === "vermelha" && subKindOf("banana", "Banana Continente") === "banana" &&
     subKindOf("banana", "BANANA DA MADEIRA KG") === "madeira");

@@ -340,6 +340,11 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   ],
   farinha: [
     s("trigo", "Trigo", /trigo|\bt\d{2,3}\b/), // x0.50
+    // Flocão is maize flour in flakes, for Brazilian cuscuz, not the fine maize
+    // flour for broa: Auchan's own flocão (3.58/kg) was its own-brand maize flour
+    // against Pingo Doce's ordinary one at 1.38 (the owner's yes, 29 November
+    // 2026; the private notes' assumption 8.67).
+    s("flocao", "Flocão", /flocao|flocad/),
     s("milho", "Milho", /milho|fuba|polenta/), // x0.88
     s("outras", "Outras", /arroz|amendoa|mandioca|alfarroba|grao|aveia|espelta|centeio|coco|sem gluten/), // x1.56
   ],
@@ -510,6 +515,14 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   "peixe-espada": [
     s("branco", "Branco", /branco/),
     s("preto", "Preto", /./),
+  ],
+  // Blue jack mackerel (Trachurus picturatus, "Nome Científico JAA" on Pingo
+  // Doce's page) is another species than the ordinary one (Trachurus
+  // trachurus): Pingo Doce's at 2.99/kg was its cheapest fresh mackerel against
+  // its ordinary one at 4.99 (the owner's yes, 29 November 2026).
+  carapau: [
+    s("negrao", "Carapau negrão", /negrao/),
+    s("carapau", "Carapau", /./),
   ],
   tamboril: [
     s("lombo", "Lombos e caudas", /lombo|cauda/),

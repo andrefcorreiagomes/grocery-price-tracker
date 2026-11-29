@@ -2071,6 +2071,19 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   // 29 November 2026 (the owner's yes, 29 November 2026).
   { batch: 16, store: "PINGO_DOCE", id: "995760", name: "Choco Croissant", kind: "croissant", why: "A Milka chocolate croissant, 50 g, filed as cuttlefish by its first word; once cuttlefish refuses \"croissant\" its cakes shelf made it a cake. Auchan's same Milka croissants (\"CROISSANTS MILKA CHOCOLATE 50G\") are croissants." },
   { batch: 16, store: "PINGO_DOCE", id: "1002003", name: "Choco Croissant de Baunilha", kind: "croissant", why: "The vanilla Milka croissant, 50 g; as above (Auchan's \"CROISSANTS MILKA BAUNILHA 50G\")." },
+  // Continente's Christmas dishes ("Refeições para o Natal", brand Cozinha
+  // Continente): each page says they are meals "confeccionadas como se tivessem
+  // sido feitas em sua casa" (all 8 opened 29 November 2026). The octopus was
+  // Continente's cheapest fresh octopus at 32.99/kg while its raw octopus was
+  // out of stock (the owner's yes, 29 November 2026).
+  { batch: 16, store: "CONTINENTE", id: "8996271", name: "Polvo à Lagareiro com Grelos e Batata Cozinha Continente", kind: "refeicao", why: "A cooked Christmas dish of octopus with greens and potatoes, 1.5 kg; not raw octopus." },
+  { batch: 16, store: "CONTINENTE", id: "8997277", name: "Borrego com Batatas Assadas e Grelos Salteados Cozinha Continente", kind: "refeicao", why: "A cooked Christmas dish of lamb with roast potatoes and greens, 1.2 kg; not raw lamb." },
+  { batch: 16, store: "CONTINENTE", id: "7314348", name: "Cabrito Assado com Batatas Cozinha Continente", kind: "refeicao", why: "Roast kid with potatoes, cooked, 1.5 kg; not raw kid." },
+  { batch: 16, store: "CONTINENTE", id: "8997527", name: "Pato Assado Cozinha Continente", kind: "refeicao", why: "A cooked roast duck, about 1.1 kg; not raw duck." },
+  { batch: 16, store: "CONTINENTE", id: "4582149", name: "Peru Assado Cozinha Continente", kind: "refeicao", why: "A cooked roast turkey, at least 4 kg; not raw turkey." },
+  { batch: 16, store: "CONTINENTE", id: "8174313", name: "Leitão Assado Cozinha Continente", kind: "refeicao", why: "Cooked roast suckling pig, about 2 kg; not raw pork." },
+  { batch: 16, store: "CONTINENTE", id: "8996448", name: "Vitela Estufada com Migas e Feijão Cozinha Continente", kind: "refeicao", why: "A cooked dish of stewed veal with migas and beans, 1.2 kg; not raw veal." },
+  { batch: 16, store: "CONTINENTE", id: "8997295", name: "Tofu com Broa Cozinha Continente", kind: "refeicao", why: "A cooked dish of tofu with broa, 800 g; not plain tofu." },
   { batch: 16, store: "PINGO_DOCE", id: "975666", name: "Salada Toscana", kind: "salada-pronta", why: "Minerva's tinned tuna salad, 160 g: lentils, carrot, pepper, sweetcorn, tuna 25%, barley and spelt (its page, opened 29 November 2026). Its name has no \"atum\", so it was filed as a bagged leaf salad; Continente's \"Salada de Atum Toscana Minerva\" and Auchan's \"SALADA DE ATUM MINERVA TOSCANA 160G\" are ready-made salads." },
 ];
 

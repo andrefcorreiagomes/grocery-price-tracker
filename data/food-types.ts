@@ -575,7 +575,11 @@ export const FOOD_TYPES: readonly FoodType[] = [
     exclude: /^(?!.*(?:chocolat|cacau|choco\b)).*(?:rebucado|\bchupa|\bgoma|caramelo|torrao|nougat|marshmallow|alcacuz|tipo frances|\blisas? cores\b)|\bsupremas?\b|nossa pastelaria|\bflocos?\b/i },
   { id: "arroz", label: "Arroz", unit: "kg", heads: ["arroz"], exclude: /arroz doce|\bflocos?\b|nestum/i },
   { id: "gelatina", label: "Gelatina", hidden: "sweets", unit: "kg", heads: ["gelatina"] },
-  { id: "farinha", label: "Farinha", nameOnly: true, unit: "kg", heads: ["farinha"] },
+  // "Flocão" (flaked maize flour for Brazilian cuscuz) and "Kimilho" (a flocão
+  // brand) start 7 flour names that had no kind ("Kimilho Flocão Ferbar",
+  // "FLOCÃO DE MILHO DA TERRINHA 400G"); on 29 November 2026 every product with
+  // either word was a flocão (the owner's yes, 29 November 2026).
+  { id: "farinha", label: "Farinha", nameOnly: true, unit: "kg", heads: ["farinha", "flocao", "kimilho"] },
   // "Azeite de Dendê" is palm oil, not olive oil. 20 October 2026.
   { id: "azeite", label: "Azeite", unit: "l", heads: ["azeite"], exclude: /dende/i },
   { id: "nectar", label: "Néctar", hidden: "drinks", unit: "l", heads: ["nectar"] },
