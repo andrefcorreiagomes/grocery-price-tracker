@@ -1,7 +1,7 @@
 import { prisma } from "../lib/db";
 import { parseSize, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
 import { classifyFoodType, isFoodSection } from "../lib/food-types";
-import { itemCount } from "../lib/egg-count";
+import { itemCount, teaFormKind } from "../lib/egg-count";
 import { FOOD_TYPES } from "../../data/food-types";
 import { implausiblePodSize } from "../scrapers/page-size";
 
@@ -45,7 +45,7 @@ async function main() {
   });
   const food = rows.filter((r) => isFoodSection(r.store, r.categoryPath));
 
-  // Eggs and coffee capsules are COUNTED, not weighed (src/lib/egg-count.ts):
+  // Eggs, coffee capsules and tea sachets are COUNTED, not weighed (src/lib/egg-count.ts):
   // the count from the name, or from the store's own price per item. Worked out
   // first, and kept out of both passes below, which deal in kilos and litres
   // and would read a box of eggs as unknown. A pack whose count cannot be found
@@ -54,7 +54,9 @@ async function main() {
   const eggs: { id: string; count: number }[] = [];
   const eggIds = new Set<string>();
   for (const r of food) {
-    const kind = classifyFoodType(r.name, r.store, r.categoryPath);
+    // Teas and infusions in sachets are counted too, per sachet (the owner's
+    // yes, 29 November 2026), by the same rule classify:food writes them with.
+    const kind = teaFormKind(classifyFoodType(r.name, r.store, r.categoryPath), r.name, r.shownUnitPriceUnit);
     if (kind === null || !PER_ITEM.has(kind)) continue;
     eggIds.add(r.id);
     const count = itemCount(kind, r.name, r.price, r.shownUnitPrice, r.shownUnitPriceUnit);

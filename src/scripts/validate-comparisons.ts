@@ -36,6 +36,12 @@ import { dirname } from "node:path";
 
 /** Below this per kilo or litre, a grocery price is a parse error. */
 const MIN_UNIT_PRICE = 0.1;
+/**
+ * Per ITEM the floor is lower: a tea sachet is normally 3 to 10 cents (Pingo
+ * Doce's camomile, 0.79 EUR for 25; the owner's yes to comparing teas per
+ * sachet, 29 November 2026). A box of eggs or capsules never comes near it.
+ */
+const MIN_ITEM_PRICE = 0.01;
 /** Above it, likewise - saffron is the only thing that comes close. */
 const MAX_UNIT_PRICE = 200;
 /** Largest pack over smallest, above which the sizes disagree with each other. */
@@ -147,10 +153,11 @@ export function reportFor(id: string, rows: ComparableProduct[]): TypeReport {
     }
   }
 
-  const tooCheap = prices.filter((p) => p < MIN_UNIT_PRICE).length;
+  const floor = type?.unit === "un" ? MIN_ITEM_PRICE : MIN_UNIT_PRICE;
+  const tooCheap = prices.filter((p) => p < floor).length;
   const tooDear = prices.filter((p) => p > MAX_UNIT_PRICE).length;
   if (tooCheap > 0) {
-    problems.push({ kind: "data", text: `${tooCheap} priced under ${MIN_UNIT_PRICE} per ${type?.unit ?? "unit"}` });
+    problems.push({ kind: "data", text: `${tooCheap} priced under ${floor} per ${type?.unit ?? "unit"}` });
   }
   if (tooDear > 0) {
     problems.push({ kind: "data", text: `${tooDear} priced over ${MAX_UNIT_PRICE} per ${type?.unit ?? "unit"}` });

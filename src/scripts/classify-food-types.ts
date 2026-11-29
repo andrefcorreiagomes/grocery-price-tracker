@@ -5,6 +5,7 @@ import { decideKind, reviewedTreePlace } from "../lib/kind-decisions";
 import { FOOD_TYPES } from "../../data/food-types";
 import { SUB_KINDS } from "../../data/food-tree";
 import { labelsOf, subKindOf } from "../lib/food-tree";
+import { teaFormKind } from "../lib/egg-count";
 import { BATCH } from "../scrapers/crawl/product-checks";
 
 /**
@@ -40,6 +41,8 @@ export interface ClassifyRow {
   name: string;
   categoryPath: string | null;
   delistedAt: Date | null;
+  /** the store's own unit price's unit: "un" for teas sold per sachet */
+  shownUnitPriceUnit?: string | null;
 }
 
 /** Every product to classify - those no longer sold included - with what it holds now. */
@@ -47,7 +50,7 @@ export async function rowsToClassify() {
   return prisma.catalogueProduct.findMany({
     select: {
       id: true, store: true, storeProductId: true, name: true, categoryPath: true,
-      packageSize: true, unit: true, price: true, delistedAt: true,
+      packageSize: true, unit: true, price: true, delistedAt: true, shownUnitPriceUnit: true,
       foodType: true, subKind: true, labels: true,
     },
   });
@@ -109,7 +112,10 @@ export function kindAssignments(
   const out: { id: string; foodType: string; subKind: string | null; labels: string | null }[] = [];
   for (const r of rows) {
     if (!isFoodSection(r.store, r.categoryPath)) continue;
-    const type = decideKind(r).id;
+    // A tea or an infusion in sachets is its per-sachet kind (the owner's yes,
+    // 29 November 2026); decided here, after the name, because only the store's
+    // unit price shows it at Continente and Pingo Doce.
+    const type = teaFormKind(decideKind(r).id, r.name, r.shownUnitPriceUnit ?? null);
     if (!type) continue;
     const place = reviewedTreePlace(r, { subKind: subKindOf(type, r.name), labels: labelsOf(type, r.name, r.categoryPath) });
     out.push({ id: r.id, foodType: type, subKind: place.subKind, labels: place.labels.length ? place.labels.join(",") : null });

@@ -1,7 +1,7 @@
 import { classifyFoodType, isFoodSection, kindFromName } from "../lib/food-types";
 import { sectionKey, sectionOf } from "../lib/store-sections";
 import { keepInCatalogue } from "../lib/catalogue-filter";
-import { capsuleCountFromName, eggCountFromName, eggCountFromUnitPrice, itemCount } from "../lib/egg-count";
+import { capsuleCountFromName, eggCountFromName, eggCountFromUnitPrice, itemCount, sachetCountFromName, teaFormKind } from "../lib/egg-count";
 import { categoryOf, labelsOf, laterCategoryOf, subKindOf, treeProblems } from "../lib/food-tree";
 import { FOOD_TYPES } from "../../data/food-types";
 import { LeftOutTally, SectionTally, compareSections, sectionProblems } from "../scrapers/crawl/section-watch";
@@ -1343,6 +1343,21 @@ function verifyFoodTree(): number {
     labelsOf("acucar", "AÇUCAR MASCAVADO AUCHAN EM SAQUETAS 50 UN 200 G").includes("saquetas") &&
     labelsOf("acucar", "Açúcar Branco 200 Sticks Continente").includes("saquetas") && labelsOf("acucar", "Açúcar Branco 125 Saquetas Sidul").includes("saquetas") &&
     !labelsOf("acucar", "AÇUCAR AUCHAN AMARELO 1 KG").includes("saquetas") && !labelsOf("acucar", "Açúcar Branco Continente").includes("saquetas"));
+  check("a tea priced per unit, or named in sachets, is the per-sachet kind; a loose one stays per kilo",
+    teaFormKind("cha", "Chá Verde Citrus", "un") === "cha-saquetas" && teaFormKind("infusao", "INFUSÃO AUCHAN LÚCIA-LIMA 25 SAQ", null) === "infusao-saquetas" &&
+    teaFormKind("infusao", "Infusão Frutas do Bosque Saquetas Loyd", null) === "infusao-saquetas" &&
+    teaFormKind("cha", "CHÁ TWININGS EARL GREY FOLHA SOLTA 100G", "kg") === "cha" && teaFormKind("cha", "MATCHA AUCHAN EM PÓ 100G", "kg") === "cha" &&
+    teaFormKind("infusao", "Infusão Hibisco Flor Continente", "kg") === "infusao" && teaFormKind("cafe", "Café Moído", "un") === "cafe" && teaFormKind(null, "x", "un") === null &&
+    teaFormKind("infusao", "CHÁ SALUTEM EM SACO EUCALIPTO 45G", "kg") === "infusao" && teaFormKind("cha", "CHÁ GORREANA PRETO SAQUETAS 10X2G", "kg") === "cha-saquetas" &&
+    teaFormKind("infusao", "INFUSÃO AUCHAN FRIO DETOX 40G(20SAQ)", "kg") === "infusao-saquetas" && sachetCountFromName("INFUSÃO AUCHAN FRIO DETOX 40G(20SAQ)") === 20);
+  check("a tie between counts that fit a rounded price per sachet is broken by the usual box sizes: 0.79 EUR at 0,03 EUR/un is 25",
+    itemCount("infusao-saquetas", "Infusão de Camomila", 0.79, 0.03, "un") === 25 && sachetCountFromName("CHÁ GORREANA PRETO SAQUETAS 10X2G") === 10);
+  check("a tea's sachet count from its name, not a blend's number",
+    sachetCountFromName("CHÁ TETLEY PRETO 20 SAQUETAS") === 20 && sachetCountFromName("INFUSÃO AUCHAN LÚCIA-LIMA 25 SAQ") === 25 &&
+    sachetCountFromName("CHÁ TWININGS VERDE COM LIMÃO 25UN") === 25 && sachetCountFromName("CHÁ TWININGS PRETO ENGLISH BREAKFAST 25 SAQUETAS 50G") === 25 &&
+    sachetCountFromName("Infusão Chá Verde Nº25 Saquetas Raízes da Natureza") === null && sachetCountFromName("Chá Verde Citrus") === null);
+  check("a sachet count from the store's price per sachet: 2.00 EUR at 0,10 EUR/un is 20",
+    itemCount("cha-saquetas", "Chá Verde Citrus", 2.0, 0.1, "un") === 20 && itemCount("infusao-saquetas", "INFUSÃO AUCHAN BIO FUNCHO 20 SAQUETAS", 1.59, 0.08, "un") === 20);
   check("flocão is flour, apart from ordinary maize flour",
     classifyFoodType("Kimilho Flocão Ferbar", "CONTINENTE", "Mercearia/Arroz, Massa e Farinha/Farinha") === "farinha" &&
     classifyFoodType("FLOCÃO DE MILHO DA TERRINHA 400G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-brasileira/arroz-farinha-e-massas") === "farinha" &&

@@ -89,7 +89,7 @@ export const CATEGORIES: Category[] = [
     "pizza", "lasanha", "refeicao", "sopa", "sopa-instantanea", "salada-pronta", "quiche", "empada", "rissol", "croquete",
     "pastel-bacalhau", "folhado", "sande",
   ] },
-  { id: "cafe", label: "Café, chá e água", kinds: ["cafe", "cafe-capsula", "bebida-cereais", "cha", "infusao", "agua"] },
+  { id: "cafe", label: "Café, chá e água", kinds: ["cafe", "cafe-capsula", "bebida-cereais", "cha-saquetas", "cha", "infusao-saquetas", "infusao", "agua"] },
 ];
 
 /** Where the set-aside kinds go when they come back. */
@@ -497,6 +497,10 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   // Yerba mate (chimarrão, tereré) apart from tea: a 1 kg bag of chimarrão at
   // 5.99 EUR was the cheapest "tea" (the odd-price check, 12 November 2026).
   cha: [
+    s("mate", "Erva-mate (chimarrão, tereré)", /\b(erva[- ]?)?mate\b|\bmatte\b|chimarrao|terere/),
+    s("cha", "Chá", /./),
+  ],
+  "cha-saquetas": [
     s("mate", "Erva-mate (chimarrão, tereré)", /\b(erva[- ]?)?mate\b|\bmatte\b|chimarrao|terere/),
     s("cha", "Chá", /./),
   ],

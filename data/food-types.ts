@@ -826,6 +826,12 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // (Zumub), on the sports-nutrition shelves: 11 at Continente and Pingo Doce,
   // one of them 2.6 times the herbal teas (the AI review, 17 November 2026;
   // the owner's yes, 26 November).
+  // Teas and infusions in sachets, compared per sachet as the three chains price
+  // them (the owner's yes, 29 November 2026). No head words: the classifier
+  // never picks these; a `cha` or `infusao` sold in sachets is moved here by
+  // teaFormKind (src/lib/egg-count.ts), which sees the store's unit price.
+  { id: "cha-saquetas", label: "Chá em saquetas", unit: "un", heads: [] },
+  { id: "infusao-saquetas", label: "Infusão em saquetas", unit: "un", heads: [] },
   { id: "infusao", label: "Infusão", unit: "kg", heads: ["infusao", "cha"],
     exclude: /novilho|bovino|vitela|\bcaneca\b|\bcaixa\b|\bpack\b|selection|sabores|winter tea|soluvel|cem porcento fresh|fresh cem porcento|\bh2o\b|\bh20\b|z-fresh/i },
   { id: "espumante", label: "Espumante", hidden: "drinks", unit: "l", heads: ["espumante"] },

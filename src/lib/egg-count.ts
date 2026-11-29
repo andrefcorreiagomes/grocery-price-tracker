@@ -115,6 +115,57 @@ export function capsuleCountFromUnitPrice(
   return countFromUnitPrice(price, shownUnitPrice, shownUnitPriceUnit, CAPSULES);
 }
 
+/**
+ * Teas and infusions in sachets are sold and priced per sachet by all three
+ * chains, never by weight (the owner's yes, 29 November 2026; the private
+ * notes' assumption 8.68: on 15 pages opened that day every one gave a sachet
+ * count - Auchan "20 SAQUETAS", Continente "emb. 20 un", Pingo Doce "20 Un" - and
+ * a price per sachet, none a net weight). Loose teas, matcha powder and erva-mate
+ * stay in `cha` and `infusao`, per kilo.
+ */
+const TEA_SACHETS: CountRule = {
+  max: 200,
+  // Only the four box sizes that most names state break a tie between counts
+  // that all fit a price per sachet rounded to the cent (29 November 2026, the
+  // counts in 211 names: 20 x86, 10 x77, 25 x23, 15 x10, 17 x8, 24 x3, 18 x3).
+  // Pingo Doce's camomile, 0.79 EUR at "0,03 EUR/Un", fits 23 to 31; its page says 25.
+  common: [10, 15, 20, 25],
+  units: "un|uni|unid|unidades|saquetas?|saq|piramides?|bolsas?|filtros?|infusoes",
+};
+
+/**
+ * A sachet word, or a count of items, in a tea's name. Not "em saco": Auchan's
+ * "CHÁ SALUTEM EM SACO EUCALIPTO 45G" is loose dried leaves in a bag, priced
+ * per kilo.
+ */
+const SACHET_NAME = /\bsaquetas?\b|\bsaq\b|\d(saquetas?|saq)\b|\bpiramides?\b|\bpyramids?\b|\bbolsas?\b|\b\d{1,3}\s*(un|uni|unid|unidades)\b|\b\d{1,3}\s*x\s*\d+([.,]\d+)?\s*g\b/;
+
+/** The per-sachet kind for a tea or an infusion. */
+const SACHET_KIND: Record<string, string> = { cha: "cha-saquetas", infusao: "infusao-saquetas" };
+
+/**
+ * A tea's or an infusion's kind by how it is sold: in sachets when the store
+ * prices it per unit or its name says sachets, and then the per-sachet kind;
+ * by weight otherwise. Every other kind is returned as it is. The store's unit
+ * decides at Continente and Pingo Doce, whose names rarely say "saquetas" (9 of
+ * 75 at Pingo Doce on 29 November 2026).
+ */
+export function teaFormKind(kind: string | null, name: string, shownUnitPriceUnit: string | null): string | null {
+  if (kind === null || !(kind in SACHET_KIND)) return kind;
+  const sachets = shownUnitPriceUnit === "un" || SACHET_NAME.test(stripAccents(name).toLowerCase());
+  return sachets ? SACHET_KIND[kind] : kind;
+}
+
+/** The sachet count a tea's name states, or null: "20 SAQUETAS", "25 SAQ", "25UN". */
+export function sachetCountFromName(name: string): number | null {
+  // A blend's number is not a count: "Infusão Chá Verde Nº25 Saquetas" is a box of 10.
+  const n = name.replace(/\bn\s*[º°]\s*\d+/gi, " ");
+  // Sachets by weight each: "SAQUETAS 10X2G" is 10 sachets.
+  const each = stripAccents(n).toLowerCase().match(/\b(\d{1,3})\s*x\s*\d+(?:[.,]\d+)?\s*g\b/);
+  if (each) return Number(each[1]) >= 1 && Number(each[1]) <= TEA_SACHETS.max ? Number(each[1]) : null;
+  return countFromName(n, TEA_SACHETS);
+}
+
 /** The count for a kind compared per item, or null when the kind is not one of them. */
 export function itemCount(
   kind: string,
@@ -126,6 +177,9 @@ export function itemCount(
   if (kind === "ovo") return eggCountFromName(name) ?? eggCountFromUnitPrice(price, shownUnitPrice, shownUnitPriceUnit);
   if (kind === "cafe-capsula") {
     return capsuleCountFromName(name) ?? capsuleCountFromUnitPrice(price, shownUnitPrice, shownUnitPriceUnit);
+  }
+  if (kind === "cha-saquetas" || kind === "infusao-saquetas") {
+    return sachetCountFromName(name) ?? countFromUnitPrice(price, shownUnitPrice, shownUnitPriceUnit, TEA_SACHETS);
   }
   return null;
 }
