@@ -79,7 +79,7 @@ export const CATEGORIES: Category[] = [
   ] },
   { id: "molhos", label: "Molhos", kinds: [
     "maionese", "ketchup", "mostarda", "molho-soja", "piri-piri", "pesto", "bechamel", "molho-alho", "barbecue",
-    "molho-tomate", "polpa-tomate",
+    "molho-tomate", "polpa-tomate", "massa-alho",
   ] },
   { id: "frutos-secos", label: "Frutos secos e sementes", kinds: [
     "amendoim", "amendoa", "caju", "noz", "noz-peca", "avela", "pinhao", "castanha", "pistacio", "chia", "girassol", "sesamo",
@@ -511,6 +511,11 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   ],
   coco: [
     s("cortado", "Cortado", /cortad|pedaco|\bcubos?\b|metade/), // 100 g of pieces at 11.90/kg against whole at 2.99
+    // "Coco Seco" is the whole mature brown coconut, not dried coconut, and was
+    // labelled dried beside dried coconut strips at 24-55/kg; the young "Coco
+    // Fresco" is a different fruit (the owner's yes, 30 November 2026;
+    // assumption 8.79).
+    s("seco", "Coco seco (maduro)", /\bcocos? secos?\b/),
     s("coco", "Coco", /./),
   ],
   pimento: [
@@ -686,7 +691,12 @@ export const LABELS: Label[] = [
   // showed as dried while the ground powder sat in the plain row (the owner's
   // yes, 30 November 2026; the private notes' assumption 8.75). Garlic's own
   // rule is below.
-  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho"] },
+  // Nor coconut ("Coco Seco" is the whole mature coconut; its own rule below)
+  // nor the "Papo Seco" bread roll, which sat alone in a dried row (the owner's
+  // yes, 30 November 2026; assumption 8.79).
+  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho", "coco"], unless: /\bpapos? secos?\b/ },
+  // Dried coconut: strips, slices, dehydrated, freeze-dried.
+  { id: "seco", label: "Seco ou desidratado", match: /desidratad|liofiliz|\btiras\b|laminad|flocos/, kinds: ["coco"] },
   // Garlic sold as a spice: ground, granulated, powder, sliced, in a grinder,
   // smoked, a spice brand, or any garlic in a jar or sachet (29 November 2026:
   // all 29 such names on sale were spice jars and sachets of 25-95 g, at 13-96

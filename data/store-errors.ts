@@ -207,6 +207,24 @@ export function confirmedSize(
 export const RECHECK_AFTER_DAYS = 30;
 
 export const STORE_ERRORS: StoreError[] = [
+  // Continente's page prices this tuna empanada "3,69€/kg" with "7,38€/un" and
+  // "Quant. Mínima = 2 un": on its sold-by-weight pages the second figure is the
+  // price of the minimum purchase (roast turkey: minimum 4 kg, 4 x 18,99 =
+  // 75,96), so 3,69 € is ONE empanada and "/kg" is wrong. Its twin on the same
+  // shelf, the chicken empanada (8227673), is 500 g at 3,69 €. Read as 1 kg it
+  // was the cheapest tuna empanada at half its price per kilo. No weight on the
+  // page, so no true size: it sits out until Continente corrects the page,
+  // which changes the size read here and flags the entry (the owner's yes, 30
+  // November 2026; assumption 8.76).
+  {
+    store: "CONTINENTE",
+    storeProductId: "8226730",
+    name: "Empanada de Atum Cozinha Continente",
+    problem: "Priced \"3,69€/kg\" though 3,69 € is the price of one empanada (minimum 2 un = 7,38 €); read as 1 kg at 3.69 €/kg.",
+    evidence: '"Quant. Mínima = 2 un 3,69€/kg 7,38€/un"; the chicken empanada beside it is "emb. 500 gr" at 3,69 €',
+    checkedOn: "2026-11-29",
+    listedSize: { packageSize: 1, unit: "kg" },
+  },
   // Continente's pages label these five Delta Q boxes "emb. 93 un", the paid
   // capsules only: each box is 93 + 7 free, 100 in all - the same barcode is
   // Auchan's "93 UN + 7 UN OFERTA", Pingo Doce's pages say 100, and Continente's

@@ -325,7 +325,8 @@ function verifyFoodTypes(): number {
   is("TIRAS NATURE ADDICTS FRUTA MORANGO 35G", "AUCHAN", "alimentação/mercearia/batatas-fritas-e-aperitivos-snacks/aperitivos,-snacks-e-pipocas", null);
   is("BIFES CEM PORCENTO SOJA MOLHO TOMATE 25OG", "AUCHAN", "biológicos-e-alternativas/alimentação-vegetariana", null);
   is("MOLHO KIKKOMAN SOJA 1L", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-asiática/molhos-e-temperos", "molho-soja");
-  is("Massa de Alho", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Outros Molhos e Temperos", null);
+  // Garlic paste has its own kind since 30 November 2026 (the owner's yes).
+  is("Massa de Alho", "PINGO_DOCE", "Mercearia/Temperos e Molhos/Outros Molhos e Temperos", "massa-alho");
   // tomato paste is neither fresh tomato nor pulp: no kind yet
   is("TOMATE DUPLO CONCENTRADO MUTTI TUBO 130G", "AUCHAN", "alimentação/mercearia/polpas,-caldos-e-temperos/polpa-tomate", null);
   // Fried tomato is a tomato sauce (the owner's yes, 28 November 2026).
@@ -1388,6 +1389,18 @@ function verifyFoodTree(): number {
   check("rissoles by filling",
     subKindOf("rissol", "Rissóis de Pescada Congelados") === "peixe" && subKindOf("rissol", "Rissol de Amêijoa à Bulhão Pato Cozinha Continente") === "peixe" &&
       subKindOf("rissol", "RISSÓIS DE LEITÃO AUCHAN PARA FORNO 8UN 400G") === "carne" && subKindOf("rissol", "Rissóis de Cogumelos Veggis") === "vegetal");
+  check("garlic paste is its own kind, not a garlic sauce nor pasta",
+    classifyFoodType("Massa de Alho sem Glúten Continente", "CONTINENTE", "Mercearia/Molhos, Temperos e Sal/Molhos") === "massa-alho" &&
+      classifyFoodType("MASSA DE ALHO AUCHAN SEM GLÚTEN 200G", "AUCHAN", "alimentação/mercearia/molhos,-caldos-e-temperos/temperos-especialidades") === "massa-alho" &&
+      classifyFoodType("TEMPERO DOM DUARTE MASSA DE ALHO 200G", "AUCHAN", "alimentação/mercearia/molhos,-caldos-e-temperos/temperos-especialidades") === "massa-alho" &&
+      classifyFoodType("Molho de Alho Calvé", "CONTINENTE", "Mercearia/Molhos, Temperos e Sal/Molhos") === "molho-alho" &&
+      classifyFoodType("Massa Esparguete Continente", "CONTINENTE", "Mercearia/Arroz, Massa e Farinha/Massa") === "massa");
+  check("whole mature coconut (\"Coco Seco\") is its own sub-kind, not dried; dried coconut strips are dried",
+    subKindOf("coco", "Coco Seco Continente") === "seco" && !labelsOf("coco", "Coco Seco Continente").includes("seco") &&
+      subKindOf("coco", "Coco Fresco Continente") === "coco" && labelsOf("coco", "Tiras de Coco Biológicas Continente Bio").includes("seco") &&
+      labelsOf("coco", "Coco Desidratado com Cacau e Sal Marinho Continente").includes("seco"));
+  check("the \"Papo Seco\" bread roll is not dried bread; dry beans still are",
+    !labelsOf("pao", "Papo Seco").includes("seco") && labelsOf("feijao", "Feijão Branco Seco").includes("seco"));
   check("clams by species, shelled clam meat apart",
     subKindOf("ameijoa", "Amêijoa Japonesa Fresca") === "japonesa" && subKindOf("ameijoa", "AMEIJOA BRANCA 500GR") === "branca" &&
       subKindOf("ameijoa", "Amêijoa Vietnamita Branca a Granel Congelada") === "vietnamita" && subKindOf("ameijoa", "Amêijoa Macha Fresca") === "macha" &&

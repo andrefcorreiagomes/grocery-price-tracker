@@ -516,7 +516,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "bechamel", label: "Béchamel", unit: "either", heads: ["molho", "bechamel"], require: /bechamel/i, exclude: /\bcom molho\b/i },
   // Not a tomate sauce with garlic ("PASSATA TOMATE ... CEBOLA E ALHO").
   // 21 October 2026.
-  { id: "molho-alho", label: "Molho de alho", unit: "either", heads: ["molho"], require: /molho de alho|\balho\b/i, exclude: /\bcom molho\b|piri|pesto|soja|tomate|passata|tempero/i },
+  { id: "molho-alho", label: "Molho de alho", unit: "either", heads: ["molho"], require: /molho de alho|\balho\b/i, exclude: /\bcom molho\b|piri|pesto|soja|tomate|passata|tempero|(massa|pasta) de alho/i },
   // A teriyaki sauce labelled "BBQ KOREAN STYLE" is not barbecue sauce. 29 October 2026.
   { id: "barbecue", label: "Molho barbecue", unit: "either", heads: ["molho"], require: /barbecue|\bbbq\b/i, exclude: /\bcom molho\b|teriyaki/i },
   // "Tomate Frito" too (28 November 2026): 7 of 9 were fresh tomatoes, 2 tomato
@@ -527,6 +527,12 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // massa the pasta, not massa the dough
   // Ravioli and tortellini are filled fresh pasta (a sub-kind), not a kind of
   // their own. 18 October 2026.
+  // Garlic paste is a seasoning, nearly all garlic ("Alho (85%), sal..."),
+  // not a garlic sauce (water, oil, egg, 1-7% garlic): Continente's was its
+  // cheapest garlic sauce at 3.98/kg against 7.49-7.76 (the owner's yes, 30
+  // November 2026; the private notes' assumption 8.77). Before "massa", whose
+  // head word it shares.
+  { id: "massa-alho", label: "Massa de alho", unit: "kg", heads: ["massa", "pasta", "tempero"], require: /\b(massa|pasta) de alho\b/i },
   { id: "massa", label: "Massa", unit: "kg", heads: ["massa", "esparguete", "noodle", "fusilli", "ravioli", "tortellini"],
     // Tofu, seitan and potato starch share Auchan's fresh-pasta shelves.
     // "Massa de Alho" and "Massa de Pimentão" are seasoning pastes. 20 October 2026.
