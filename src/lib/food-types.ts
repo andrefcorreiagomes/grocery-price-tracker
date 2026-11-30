@@ -181,6 +181,38 @@ export type FoodTypeExplanation =
  */
 const DONATION_VOUCHER = /\bbanco alimentar\b|\bvales? solidarios?\b/;
 
+/**
+ * A fruit product naming two or more fruits is a mix, not the first one: Auchan's
+ * "ABACAXI MAMÃO MANGA PEDAÇOS KG" was pineapple, "MELÃO MELANCIA E MELOA GALIA
+ * PEDAÇOS KG" melon - 14 such on 30 November 2026, nearly all cut-fruit pots (the
+ * owner's yes, 30 November 2026: no kind, for now). A flavour ("Manga Seca com
+ * Sabor a Limão", "Uva ... Sabor a Manga") or a colour ("Polpa Laranja") is not a
+ * second fruit.
+ */
+const FRUIT_WORD: Record<string, string> = {
+  abacaxi: "ananas", ananas: "ananas", mamao: "papaia", papaia: "papaia", manga: "manga", kiwi: "kiwi",
+  meloa: "melao", melao: "melao", melancia: "melancia", pitaia: "pitaia", laranja: "laranja", morango: "morango",
+  framboesa: "framboesa", mirtilo: "mirtilo", uva: "uva", maca: "maca", pera: "pera", banana: "banana",
+  pessego: "pessego", ameixa: "ameixa", cereja: "cereja", figo: "figo", maracuja: "maracuja", coco: "coco",
+  tangerina: "tangerina", clementina: "tangerina", limao: "limao", roma: "roma", alperce: "alperce",
+  nectarina: "nectarina", abacate: "abacate", groselha: "groselha", amora: "amora", arando: "arando",
+};
+const FRUIT_KINDS = new Set([
+  "maca", "pera", "laranja", "clementina", "tangerina", "limao", "banana", "uva", "morango", "framboesa",
+  "mirtilo", "cereja", "pessego", "nectarina", "alperce", "ameixa", "kiwi", "manga", "ananas", "abacate",
+  "figo", "coco", "papaia", "maracuja", "melao", "melancia",
+]);
+
+export function isFruitMix(name: string): boolean {
+  const plain = stripAccents(name).toLowerCase().replace(/\bsabor (a|de) [a-z]+/g, " ").replace(/\bpolpa (laranja|verde|branca|vermelha)\b/g, " ");
+  const fruits = new Set<string>();
+  for (const w of plain.match(/[a-z]+/g) ?? []) {
+    const f = FRUIT_WORD[w] ?? FRUIT_WORD[w.replace(/s$/, "")];
+    if (f) fruits.add(f);
+  }
+  return fruits.size >= 2;
+}
+
 export function explainFoodType(
   name: string,
   store: string,
@@ -189,6 +221,7 @@ export function explainFoodType(
   if (!isFoodSection(store, categoryPath)) return { id: null, step: null, why: "not a food section" };
   if (DONATION_VOUCHER.test(stripAccents(name).toLowerCase())) return { id: null, step: null, why: "a donation voucher" };
   const found = explainFromName(name, store, categoryPath);
+  if (found.id !== null && FRUIT_KINDS.has(found.id) && isFruitMix(name)) return { id: null, step: null, why: "a mix of several foods" };
   return found.id === "sopa" ? soupOrNot(found, name, categoryPath) : found;
 }
 

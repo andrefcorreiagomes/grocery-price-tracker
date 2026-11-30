@@ -1438,6 +1438,15 @@ function verifyFoodTree(): number {
       labelsOf("morango", "MORANGO FRUBIS 20 G", "produtos-frescos/fruta/frutos-secos-e-sementes").includes("seco") &&
       !labelsOf("morango", "Morango Embalado", "Frutas e Vegetais/Frutas/Morangos e Frutos Vermelhos").includes("seco") &&
       labelsOf("ananas", "Pedaços de Ananás em Caldo de Sumo Natural Continente", "Marcas/Marcas Continente/Continente/Mercearia").includes("lata"));
+  const CUT = "produtos-frescos/fruta/fruta-cortada";
+  check("a fruit mix has no kind; a flavour or a colour is not a second fruit",
+    classifyFoodType("ABACAXI MAMÃO MANGA PEDAÇOS KG", "AUCHAN", CUT) === null &&
+      classifyFoodType("MELÃO MELANCIA E MELOA GALIA PEDAÇOS KG", "AUCHAN", CUT) === null &&
+      classifyFoodType("Mamão, Abacaxi e Manga Supreme", "CONTINENTE", "Frutas e Legumes/Frutas/Frutas Tropicais") === null &&
+      classifyFoodType("ABACAXI CORTADO EM PEDAÇOS KG", "AUCHAN", CUT) === "ananas" &&
+      classifyFoodType("Manga Seca com Sabor a Limão Sunshine Delights", "CONTINENTE", "Frutas e Legumes/Frutos Secos/Desidratados") === "manga" &&
+      classifyFoodType("Uva sem Grainha Sabor a Manga Continente", "CONTINENTE", "Frutas e Legumes/Frutas/Uvas") === "uva" &&
+      classifyFoodType("MELÃO BRANCO WAIKIKI POLPA LARANJA METADE KG", "AUCHAN", "produtos-frescos/fruta/melão,-meloa-e-melancia") === "melao");
   check("a red blueberry is a cranberry",
     classifyFoodType("Mirtilos Vermelhos", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&
       classifyFoodType("Bagas Cranberry Arandos Desidratados", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&
