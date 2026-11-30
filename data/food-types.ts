@@ -508,15 +508,24 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // records its sauce by weight. So each must say what it is - "molho", or
   // ground, whole, dried. A bottle saying neither ("PIRI-PIRI GALLO 50ML") has
   // no kind rather than a guess. 17 October 2026.
-  { id: "piri-piri", label: "Molho piri-piri", unit: "either", heads: ["molho", "piri", "piripiri"], require: /(?=.*\bmolho\b)(?=.*piri)/i,
-    exclude: /\bcom molho\b|azeite|oleo/i },
+  // "Peri-peri" too: Nando's "MOLHO PERI-PERI ... DE ALHO" is bird's-eye chilli,
+  // which is piri-piri (Open Food Facts, 30 November 2026).
+  // Not a peri-peri mayonnaise ("MOLHO DE MAYONAISE NANDO'S PERI-PERI").
+  { id: "piri-piri", label: "Molho piri-piri", unit: "either", heads: ["molho", "piri", "piripiri"], require: /(?=.*\bmolho\b)(?=.*(piri|peri))/i,
+    exclude: /\bcom molho\b|azeite|oleo|maionese|mayon/i },
   { id: "piri-piri-seco", label: "Piri-piri seco", unit: "kg", heads: ["piri", "piripiri"],
     require: /(?=.*piri)(?=.*(moid|\bgrao\b|\bsecos?\b|\bem po\b|flocos|esmagad|saqueta|vagem))/i, exclude: /\bmolho\b/i },
   { id: "pesto", label: "Pesto", unit: "either", heads: ["molho", "pesto"], require: /pesto/i, exclude: /\bcom molho\b/i },
   { id: "bechamel", label: "Béchamel", unit: "either", heads: ["molho", "bechamel"], require: /bechamel/i, exclude: /\bcom molho\b/i },
   // Not a tomate sauce with garlic ("PASSATA TOMATE ... CEBOLA E ALHO").
   // 21 October 2026.
-  { id: "molho-alho", label: "Molho de alho", unit: "either", heads: ["molho"], require: /molho de alho|\balho\b/i, exclude: /\bcom molho\b|piri|pesto|soja|tomate|passata|tempero|(massa|pasta) de alho/i },
+  // Only sauces that ARE garlic sauce (garlic mayonnaises, creamy garlic
+  // sauces, toum), not every sauce with garlic in it: on 30 November 2026, 13
+  // of 31 were teriyaki, black-bean, oyster, chilli, Tabasco and Sriracha
+  // sauces, a hot sauce and Maggi's roast-chicken sachet (the owner's yes, 30
+  // November 2026). The peri-peri ones go to piri-piri.
+  { id: "molho-alho", label: "Molho de alho", unit: "either", heads: ["molho"], require: /molho de alho|\balho\b/i,
+    exclude: /\bcom molho\b|piri|peri|pesto|soja|tomate|passata|tempero|(massa|pasta) de alho|teriya?ki|teriaky|feijao|ostra|tabasco|sriracha|chill?i|picante|suculento|frango|saltear|\bwok\b/i },
   // A teriyaki sauce labelled "BBQ KOREAN STYLE" is not barbecue sauce. 29 October 2026.
   { id: "barbecue", label: "Molho barbecue", unit: "either", heads: ["molho"], require: /barbecue|\bbbq\b/i, exclude: /\bcom molho\b|teriyaki/i },
   // "Tomate Frito" too (28 November 2026): 7 of 9 were fresh tomatoes, 2 tomato

@@ -299,7 +299,7 @@ async function main() {
     });
     const status = storeErrorStatus(
       e,
-      row ? { packageSize: row.packageSize, unit: row.unit, delisted: row.delistedAt !== null } : null
+      row ? { packageSize: row.packageSize, unit: row.unit, delisted: row.delistedAt !== null, price: row.price } : null
     );
     const verdict = storeErrorVerdict(status, e.checkedOn, RECHECK_AFTER_DAYS).text;
     console.log(`  ${e.store.padEnd(11)} ${e.storeProductId.padEnd(9)} ${e.name}`);

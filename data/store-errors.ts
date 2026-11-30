@@ -52,6 +52,15 @@ export interface StoreError {
    * the cue to look again now rather than when the re-check falls due.
    */
   listedSize: { packageSize: number | null; unit: "kg" | "l" | "un" | null };
+  /**
+   * The store's price when it was last looked at, for an entry with no true
+   * size: such a product sits out, and a store can correct its page by the
+   * price alone ("3,69€/kg" becoming "3,69€") while the size read stays the
+   * same. A change of price then flags it too, so it is not hidden for good
+   * (the owner's yes, 30 November 2026). A promotion flags it as well: looking
+   * at the page settles which it was.
+   */
+  listedPrice?: number;
   /** The true size, proven by the store's own pages; see CONFIRMED SIZES above. */
   trueSize?: TrueSize;
 }
@@ -134,6 +143,8 @@ export interface StoredState {
   packageSize: number | null;
   unit: string | null;
   delisted: boolean;
+  /** the store's price of the night; compared only with an entry's `listedPrice` */
+  price?: number | null;
 }
 
 export type StoreErrorStatus =
@@ -158,7 +169,12 @@ export function storeErrorStatus(entry: StoreError, stored: StoredState | null):
   const a = entry.listedSize.packageSize;
   const b = stored.packageSize;
   const sameSize = a === null || b === null ? a === b : Math.abs(a - b) <= 0.005 * Math.max(a, b);
-  if (sameSize && (a === null || entry.listedSize.unit === stored.unit)) return { kind: "unchanged" };
+  const sameUnit = a === null || entry.listedSize.unit === stored.unit;
+  const p = entry.listedPrice;
+  const q = stored.price;
+  const samePrice = p === undefined || q === undefined || q === null || Math.abs(p - q) <= 0.005;
+  if (sameSize && sameUnit && samePrice) return { kind: "unchanged" };
+  if (sameSize && sameUnit) return { kind: "changed", was: `${sizeText(entry.listedSize)} at ${p} €`, now: `${sizeText(stored)} at ${q} €` };
   return { kind: "changed", was: sizeText(entry.listedSize), now: sizeText(stored) };
 }
 
@@ -224,6 +240,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: '"Quant. Mínima = 2 un 3,69€/kg 7,38€/un"; the chicken empanada beside it is "emb. 500 gr" at 3,69 €',
     checkedOn: "2026-11-29",
     listedSize: { packageSize: 1, unit: "kg" },
+    listedPrice: 3.69, // the price on 30 November 2026
   },
   // Continente's pages label these five Delta Q boxes "emb. 93 un", the paid
   // capsules only: each box is 93 + 7 free, 100 in all - the same barcode is
@@ -319,6 +336,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: '"emb. 6 x 1 lt" beside a price of 1,29 € (page read 9 November 2026); Auchan sells the 1 l carton of the same milk at 1,00 €',
     checkedOn: "2026-11-09",
     listedSize: { packageSize: 6, unit: "l" },
+    listedPrice: 1.29, // the price on 30 November 2026
   },
   // Two stores label one barcode's weights differently (5603697272498, the same
   // price at both), so one is wrong; Continente's sits out until they agree (the
@@ -333,6 +351,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: 'Continente: "emb. 490 gr (peso escorrido: 425 gr)" (page read 9 November 2026). Auchan 3536106: name "MANGA FATIADA KOALA EM CALDA 425G", page "Peso líquido escorrido 230 g" (read 10 November 2026). Both 2,49 €.',
     checkedOn: "2026-11-10",
     listedSize: { packageSize: 0.425, unit: "kg" },
+    listedPrice: 1.84, // the price on 30 November 2026
   },
   // Pingo Doce's own two figures for the organic Genuine Coconut disagree, and
   // both disagree with the other two chains (the owner's decision, 26 November
@@ -346,6 +365,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: 'Its page: "0.4 Kg | 4,38 €/Kg" beside 2,19 € and "1 Un" (page read 26 November 2026). Continente "Coco Fresco Biológico Genuine Coconut" 0.75 kg 1.99 €; Auchan "COCO FRESCO GENUINE COCONUT BIO 750 G" 1.99 €.',
     checkedOn: "2026-11-26",
     listedSize: { packageSize: 0.4, unit: "kg" },
+    listedPrice: 2.19, // the price on 30 November 2026
   },
   // Two sizes the stores' own per-kilo figures prove wrong (the odd-price
   // check, 12 November 2026): compared at the size the figure gives, while it
@@ -384,6 +404,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: 'Pingo Doce\'s page: "0.7 Kg | 1,27 €/Kg" beside 0,89 €; Continente\'s "Noodles Frango Indómie" single packet is 70 g.',
     checkedOn: "2026-11-11",
     listedSize: { packageSize: 0.7, unit: "kg" },
+    listedPrice: 0.89, // the price on 30 November 2026
   },
   {
     store: "PINGO_DOCE",
@@ -393,6 +414,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence: 'Pingo Doce\'s page: "0.75 Kg | 1,19 €/Kg" beside 0,89 €; Continente\'s "Noodles Vegetais Indómie" single packet is 75 g.',
     checkedOn: "2026-11-11",
     listedSize: { packageSize: 0.75, unit: "kg" },
+    listedPrice: 0.89, // the price on 30 November 2026
   },
   // Two Auchan products sold by the kilo or by the piece where its listing tile
   // cannot tell which, sized from their own pages (the AI trial, 9 November 2026).
@@ -498,7 +520,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "POSTAS BACALHAU RIBERALVES ED. ESPECIAL NATAL 15KG",
     problem: "The name says 15 kg; Auchan's own per-kilo figure makes it 1.5 kg, so it read as 4.36 €/kg, the cheapest frozen cod steaks.",
     evidence: '"43.59 €/Kg" beside "65,39 €" on the product page (65.39 / 43.59 = 1.5 kg)',
-    checkedOn: "2026-10-30",
+    checkedOn: "2026-11-30",
     listedSize: { packageSize: 15, unit: "kg" },
     // Auchan's own per-kilo figure is read every night, so the 1.5 kg is
     // checked against the store every night.
@@ -510,7 +532,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "SAPATEIRA UNIDADE 450G",
     problem: "The name says 450 g, but the crab is sold by the kilo at 15.99 €/kg; read as 35.53 €/kg.",
     evidence: '"Quant. Mínima = 1Kg (1 un)", "15.99 €/un", "15,99 € /Kg" on the product page',
-    checkedOn: "2026-10-30",
+    checkedOn: "2026-11-30",
     listedSize: { packageSize: 0.45, unit: "kg" },
     // The price is per kilo, so the size is 1 kg. The listing tile shows only
     // a per-item figure equal to the price, which cannot confirm that: the

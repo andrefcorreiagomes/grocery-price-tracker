@@ -601,6 +601,17 @@ function verifyFoodTypes(): number {
   check("a delisted or missing product is reported as gone",
     storeErrorStatus(entry, { packageSize: 3.36, unit: "kg", delisted: true }).kind === "gone" &&
       storeErrorStatus(entry, null).kind === "gone");
+  // A product that sits out is also flagged when its price changes (the
+  // owner's yes, 30 November 2026): Continente's tuna empanada, 3,69 € "/kg".
+  const empanada = STORE_ERRORS.find((e) => e.storeProductId === "8226730")!;
+  const repriced = storeErrorStatus(empanada, { packageSize: 1, unit: "kg", delisted: false, price: 3.99 });
+  check("a sitting-out product whose price changes is flagged, its size unchanged; the same price is not",
+    repriced.kind === "changed" && repriced.was === "1 kg at 3.69 €" && repriced.now === "1 kg at 3.99 €" &&
+      storeErrorStatus(empanada, { packageSize: 1, unit: "kg", delisted: false, price: 3.69 }).kind === "unchanged" &&
+      storeErrorStatus(empanada, { packageSize: 0.5, unit: "kg", delisted: false, price: 3.69 }).kind === "changed",
+    JSON.stringify(repriced));
+  check("every entry that sits out (no true size) records its price, so a price change flags it",
+    STORE_ERRORS.every((e) => e.trueSize !== undefined || e.listedPrice !== undefined));
   const day = new Date("2026-11-22T12:00:00Z");
   check("a product no longer sold rests, not counted as to look at again; a changed size and an old look still are (the owner, 22 November 2026)",
     !storeErrorVerdict({ kind: "gone" }, "2026-11-09", 30, day).needsLook &&
@@ -1401,6 +1412,16 @@ function verifyFoodTree(): number {
       labelsOf("coco", "Coco Desidratado com Cacau e Sal Marinho Continente").includes("seco"));
   check("the \"Papo Seco\" bread roll is not dried bread; dry beans still are",
     !labelsOf("pao", "Papo Seco").includes("seco") && labelsOf("feijao", "Feijão Branco Seco").includes("seco"));
+  const SAUCES = "alimentação/sabores-do-mundo/cozinha-asiática/molhos-e-temperos";
+  check("garlic sauce is only sauces that are garlic sauce; peri-peri is piri-piri",
+    classifyFoodType("MOLHO CALVÉ FONDUE ALHO 259G", "AUCHAN", "alimentação/mercearia/molhos") === "molho-alho" &&
+      classifyFoodType("MOLHO TOUM MÉZETE ALHO 315G", "AUCHAN", "alimentação/mercearia/molhos") === "molho-alho" &&
+      classifyFoodType("Molho de Alho e Ervas Top Down Continente", "CONTINENTE", "Mercearia/Molhos, Temperos e Sal/Molhos") === "molho-alho" &&
+      classifyFoodType("MOLHO KIKKOMAN TERIYAKI COM ALHO 250ML", "AUCHAN", SAUCES) !== "molho-alho" &&
+      classifyFoodType("MOLHO LEE KUM KEE FEIJÃO C/ALHO 205G", "AUCHAN", SAUCES) !== "molho-alho" &&
+      classifyFoodType("MOLHO TABASCO ALHO 60ML", "AUCHAN", "alimentação/mercearia/molhos") !== "molho-alho" &&
+      classifyFoodType("MOLHOS GO TAN CHILI E ALHO 240ML", "AUCHAN", SAUCES) !== "molho-alho" &&
+      classifyFoodType("MOLHO PERI-PERI NANDO'S MÉDIO DE ALHO 125G", "AUCHAN", "alimentação/mercearia/molhos") === "piri-piri");
   check("clams by species, shelled clam meat apart",
     subKindOf("ameijoa", "Amêijoa Japonesa Fresca") === "japonesa" && subKindOf("ameijoa", "AMEIJOA BRANCA 500GR") === "branca" &&
       subKindOf("ameijoa", "Amêijoa Vietnamita Branca a Granel Congelada") === "vietnamita" && subKindOf("ameijoa", "Amêijoa Macha Fresca") === "macha" &&
