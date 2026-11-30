@@ -207,36 +207,82 @@ export function confirmedSize(
 export const RECHECK_AFTER_DAYS = 30;
 
 export const STORE_ERRORS: StoreError[] = [
-  // Continente's per-item figure for these two Lavazza boxes is per BOX of
-  // capsules, not per capsule, so the count worked out from it is wrong: the
-  // same barcode is Auchan's "60UN" and "30 UN". Found by the comparison check
-  // of 29 October 2026, from stored data (no page opened).
+  // Continente's pages label these five Delta Q boxes "emb. 93 un", the paid
+  // capsules only: each box is 93 + 7 free, 100 in all - the same barcode is
+  // Auchan's "93 UN + 7 UN OFERTA", Pingo Doce's pages say 100, and Continente's
+  // own price per capsule fits 100 (27,99 EUR at 0,28 EUR/un). Free capsules count,
+  // as Auchan's "93+7 UN" already did (src/lib/egg-count.ts, 29 October 2026).
+  // Found the first night the page counts
+  // were read, 30 November 2026 (the owner's yes). The two Lavazza boxes listed
+  // here since 29 October left the same day: their pages now give 60 and 30.
   {
     store: "CONTINENTE",
-    storeProductId: "8844842",
-    name: "Cápsulas de Café Qualitá Oro Int 8 Lavazza",
-    problem: "Read as 4 capsules from the page's 4,85 €/un at 19,39 €; the box is 60 capsules (Auchan, same barcode).",
-    evidence: '"4,85 €/un" beside a price of 19,39 €; barcode 8000070084735 is "60UN" at Auchan',
-    checkedOn: "2026-10-29",
-    listedSize: { packageSize: 4, unit: "un" },
+    storeProductId: "8082167",
+    name: "Cápsulas de Café Qalidus Int 10 Delta Q",
+    problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
+    evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057262 is "CÁPSULAS CAFÉ DELTA Q QALIDUS 93 UN+7 UN OFERTA" at Auchan',
+    checkedOn: "2026-11-30",
+    listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
-      packageSize: 60, unit: "un", holdsWhile: "listing-unchanged",
+      packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
       listedFigure: { unit: "un", equalsPrice: false },
-      sameBarcodeAt: { store: "AUCHAN", storeProductId: "4029984" },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3785224" },
     },
   },
   {
     store: "CONTINENTE",
-    storeProductId: "8844800",
-    name: "Cápsulas de Café Crema e Gusto Int 12 Lavazza",
-    problem: "Read as 8 capsules from the page's 1,25 €/un at 9,99 €; the box is 30 capsules (Auchan, same barcode).",
-    evidence: '"1,25 €/un" beside a price of 9,99 €; barcode 8000070053823 is "30 UN" at Auchan',
-    checkedOn: "2026-10-29",
-    listedSize: { packageSize: 8, unit: "un" },
+    storeProductId: "8082259",
+    name: "Cápsulas de Café EpiQ Int 14 Delta Q",
+    problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
+    evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057279 is "CÁPSULAS CAFÉ DELTA Q EPIQ 93 UN + 7 UN OFERTA" at Auchan',
+    checkedOn: "2026-11-30",
+    listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
-      packageSize: 30, unit: "un", holdsWhile: "listing-unchanged",
+      packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
       listedFigure: { unit: "un", equalsPrice: false },
-      sameBarcodeAt: { store: "AUCHAN", storeProductId: "4030046" },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3785225" },
+    },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "8082235",
+    name: "Cápsulas de Café Mythiq Int 15 Delta Q",
+    problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
+    evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057286 is "CÁPSULAS DELTA Q MYTHIQ 93+7 UN" at Auchan',
+    checkedOn: "2026-11-30",
+    listedSize: { packageSize: 93, unit: "un" },
+    trueSize: {
+      packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
+      listedFigure: { unit: "un", equalsPrice: false },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3942662" },
+    },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "8505782",
+    name: "Cápsulas de Café Qharacter Int 9  Delta Q",
+    problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
+    evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057347 is "CÁPSULAS DELTA Q QHARACTER 93+7 UN" at Auchan',
+    checkedOn: "2026-11-30",
+    listedSize: { packageSize: 93, unit: "un" },
+    trueSize: {
+      packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
+      listedFigure: { unit: "un", equalsPrice: false },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3942660" },
+    },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "8789618",
+    name: "Cápsulas de Café Uniq Int 16 Delta Q",
+    problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
+    evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082061320 is "CÁPSULAS DELTA Q UNIQ PACK 93+7CAP" at Auchan',
+    checkedOn: "2026-11-30",
+    listedSize: { packageSize: 93, unit: "un" },
+    trueSize: {
+      packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
+      listedFigure: { unit: "un", equalsPrice: false },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "4019498" },
     },
   },
   // Continente's "Leite Meio Gordo Bio Prado Verde" (8168224) was listed here on

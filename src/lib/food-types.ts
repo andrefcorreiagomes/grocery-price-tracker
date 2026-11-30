@@ -170,7 +170,16 @@ export function classifyFoodType(
 export type FoodTypeStep = "head" | "cut" | "shelf";
 export type FoodTypeExplanation =
   | { id: string; step: FoodTypeStep }
-  | { id: null; step: null; why: "not a food section" | "shelf names several foods" | "open shelf" | "a mix of several foods" | "prepared or cooked" | "vegetables for soup" | "nothing recognised" };
+  | { id: null; step: null; why: "not a food section" | "shelf names several foods" | "open shelf" | "a mix of several foods" | "prepared or cooked" | "vegetables for soup" | "a donation voucher" | "nothing recognised" };
+
+/**
+ * A voucher for the Banco Alimentar contra a Fome (food bank): the shopper pays
+ * and the food goes to the food bank. Auchan sells them as "ATUM VALE BANCO
+ * ALIMENTAR", brand "VALE SOLIDARIO" - 7 on 29 November 2026, among them the
+ * cheapest tinned tuna and tinned sausages (its page opened that day; the
+ * owner's yes, 30 November 2026; the private notes' assumption 8.74).
+ */
+const DONATION_VOUCHER = /\bbanco alimentar\b|\bvales? solidarios?\b/;
 
 export function explainFoodType(
   name: string,
@@ -178,6 +187,7 @@ export function explainFoodType(
   categoryPath: string | null
 ): FoodTypeExplanation {
   if (!isFoodSection(store, categoryPath)) return { id: null, step: null, why: "not a food section" };
+  if (DONATION_VOUCHER.test(stripAccents(name).toLowerCase())) return { id: null, step: null, why: "a donation voucher" };
   const found = explainFromName(name, store, categoryPath);
   return found.id === "sopa" ? soupOrNot(found, name, categoryPath) : found;
 }

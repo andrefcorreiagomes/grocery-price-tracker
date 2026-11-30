@@ -361,7 +361,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   ],
   cafe: [
     // A soluble cappuccino or mocha mix is not soluble coffee. 29 October 2026.
-    s("preparado", "Cappuccino e preparados", /cappuc|mocha|latte|3 ?em ?1|com leite/),
+    // Nor a "galão" mix, coffee with milk powder: Nescafé's was Continente's
+    // cheapest soluble coffee (the owner's yes, 30 November 2026).
+    s("preparado", "Cappuccino e preparados", /cappuc|mocha|latte|3 ?em ?1|com leite|\bgalao\b/),
     s("soluvel", "Solúvel", /soluvel|instant|nescafe/), // x1.48
     s("grao", "Em grão", /\bgrao\b/), // x0.88
     s("moido", "Moído", /moid/), // x0.87
@@ -448,6 +450,27 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("peixe", "De peixe", /atum|bacalhau|pescada|peixe|marisco|camarao/),
     s("vegetal", "Vegetal", /vegan|soja|legumes|veggis|vegetal/),
     s("aves", "De frango, galinha e pato", /galinha|frango|pato|peru/),
+    s("carne", "De carne", /./),
+  ],
+  // Clams by species, and shelled clam meat apart from clams in the shell (the
+  // owner's yes, 30 November 2026): Continente's only fresh clams, Japanese at
+  // 24.99/kg, were compared with the other chains' white clams at 13-14. The
+  // Vietnamese before the white: Pingo Doce sells a "Vietnamita Branca".
+  ameijoa: [
+    s("miolo", "Miolo (sem casca)", /miolo/),
+    s("vietnamita", "Vietnamita", /vietnam/),
+    s("japonesa", "Japonesa", /japones/),
+    s("macha", "Macha", /\bmacha\b/),
+    s("vermelha", "Vermelha", /vermelh/),
+    s("branca", "Branca", /branca/),
+    s("ameijoa", "Amêijoa", /./),
+  ],
+  // By filling, as empadas (the owner's yes, 30 November 2026): the frozen
+  // own-brand row put Auchan's suckling-pig rissoles against Pingo Doce's hake
+  // ones. On 29 November: 18 meat, 15 fish or seafood, 2 mushroom.
+  rissol: [
+    s("peixe", "De peixe e marisco", /atum|bacalhau|pescada|peixe|marisco|camarao|ameijoa|berbigao|sapateira|polvo|lula|choco|gamba|salmao/),
+    s("vegetal", "Vegetal", /vegan|soja|legumes|veggis|vegetal|cogumelo/),
     s("carne", "De carne", /./),
   ],
   // Forms of one spice, compared apart (the user's decision, 29 October 2026):
@@ -618,6 +641,9 @@ export const LABELS: Label[] = [
     // lentils was in the tinned comparison. 29 October 2026.
     shelf: /conserva(?!.*\bsecos?\b)(?!.*-secos)/,
     categories: ["peixe", "legumes", "leguminosas", "fruta", "charcutaria"],
+    // Garlic in a jar is the dried spice ("Alho Moído em Frasco"), labelled
+    // dried instead (30 November 2026: 11 of 11 garlic jars on sale).
+    notKinds: ["alho"],
   },
   {
     // "Cozido" means the cooked jar only for vegetables and pulses. Cooked
@@ -656,7 +682,17 @@ export const LABELS: Label[] = [
   // 26 - so the label split the same product by how a store writes its names.
   { id: "fumado", label: "Fumado", match: /\b(de)?fumad/, notKinds: ["bacon"] },
   // Not "frutos secos" (nuts), which names a whole aisle.
-  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/ },
+  // Not garlic: "Alho Seco" is ordinary cured garlic bulbs, which the rule
+  // showed as dried while the ground powder sat in the plain row (the owner's
+  // yes, 30 November 2026; the private notes' assumption 8.75). Garlic's own
+  // rule is below.
+  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho"] },
+  // Garlic sold as a spice: ground, granulated, powder, sliced, in a grinder,
+  // smoked, a spice brand, or any garlic in a jar or sachet (29 November 2026:
+  // all 29 such names on sale were spice jars and sachets of 25-95 g, at 13-96
+  // EUR/kg; bulbs 4.99-6.69). Frozen minced garlic ("ALHO AUCHAN PICADO 250G")
+  // names none of these and stays frozen.
+  { id: "seco", label: "Seco ou desidratado", match: /moid|granulad|\bem po\b|laminad|moinho|triturad|\bfumad|margao|espiga|essentia|\bfrasco\b|\bsaquetas?\b|desidratad/, unless: /congelad/, kinds: ["alho"] },
   // Forms compared apart (the user's decision, 29 October 2026): a whole 8.5 kg
   // ham leg was the cheapest ham against 200 g of slices; sardine fillets
   // against whole sardines. Each page adds one line with the cheapest per kilo

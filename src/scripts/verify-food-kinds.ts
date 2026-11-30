@@ -672,18 +672,20 @@ function verifyFoodTypes(): number {
   check("an entry is read straight from the list: the cod's own entry gives 1.5 kg",
     confirmedSize(STORE_ERRORS.find((e) => e.storeProductId === "4083257")!, cod)?.packageSize === 1.5);
 
-  // Proven by the same barcode at another store (31 October 2026), as the
-  // server's database held them that day.
+  // Proven by the same barcode at another store: Continente's Delta Q box,
+  // labelled "emb. 93 un" on its page, is Auchan's "93 UN + 7 UN OFERTA" (30
+  // November 2026; the Lavazza boxes that played this part since 31 October
+  // left the list that day, their pages now giving 60 and 30).
   console.log("\n  confirmed sizes proven by the same barcode at another store");
-  const oro = {
-    storeProductId: "8844842", store: "CONTINENTE", name: "Cápsulas de Café Qualitá Oro Int 8 Lavazza",
-    brand: "Lavazza", price: 19.39, packageSize: 4, unit: "un", shownUnitPrice: 4.85, shownUnitPriceUnit: "un",
+  const qalidus = {
+    storeProductId: "8082167", store: "CONTINENTE", name: "Cápsulas de Café Qalidus Int 10 Delta Q",
+    brand: "Delta Q", price: 27.99, packageSize: 93, unit: "un", shownUnitPrice: 0.28, shownUnitPriceUnit: "un",
   };
-  check("the Lavazza Oro box is compared at 60 capsules", withConfirmedSize(oro).packageSize === 60 && withConfirmedSize(oro).sizeConfirmed === true);
-  check("a new price moves Continente's 4-capsule reading: it sits out until looked at",
-    !withConfirmedSize({ ...oro, price: 21.99, packageSize: 4.53 }).sizeConfirmed);
-  const gusto = { ...oro, storeProductId: "8844800", name: "Cápsulas de Café Crema e Gusto Int 12 Lavazza", price: 9.99, packageSize: 8, shownUnitPrice: 1.25 };
-  check("the Crema e Gusto box at 30 capsules", withConfirmedSize(gusto).packageSize === 30);
+  check("the Delta Q Qalidus box is compared at 100 capsules, 93 + 7 free", withConfirmedSize(qalidus).packageSize === 100 && withConfirmedSize(qalidus).sizeConfirmed === true);
+  check("its page's count changes (93 to 100): the listing moved, it sits out until looked at",
+    !withConfirmedSize({ ...qalidus, packageSize: 100 }).sizeConfirmed);
+  const epiq = { ...qalidus, storeProductId: "8082259", name: "Cápsulas de Café EpiQ Int 14 Delta Q" };
+  check("the EpiQ box at 100 capsules too", withConfirmedSize(epiq).packageSize === 100);
   const bar = {
     storeProductId: "3739748", store: "AUCHAN", name: "SNACK NESTLÉ EXTRAFINO 30X30G",
     brand: "Nestlé", price: 1.1, packageSize: 0.8999999999999999, unit: "kg", shownUnitPrice: 3.67, shownUnitPriceUnit: "kg",
@@ -697,17 +699,17 @@ function verifyFoodTypes(): number {
   check("Auchan's figure fixed to the true one (13.20 €/kg): the listing changed, it sits out and is flagged",
     !withConfirmedSize({ ...bollycao, packageSize: 0.075, shownUnitPrice: 13.2 }).sizeConfirmed);
 
-  const oroEntry = STORE_ERRORS.find((e) => e.storeProductId === "8844842")!;
+  const qEntry = STORE_ERRORS.find((e) => e.storeProductId === "8082167")!;
   const listing = (over: Partial<Parameters<typeof sameBarcodeProblem>[1] & object> = {}) =>
-    ({ ean: "8000070084735", price: 19.39, packageSize: 4, unit: "un", delisted: false, ...over });
-  const auchanOro = (over = {}) => ({ ean: "8000070084735", price: 21.99, packageSize: 60, unit: "un", delisted: false, ...over });
-  check("Auchan's same barcode at 60 capsules and 21.99 €: the size holds", sameBarcodeProblem(oroEntry, listing(), auchanOro()) === null);
-  check("Auchan's product gone: flagged", sameBarcodeProblem(oroEntry, listing(), auchanOro({ delisted: true })) !== null &&
-    sameBarcodeProblem(oroEntry, listing(), null) !== null);
-  check("another barcode there: flagged", sameBarcodeProblem(oroEntry, listing(), auchanOro({ ean: "1" })) !== null);
-  check("another size there (40 capsules): flagged", sameBarcodeProblem(oroEntry, listing(), auchanOro({ packageSize: 40 })) !== null);
-  check("prices more than 1.5 times apart: flagged", sameBarcodeProblem(oroEntry, listing(), auchanOro({ price: 32 })) !== null);
-  check("no barcode known here: flagged", sameBarcodeProblem(oroEntry, listing({ ean: null }), auchanOro()) !== null);
+    ({ ean: "5601082057262", price: 27.99, packageSize: 93, unit: "un", delisted: false, ...over });
+  const auchanQ = (over = {}) => ({ ean: "5601082057262", price: 31.99, packageSize: 100, unit: "un", delisted: false, ...over });
+  check("Auchan's same barcode at 100 capsules and 31.99 €: the size holds", sameBarcodeProblem(qEntry, listing(), auchanQ()) === null);
+  check("Auchan's product gone: flagged", sameBarcodeProblem(qEntry, listing(), auchanQ({ delisted: true })) !== null &&
+    sameBarcodeProblem(qEntry, listing(), null) !== null);
+  check("another barcode there: flagged", sameBarcodeProblem(qEntry, listing(), auchanQ({ ean: "1" })) !== null);
+  check("another size there (40 capsules): flagged", sameBarcodeProblem(qEntry, listing(), auchanQ({ packageSize: 40 })) !== null);
+  check("prices more than 1.5 times apart: flagged", sameBarcodeProblem(qEntry, listing(), auchanQ({ price: 48 })) !== null);
+  check("no barcode known here: flagged", sameBarcodeProblem(qEntry, listing({ ean: null }), auchanQ()) !== null);
   check("an entry proven otherwise is never flagged by this check",
     sameBarcodeProblem(STORE_ERRORS.find((e) => e.storeProductId === "4083257")!, listing(), null) === null);
   check("every barcode proof names a product at ANOTHER store",
@@ -1368,6 +1370,28 @@ function verifyFoodTree(): number {
     classifyFoodType("FLOCÃO DE MILHO DA TERRINHA 400G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-brasileira/arroz-farinha-e-massas") === "farinha" &&
     subKindOf("farinha", "FARINHA AUCHAN FLOCÃO DE MILHO 500G") === "flocao" && subKindOf("farinha", "Farinha de Milho Flocada Kimilho Flocão") === "flocao" &&
     subKindOf("farinha", "Farinha de Milho") === "milho" && subKindOf("farinha", "FUBÁ YOKI MIMOSO 500G") === "milho");
+  // The owner's yes, 30 November 2026.
+  check("a food bank voucher has no kind: Auchan's \"ATUM VALE BANCO ALIMENTAR\" is not tuna",
+    classifyFoodType("ATUM VALE BANCO ALIMENTAR", "AUCHAN", "alimentação/mercearia/conservas/atum") === null &&
+      classifyFoodType("SALSICHAS VALE BANCO ALIMENTAR", "AUCHAN", "alimentação/mercearia/conservas/salsichas-porco") === null &&
+      classifyFoodType("GRÃO DE BICO BANCO ALIMENTAR 820 (520) G", "AUCHAN", "alimentação/mercearia/conservas/cogumelo,-milho,-ervilha,-feijão-e-outros") === null &&
+      classifyFoodType("ATUM POSTA EM AZEITE RAMIREZ 120(84)G", "AUCHAN", "alimentação/mercearia/conservas/atum") === "atum");
+  check("garlic bulbs (\"Alho Seco\") are plain garlic; ground, granulated, jarred or sachet garlic is dried; frozen minced is frozen",
+    !labelsOf("alho", "Alho Seco Continente").includes("seco") && !labelsOf("alho", "ALHO SECO AUCHAN KG").includes("seco") &&
+      labelsOf("alho", "Alho Moído em Saqueta Continente").includes("seco") && labelsOf("alho", "ALHO AUCHAN GRANULADO MIUDO 50G").includes("seco") &&
+      labelsOf("alho", "Alho Moído em Frasco Continente").includes("seco") && !labelsOf("alho", "Alho Moído em Frasco Continente").includes("lata") &&
+      labelsOf("alho", "ALHO MARGÃO PICADO 60G").includes("seco") && !labelsOf("alho", "ALHO AUCHAN PICADO 250G").includes("seco") &&
+      labelsOf("feijao", "Feijão Preto Seco").includes("seco"));
+  check("a galão mix is with the cappuccinos, not plain soluble coffee",
+    subKindOf("cafe", "Café Solúvel Galão Nescafé") === "preparado" && subKindOf("cafe", "CAFE SOLUVEL NESCAFÉ GALÃO 140 G") === "preparado" &&
+      subKindOf("cafe", "Café Solúvel Delta") === "soluvel");
+  check("rissoles by filling",
+    subKindOf("rissol", "Rissóis de Pescada Congelados") === "peixe" && subKindOf("rissol", "Rissol de Amêijoa à Bulhão Pato Cozinha Continente") === "peixe" &&
+      subKindOf("rissol", "RISSÓIS DE LEITÃO AUCHAN PARA FORNO 8UN 400G") === "carne" && subKindOf("rissol", "Rissóis de Cogumelos Veggis") === "vegetal");
+  check("clams by species, shelled clam meat apart",
+    subKindOf("ameijoa", "Amêijoa Japonesa Fresca") === "japonesa" && subKindOf("ameijoa", "AMEIJOA BRANCA 500GR") === "branca" &&
+      subKindOf("ameijoa", "Amêijoa Vietnamita Branca a Granel Congelada") === "vietnamita" && subKindOf("ameijoa", "Amêijoa Macha Fresca") === "macha" &&
+      subKindOf("ameijoa", "Miolo de Amêijoa Dourada Ultracongelada Continente") === "miolo" && subKindOf("ameijoa", "AMEIJOA VERMELHA GRANDE FRESCA 500G") === "vermelha");
   check("blue jack mackerel (negrão) apart from ordinary mackerel",
     subKindOf("carapau", "Carapau Negrão Fresco") === "negrao" && subKindOf("carapau", "CARAPAU MÉDIO NEGRÃO KG") === "negrao" &&
     subKindOf("carapau", "Carapau Médio Fresco") === "carapau" && subKindOf("carapau", "CARAPAU MEDIO FRESCO INTEIRO KG") === "carapau");
