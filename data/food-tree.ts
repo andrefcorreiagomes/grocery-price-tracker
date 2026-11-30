@@ -106,6 +106,9 @@ export interface SubKind {
 
 const s = (id: string, label: string, match: RegExp): SubKind => ({ id, label, match });
 
+/** Fresh fruit sold cut (pieces, cubes, slices, segments), not frozen, tinned, dried or juiced. */
+const CUT_FRUIT = /^(?!.*(congelad|calda|\blatas?\b|conserva|desidratad|\bsec[oa]s?\b|liofiliz|sumo|xarope|polpa|pure|compota|doce)).*(cortad|pedaco|\bcubos?\b|fatias|fatiad|rodelas|gomos|palitos)/;
+
 /**
  * The kinds where gluten is normally an ingredient (wheat, barley, rye, or oats
  * milled with them), so that "sem glúten" names a different product; the label
@@ -509,6 +512,30 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("vermelha", "Banana vermelha", /vermelh/),
     s("banana", "Banana", /./),
   ],
+  // Oils by plant (the owner's yes, 30 November 2026): the organic row put
+  // Auchan's linseed oil at 15.96/l against coconut oil. On 30 November: 31
+  // "óleo alimentar", 22 coconut, 8 sunflower, 6 sesame, 3 linseed, 2 frying,
+  // 1 palm, 1 pequi. "Outros" (palm, pequi) is a catch-all, not shown.
+  oleo: [
+    s("coco", "Coco", /\bcoco\b/),
+    s("sesamo", "Sésamo", /sesamo/),
+    s("linhaca", "Linhaça", /linhaca/),
+    s("outros", "Outros", /palma|pequi|abacate|\bnoz\b|\buva\b|\barroz\b/),
+    s("alimentar", "Alimentar e girassol", /./),
+  ],
+  // Cut fruit apart from whole (the owner's yes, 30 November 2026): Auchan's
+  // only fresh strawberry, "CORTADO EM PEDAÇOS" at 11.99/kg, was compared with
+  // whole punnets at 8.98. Not frozen, tinned, dried or juiced fruit, which
+  // their own labels keep apart and which is nearly always in pieces; not a
+  // half, still sold with its rind.
+  morango: [s("cortado", "Cortado", CUT_FRUIT), s("morango", "Morango", /./)],
+  // Cranberries are normally sold dried; Auchan's fresh ones ("ARANDO FRESCO
+  // 250 G") apart (30 November 2026).
+  arando: [s("fresco", "Fresco", /\bfresc[oa]s?\b/), s("arando", "Arandos", /./)],
+  ananas: [s("cortado", "Cortado", CUT_FRUIT), s("ananas", "Ananás", /./)],
+  melao: [s("cortado", "Cortado", CUT_FRUIT), s("melao", "Melão", /./)],
+  papaia: [s("cortado", "Cortado", CUT_FRUIT), s("papaia", "Papaia", /./)],
+  manga: [s("cortado", "Cortado", CUT_FRUIT), s("manga", "Manga", /./)],
   coco: [
     s("cortado", "Cortado", /cortad|pedaco|\bcubos?\b|metade/), // 100 g of pieces at 11.90/kg against whole at 2.99
     // "Coco Seco" is the whole mature brown coconut, not dried coconut, and was
@@ -592,7 +619,7 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
  * tabbouleh against breaded chicken). To be split into real types later.
  */
 export const CATCH_ALL_KINDS = new Set(["refeicao", "salada-pronta"]);
-export const CATCH_ALL_SUB_KINDS: Record<string, string[]> = { farinha: ["outras"] };
+export const CATCH_ALL_SUB_KINDS: Record<string, string[]> = { farinha: ["outras"], oleo: ["outros"] };
 
 /**
  * Forms of one food that are compared apart but are still the same food, so a
@@ -639,7 +666,10 @@ export const LABELS: Label[] = [
     // pulses and vegetables, "cozido" means the cooked jar rather than dried.
     // Fruit "em calda" (in syrup) is tinned: Pingo Doce's tinned peaches were
     // its cheapest fresh peach. 21 October 2026.
-    match: /\blatas?\b|conserva|\bfrasco\b|\bem (azeite|oleo|agua|tomate|molho|escabeche|calda)\b|ao natural|\(\d+\)/,
+    // "Em sumo" and "caldo de sumo" too: Continente's "Pedaços de Ananás em
+    // Caldo de Sumo Natural", a 565 g tin, was in the fresh pineapple row (30
+    // November 2026).
+    match: /\blatas?\b|conserva|\bfrasco\b|\bem (azeite|oleo|agua|tomate|molho|escabeche|calda|sumo)\b|caldo de sumo|ao natural|\(\d+\)/,
     // Whatever a chain files under its tinned-goods shelf is tinned, though
     // the name may not say so ("Atum Posta Natural"). 18 October 2026. Not
     // Auchan's "conservas/vegetais-secos", which is DRY pulses: a 1 kg bag of
@@ -694,7 +724,9 @@ export const LABELS: Label[] = [
   // Nor coconut ("Coco Seco" is the whole mature coconut; its own rule below)
   // nor the "Papo Seco" bread roll, which sat alone in a dried row (the owner's
   // yes, 30 November 2026; assumption 8.79).
-  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho", "coco"], unless: /\bpapos? secos?\b/ },
+  // Nor cranberries, normally sold dried: "ARANDOS SECOS" and "Bagas de Arando"
+  // are the same product (30 November 2026).
+  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho", "coco", "arando"], unless: /\bpapos? secos?\b/ },
   // Dried coconut: strips, slices, dehydrated, freeze-dried.
   { id: "seco", label: "Seco ou desidratado", match: /desidratad|liofiliz|\btiras\b|laminad|flocos/, kinds: ["coco"] },
   // Garlic sold as a spice: ground, granulated, powder, sliced, in a grinder,
@@ -736,7 +768,12 @@ export const LABELS: Label[] = [
   { id: "seco", label: "Seco ou desidratado", match: /margao|\bem folhas?\b|\bfolhas?\b.*\b(frasco|saquetas?)\b|\bfrasco\b|\bsaquetas?\b|desidratad/, unless: /fresc/,
     kinds: ["coentros", "salsa", "manjericao", "hortela", "cebolinho", "aneto", "alecrim", "tomilho", "salva", "estragao"] },
   // Freeze-dried fruit (Continente's "Liofilizado Summmer", 11 g) apart from fresh.
-  { id: "seco", label: "Seco ou desidratado", match: /liofiliz/, categories: ["fruta"] },
+  // And any fruit on a chain's dried-fruit shelf: 14 had no dried label on 30
+  // November 2026 - Pingo Doce's "Ananás Pedaços" and "Abacaxi Soft", raisins
+  // ("Uva Passa"), dried apricots and prunes, Frubis freeze-dried strawberry
+  // and apple - and sat in the fresh rows (the owner's yes to keeping forms of
+  // fruit apart, 30 November 2026).
+  { id: "seco", label: "Seco ou desidratado", match: /liofiliz|\bpassas?\b/, shelf: /desidratad|frutos.secos|\bpassas\b/, categories: ["fruta"] },
   // Fresh cod is not the salted dried "bacalhau" Portugal means: "BACALHAU
   // FRESCO KG" at 5.99 was the cheapest whole salted cod. 29 October 2026.
   { id: "fresco", label: "Fresco (não salgado)", match: /\bfresco\b/, kinds: ["bacalhau"] },

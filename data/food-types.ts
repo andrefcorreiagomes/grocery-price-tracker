@@ -182,7 +182,10 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // Not "Ameixa d'Elvas", plums candied in syrup. 20 October 2026.
   { id: "ameixa", label: "Ameixa", unit: "kg", heads: ["ameixa"], exclude: /elvas|\bcalda\b/i },
   { id: "uva", label: "Uva", nameOnly: true, unit: "kg", heads: ["uva"] },
-  { id: "mirtilo", label: "Mirtilo", unit: "kg", heads: ["mirtilo"] },
+  // A "red blueberry" is a cranberry (arando): Pingo Doce's dried "Mirtilos
+  // Vermelhos" made a dried-blueberry row 16.5 times apart against freeze-dried
+  // blueberries (30 November 2026).
+  { id: "mirtilo", label: "Mirtilo", unit: "kg", heads: ["mirtilo"], exclude: /vermelh/i },
   { id: "pessego", label: "Pêssego", unit: "kg", heads: ["pessego"] },
   { id: "manga", label: "Manga", unit: "kg", heads: ["manga"] },
   { id: "abobora", label: "Abóbora", unit: "kg", heads: ["abobora"] },
@@ -639,7 +642,9 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // home is `higiene-pessoal-e-beleza`, which the URL excludes; crawling that
   // aisle brings 7 of them in through a path that says nothing about what they
   // are. The only systematic contaminant of the 494 food products there.
-  { id: "oleo", label: "Óleo", unit: "l", heads: ["oleo"] },
+  // Not Asian chilli oils ("ÓLEO GO TAN CHILLI CROCANTE"), table condiments
+  // (the owner's yes, 30 November 2026).
+  { id: "oleo", label: "Óleo", unit: "l", heads: ["oleo"], exclude: /chill?i|crocante/i },
   // Name only: shelves like "Compotas, Mel e Cremes de Barrar" name honey as
   // their only food, and filed 338 jams and spreads as honey. 20 October 2026.
   { id: "mel", label: "Mel", hidden: "sweets", nameOnly: true, unit: "kg", heads: ["mel"], exclude: /\bflocos?\b/i },
@@ -659,7 +664,9 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "sesamo", label: "Sementes de sésamo", unit: "kg", heads: ["semente", "sesamo"], require: /sesamo/i, exclude: /\boleo\b|\bpao\b|barra|bolacha|tahini|pasta/i },
   { id: "semente-abobora", label: "Sementes de abóbora", unit: "kg", heads: ["semente", "pevide"], require: /sementes? de abobora|sementes abobora|pevides?/i },
   // Dried cranberries. 20 October 2026.
-  { id: "arando", label: "Arandos", unit: "kg", heads: ["arando", "cranberry"], exclude: /chocolate|frutos secos/i },
+  // "Mirtilos Vermelhos" and "Bagas Cranberry Arandos Desidratados" (Pingo Doce)
+  // are cranberries too; the second had no kind (30 November 2026).
+  { id: "arando", label: "Arandos", unit: "kg", heads: ["arando", "cranberry", "mirtilo", "baga", "bagas"], require: /arando|cranberr|mirtilos? vermelh/i, exclude: /chocolate|frutos secos/i },
   { id: "linhaca", label: "Linhaça", unit: "kg", heads: ["semente", "linhaca"], require: /linhaca/i, exclude: /\bpao\b|barra|bolacha|\boleo\b/i },
   { id: "canhamo", label: "Sementes de cânhamo", unit: "kg", heads: ["semente", "canhamo"], require: /canhamo/i, exclude: /\boleo\b|proteina|bebida/i },
   // Caramelised or chocolate peanuts are sweets. Honey-roasted ones stay

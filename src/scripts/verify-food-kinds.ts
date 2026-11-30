@@ -1422,6 +1422,27 @@ function verifyFoodTree(): number {
       classifyFoodType("MOLHO TABASCO ALHO 60ML", "AUCHAN", "alimentação/mercearia/molhos") !== "molho-alho" &&
       classifyFoodType("MOLHOS GO TAN CHILI E ALHO 240ML", "AUCHAN", SAUCES) !== "molho-alho" &&
       classifyFoodType("MOLHO PERI-PERI NANDO'S MÉDIO DE ALHO 125G", "AUCHAN", "alimentação/mercearia/molhos") === "piri-piri");
+  check("oils by plant; Asian chilli oils are not oil",
+    subKindOf("oleo", "Óleo de Coco Virgem Continente Bio") === "coco" && subKindOf("oleo", "ÓLEO LINHAÇA RINATURA BIO 250ML") === "linhaca" &&
+      subKindOf("oleo", "Óleo de Sésamo Origens Bio") === "sesamo" && subKindOf("oleo", "Óleo Alimentar Frigi") === "alimentar" &&
+      subKindOf("oleo", "ÓLEO GIRASSOL FULA 1L") === "alimentar" && subKindOf("oleo", "ÓLEO DE CÔCO FULA BIO 200 ML") === "coco" &&
+      classifyFoodType("ÓLEO GO TAN CHILLI CROCANTE 190G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-asiática/molhos-e-temperos") !== "oleo");
+  check("cut fruit apart from whole; not tinned, frozen or dried pieces; a half is whole",
+    subKindOf("morango", "MORANGO AUCHAN CORTADO EM PEDAÇOS  KG") === "cortado" && subKindOf("morango", "Morango Embalado") === "morango" &&
+      subKindOf("ananas", "Abacaxi Cortado") === "cortado" && subKindOf("ananas", "ABACAXI METADE KG") === "ananas" &&
+      subKindOf("ananas", "Ananás em Calda Pedaços") === "ananas" && subKindOf("manga", "MANGA AUCHAN EM PEDAÇOS ULTRACONGELADA 450G") === "manga" &&
+      subKindOf("manga", "MANGA AUCHAN BIO DESIDRATADA PEDAÇOS 100G") === "manga" && subKindOf("melao", "MELÃO PELE DE SAPO AUCHAN CORTADO EM PEDAÇOS KG") === "cortado");
+  check("fruit on a dried-fruit shelf is dried; fruit in juice is tinned",
+    labelsOf("ananas", "Ananás Pedaços", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados").includes("seco") &&
+      labelsOf("uva", "Uva Passa sem Grainha Continente", "Frutas e Legumes/Frutos Secos/Passas").includes("seco") &&
+      labelsOf("morango", "MORANGO FRUBIS 20 G", "produtos-frescos/fruta/frutos-secos-e-sementes").includes("seco") &&
+      !labelsOf("morango", "Morango Embalado", "Frutas e Vegetais/Frutas/Morangos e Frutos Vermelhos").includes("seco") &&
+      labelsOf("ananas", "Pedaços de Ananás em Caldo de Sumo Natural Continente", "Marcas/Marcas Continente/Continente/Mercearia").includes("lata"));
+  check("a red blueberry is a cranberry",
+    classifyFoodType("Mirtilos Vermelhos", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&
+      classifyFoodType("Bagas Cranberry Arandos Desidratados", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&
+      classifyFoodType("Mirtilo Liofilizado Summmer", "CONTINENTE", "Frutas e Legumes/Frutos Secos/Desidratados") === "mirtilo" &&
+      classifyFoodType("Mirtilos Embalados", "PINGO_DOCE", "Frutas e Vegetais/Frutas/Morangos e Frutos Vermelhos") === "mirtilo");
   check("clams by species, shelled clam meat apart",
     subKindOf("ameijoa", "Amêijoa Japonesa Fresca") === "japonesa" && subKindOf("ameijoa", "AMEIJOA BRANCA 500GR") === "branca" &&
       subKindOf("ameijoa", "Amêijoa Vietnamita Branca a Granel Congelada") === "vietnamita" && subKindOf("ameijoa", "Amêijoa Macha Fresca") === "macha" &&
