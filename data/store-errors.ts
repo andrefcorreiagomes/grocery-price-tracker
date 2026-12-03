@@ -448,7 +448,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence:
       '"3.36 Kg | 1,19 €/Kg" in the size label, beside a price of 3,99 € (2,79 € and 0,83 €/Kg on 31 Oct); ' +
       "no barcode on the page. Continente (8139766) and Auchan (3868082) sell Gran Pavesi tomato crackers as 280 g at 3,99 €",
-    checkedOn: "2026-10-31",
+    checkedOn: "2026-12-03",
     listedSize: { packageSize: 3.36, unit: "kg" },
     // Proven by the same name and price at the other two stores, Pingo Doce
     // showing no barcode: enough proof, the owner's decision of 31 October
@@ -466,7 +466,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence:
       '"0.995 Kg | 1,8 €/Kg" in the size label, beside a price of 1,79 € (the same on 31 Oct); no barcode on the page. ' +
       'Continente (8787933) sells Milka Mini Animals as 99.5 g at the same 1,79 €, Auchan (4009007) as "99.5G"',
-    checkedOn: "2026-10-31",
+    checkedOn: "2026-12-03",
     listedSize: { packageSize: 0.995, unit: "kg" },
     // Proven as the crackers above: the owner's decision, 31 October 2026.
     trueSize: { packageSize: 0.0995, unit: "kg", holdsWhile: "listing-unchanged", listedFigure: { unit: "kg", equalsPrice: false } },
