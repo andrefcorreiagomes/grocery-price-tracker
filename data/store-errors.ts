@@ -456,22 +456,6 @@ export const STORE_ERRORS: StoreError[] = [
     trueSize: { packageSize: 0.28, unit: "kg", holdsWhile: "listing-unchanged", listedFigure: { unit: "kg", equalsPrice: false } },
   },
   {
-    store: "PINGO_DOCE",
-    storeProductId: "1004958",
-    // As Pingo Doce lists it; the brand is Milka.
-    name: "Bolachas Mini Animals Pack 5",
-    problem:
-      "The page gives five small bags of Milka biscuits as 0.995 kg, which at 1.79 € would make them about the " +
-      "cheapest biscuits per kilo in the country; they are 99.5 g, with the decimal point one place off.",
-    evidence:
-      '"0.995 Kg | 1,8 €/Kg" in the size label, beside a price of 1,79 € (the same on 31 Oct); no barcode on the page. ' +
-      'Continente (8787933) sells Milka Mini Animals as 99.5 g at the same 1,79 €, Auchan (4009007) as "99.5G"',
-    checkedOn: "2026-12-03",
-    listedSize: { packageSize: 0.995, unit: "kg" },
-    // Proven as the crackers above: the owner's decision, 31 October 2026.
-    trueSize: { packageSize: 0.0995, unit: "kg", holdsWhile: "listing-unchanged", listedFigure: { unit: "kg", equalsPrice: false } },
-  },
-  {
     store: "AUCHAN",
     storeProductId: "3739748",
     name: "SNACK NESTLÉ EXTRAFINO 30X30G",

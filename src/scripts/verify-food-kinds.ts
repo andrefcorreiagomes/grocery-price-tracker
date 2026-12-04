@@ -673,9 +673,13 @@ function verifyFoodTypes(): number {
     crackersNow.packageSize === 0.28 && crackersNow.sizeConfirmed === true && comparable(crackersNow, "bolacha"));
   check("its name changed: they sit out again",
     !withConfirmedSize({ ...crackers, name: "Bolachas Crackers Tomate 280g", shownUnitPrice: 0.83, shownUnitPriceUnit: "kg" }).sizeConfirmed);
+  // Pingo Doce corrected its Milka biscuits to "0.095 Kg" on 4 December 2026 and
+  // their entry left the list: they are compared at the store's own figure.
   const milka = { storeProductId: "1004958", store: "PINGO_DOCE", name: "Bolachas Mini Animals Pack 5", brand: "Milka",
-    price: 1.79, packageSize: 0.995, unit: "kg", shownUnitPrice: 1.8, shownUnitPriceUnit: "kg" };
-  check("and the Milka biscuits at 99.5 g", withConfirmedSize(milka).packageSize === 0.0995);
+    price: 1.79, packageSize: 0.095, unit: "kg", shownUnitPrice: 18.84, shownUnitPriceUnit: "kg" };
+  check("the Milka biscuits, corrected by the store, are compared at its 95 g, off the list",
+    !STORE_ERRORS.some((e) => e.storeProductId === "1004958") && withConfirmedSize(milka).packageSize === 0.095 &&
+      !withConfirmedSize(milka).sizeConfirmed && comparable(withConfirmedSize(milka), "bolacha"));
   check("a product not on the list is passed through untouched",
     withConfirmedSize({ ...cod, storeProductId: "1" }).packageSize === 15 && !withConfirmedSize({ ...cod, storeProductId: "1" }).sizeConfirmed);
   check("every confirmed size is positive, and every weaker check records the figure it watches",
