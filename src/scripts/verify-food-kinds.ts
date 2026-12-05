@@ -1451,6 +1451,11 @@ function verifyFoodTree(): number {
       classifyFoodType("Manga Seca com Sabor a Limão Sunshine Delights", "CONTINENTE", "Frutas e Legumes/Frutos Secos/Desidratados") === "manga" &&
       classifyFoodType("Uva sem Grainha Sabor a Manga Continente", "CONTINENTE", "Frutas e Legumes/Frutas/Uvas") === "uva" &&
       classifyFoodType("MELÃO BRANCO WAIKIKI POLPA LARANJA METADE KG", "AUCHAN", "produtos-frescos/fruta/melão,-meloa-e-melancia") === "melao");
+  const PRAWNS = "produtos-frescos/peixaria/peixe-e-mariscos-congelados/camarão,-sapateira-e-lagosta";
+  check("a gambão is a prawn by its name, on Auchan's shelf of prawns, crab and lobster (5 December 2026)",
+    classifyFoodType("GAMBÃO 10/20 SELVAGEM DA ARGENTINA CONGELADO KG", "AUCHAN", PRAWNS) === "camarao" &&
+      classifyFoodType("MIOLO GAMBÃO ULTRACONGELADO 225 GR", "AUCHAN", PRAWNS) === "camarao" &&
+      classifyFoodType("GAMBÃO DELFIN CRÚ 8-12 350G", "AUCHAN", PRAWNS) === "camarao");
   check("a red blueberry is a cranberry",
     classifyFoodType("Mirtilos Vermelhos", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&
       classifyFoodType("Bagas Cranberry Arandos Desidratados", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "arando" &&

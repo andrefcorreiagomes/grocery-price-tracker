@@ -352,7 +352,10 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "bacalhau", label: "Bacalhau", unit: "kg", heads: ["bacalhau"], exclude: /\b(paloco|escamudo)\b|\b(caras?|cabecas?|linguas?|bochechas?|samos?)\b|com natas|\ba bras\b|espiritual|\bikroff\b/i },
   // Not breaded shrimp, the cheapest "whole shrimp" at Continente and Auchan.
   // 21 October 2026.
-  { id: "camarao", label: "Camarão", unit: "kg", heads: ["camarao", "gamba"], exclude: /panad|empanad|tempura/i },
+  // "Gambão" (a large prawn) too: its kind came from Auchan's prawn shelf until
+  // Auchan moved its frozen prawns to "camarão, sapateira e lagosta" (prawns,
+  // crab and lobster), which names several foods, on 5 December 2026.
+  { id: "camarao", label: "Camarão", unit: "kg", heads: ["camarao", "gamba", "gambao"], exclude: /panad|empanad|tempura/i },
   // "Petinga" is young sardine, sold tinned like sardines. 20 October 2026.
   { id: "sardinha", label: "Sardinha", unit: "kg", heads: ["sardinha", "petinga"] },
   // Heads are sold for stock and soup, not as salmon to eat: three Auchan
