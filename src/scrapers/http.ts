@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import { rawGet, type RawResponse } from "./fetch-raw";
+import { rawGet, rawPost, type RawResponse } from "./fetch-raw";
 import { PageReadError } from "./types";
 
 // The crawl scripts run outside Next.js, which is what normally reads .env.
@@ -507,6 +507,61 @@ export async function fetchPage(url: string): Promise<{ html: string; url: strin
 
     statsFor(host).retries++;
 
+    lastError = new HttpError(res.status, url);
+    if (attempt < MAX_ATTEMPTS - 1) await sleep(retryAfterMs(res, attempt));
+  }
+
+  pageRefused(host);
+  throw lastError ?? new NetworkError(url, "no attempt was made");
+}
+
+/**
+ * One message to a store's programming interface - Continente's AI connection
+ * (scrapers/continente-connection.ts, 14 December 2026) - under the same rules
+ * as a page: the same wait between two requests to one host, the same counting
+ * for the reports, the same brakes (a 403 or 474 is a block; ten in a row stop
+ * the host for the run; "busy" and "too many requests" are retried, then
+ * pause). Any other answer, a refusal of the login (401) included, is returned
+ * for the caller to judge.
+ */
+export async function postToStore(url: string, headers: Record<string, string>, body: string): Promise<RawResponse> {
+  const host = hostOf(url);
+  const agent = isLocal(host) ? CRAWLER_NAME : requireCrawlerContact();
+  const stopped = stoppedHosts.get(host);
+  if (stopped) throw new StoreRefusingError(host, stopped);
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    await takeTurn(host);
+    const startedAt = Date.now();
+    statsFor(host).requests++;
+    let res: RawResponse;
+    try {
+      res = await rawPost(url, { "User-Agent": agent, ...headers }, body);
+    } catch (error) {
+      statsFor(host).fetchMs += Date.now() - startedAt;
+      statsFor(host).retries++;
+      lastError = new NetworkError(url, error instanceof Error ? error.message : String(error));
+      if (attempt < MAX_ATTEMPTS - 1) await sleep(timing.minDelayMs * 2 ** attempt);
+      continue;
+    }
+    const entry = statsFor(host);
+    entry.wireBytes += res.wireBytes;
+    entry.fetchMs += Date.now() - startedAt;
+    if (res.ok) {
+      pageAnswered(host);
+      entry.bytes += res.body.length;
+      return res;
+    }
+    if (isBlockAnswer(res.status, res.body)) {
+      pageBlocked(host, res.status);
+      throw new HttpError(res.status, url);
+    }
+    if (!isRetryable(res.status)) {
+      pageAnswered(host);
+      return res;
+    }
+    entry.retries++;
     lastError = new HttpError(res.status, url);
     if (attempt < MAX_ATTEMPTS - 1) await sleep(retryAfterMs(res, attempt));
   }

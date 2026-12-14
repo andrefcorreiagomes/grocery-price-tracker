@@ -48,6 +48,7 @@ import {
 import { writeCrashReport } from "../scrapers/crawl/crash-report";
 import { escalate, renderReport, writeReport } from "../scrapers/crawl/render-report";
 import { formatHttpStats, httpStats, wireBytesOf, requireCrawlerContact } from "../scrapers/http";
+import { connectionStopped, scrapeViaConnection } from "../scrapers/continente-connection";
 
 /**
  * The nightly Continente run: the one command a scheduler calls.
@@ -55,6 +56,14 @@ import { formatHttpStats, httpStats, wireBytesOf, requireCrawlerContact } from "
  *   npm run crawl:continente:nightly
  *   npm run crawl:continente:nightly -- --limit=20 --budget=20   # a small test slice
  *   npm run crawl:continente:nightly -- --budget=0               # prices only
+ *   npm run crawl:continente:nightly -- --via-connection         # through the AI connection
+ *
+ * --via-connection (the owner's decision, 14 December 2026): Continente's
+ * website refuses the server since 13 December, so each product is read
+ * through Continente's official AI connection instead
+ * (scrapers/continente-connection.ts). The website-only phases - the sitemap
+ * (1), opening never-seen addresses from it (3, the re-checks still run) and
+ * the published section counts (4) - are skipped, and the report says so.
  *
  * Five phases, in order, sharing one instant and one report:
  *
@@ -100,6 +109,8 @@ async function main() {
   };
 
   const limit = numeric("limit");
+  const viaConnection = args.includes("--via-connection");
+  const scrape = viaConnection ? scrapeViaConnection : undefined;
   const budget = numeric("budget") ?? 3_000;
   const started = Date.now();
 
@@ -133,6 +144,7 @@ async function main() {
   let unparseableSamples: string[] = [];
   let sitemapError: string | null = null;
   try {
+    if (viaConnection) throw new Error("not asked: the website refuses the server; products read through Continente's AI connection");
     const sitemap = await discoverProductUrls();
     published = sitemap.urls;
     sitemapLastmod = sitemap.lastmod;
@@ -281,7 +293,7 @@ async function main() {
   const queue = await prisma.catalogueProduct.findMany({
     where: { store: STORE, delistedAt: null },
     // categoryPath stands in when a page names no shelf (see fetchProducts).
-    select: { storeProductId: true, url: true, categoryPath: true },
+    select: { storeProductId: true, url: true, categoryPath: true, name: true, price: true, regularPrice: true, onPromotion: true },
     // `lastSeenAt` breaks the tie, which matters on the first run after this
     // was added: every row has a null lastCheckedAt, and without it a limited
     // run would take an arbitrary slice rather than the stalest one.
@@ -295,8 +307,16 @@ async function main() {
     console.log(`  at one request per second this is about ${(queue.length / 3600).toFixed(1)} hours`);
   }
 
-  const refresh = await fetchProducts(queue, {
+  const targets: ProductTarget[] = queue.map((q) => ({
+    storeProductId: q.storeProductId,
+    url: q.url,
+    categoryPath: q.categoryPath,
+    name: q.name,
+    held: { price: q.price, regularPrice: q.regularPrice, onPromotion: q.onPromotion },
+  }));
+  const refresh = await fetchProducts(targets, {
     isFood,
+    scrape,
     onBatch: (batch) => saveGrouped(writer, batch),
     onProgress: (p) =>
       console.log(`  ${p.page.toLocaleString()} pages, ${p.collected.toLocaleString()} food products`),
@@ -398,6 +418,7 @@ async function main() {
     console.log(`\nphase 3: examining ${examineTargets.length.toLocaleString()} unknown or stale ids`);
     examine = await fetchProducts(examineTargets, {
       isFood,
+      scrape,
       onBatch: async (batch) => {
         for (const hit of batch) {
           if (!catalogueIds.has(hit.id)) newFood.push({ storeProductId: hit.id, name: hit.name });
@@ -526,10 +547,10 @@ async function main() {
   }
 
   // ---------------------------------------------------------------- phase 4
-  console.log("\nphase 4: published section counts");
+  console.log(`\nphase 4: published section counts${viaConnection ? " - skipped, the website refuses the server" : ""}`);
   let publishedCounts = new Map<string, number>();
   try {
-    publishedCounts = await fetchPublishedCounts();
+    if (!viaConnection) publishedCounts = await fetchPublishedCounts();
   } catch (error) {
     console.error(`  could not read them: ${(error as Error).message}`);
   }
@@ -540,6 +561,7 @@ async function main() {
   let sectionChanges: SectionChanges | null = null;
   let sectionError: string | null = null;
   try {
+    if (viaConnection) throw new Error("not asked: the website refuses the server");
     const tally = new SectionTally(STORE, false);
     for (const path of await discoverCategoryPaths()) tally.add(path);
     sectionChanges = await recordSections(STORE, tally, seenAt, true);
@@ -697,11 +719,13 @@ async function main() {
       durationMs: Date.now() - started,
       // Recorded whether or not we believed them: a disbelieved observation is
       // what lets the next run tell a persistent change from a one-night glitch.
-      sitemapEntries: published.size,
-      sitemapFiles,
+      // A sitemap that was not read is no observation: recorded as zero it would
+      // teach sitemap-trust.ts that an empty sitemap is normal (14 December 2026).
+      sitemapEntries: sitemapError === null ? published.size : null,
+      sitemapFiles: sitemapError === null ? sitemapFiles : null,
       sitemapTrusted,
-      sitemapPerFile: perFile,
-      sitemapUnparseable: unparseable,
+      sitemapPerFile: sitemapError === null ? perFile : null,
+      sitemapUnparseable: sitemapError === null ? unparseable : null,
       catalogueSizes: sizesNow,
       checkTotals: { notFood: totals.notFood, dead: totals.dead },
     });
@@ -777,6 +801,16 @@ async function main() {
       sitemapError === null
         ? `the sitemap shrank from ${sitemapPrevious?.toLocaleString()} to ${published.size.toLocaleString()} entries and was not trusted - discovery skipped, prices still refreshed`
         : `the sitemap could not be read (${sitemapError}) - discovery skipped, prices still refreshed`
+    );
+  }
+
+  const stopped = connectionStopped();
+  if (stopped) report = escalate(report, "WARN", stopped);
+  if (viaConnection) {
+    report = escalate(
+      report,
+      "WARN",
+      "read through Continente's AI connection (the website refuses the server since 13 December 2026): no barcodes or shelves read, the ones held are kept; new products not looked for"
     );
   }
 

@@ -20,6 +20,8 @@ import { ASSUMED_FOR_SALE, PageReadError, type Availability } from "../scrapers/
 import { recordPrices } from "../scrapers/crawl/price-history";
 import { STAYED_ON_PRODUCT_PAGE } from "../scrapers/continente";
 import { fetchProducts } from "../scrapers/crawl/continente-products";
+import { ConnectionUnsureError, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { enrichment } from "../scrapers/crawl/persist";
 import { fetchPingoDoceProducts } from "../scrapers/crawl/pingodoce-products";
 import {
   BATCH,
@@ -725,12 +727,65 @@ async function verifyDelistReason() {
   await cleanup();
 }
 
+/**
+ * Continente read through its AI connection (continente-connection.ts, 14
+ * December 2026). Answers as the connection gave them that day.
+ */
+async function verifyConnectionReader() {
+  console.log("\n  Continente through its AI connection: the same product record as the website");
+  const fingers = productFromConnection({ sku: "7613828", name: "Douradinhos de Frango Capitão Iglo", brand: "Capitão Iglo", priceEur: 21.99,
+    unitPrice: "20,46€/kg", packageDetails: "emb. 1,075 gr (38 un)", available: true, soldByWeight: false, unitOfMeasure: "un" }, undefined, null);
+  check("an available product: its price, its pack as the website reads it, its price per kilo",
+    fingers.price === 21.99 && fingers.availability === "for_sale" && fingers.packageSize === 0.001075 && fingers.packageUnit === "kg" &&
+      fingers.shownUnitPrice?.value === 20.46 && fingers.shownUnitPrice.unit === "kg", `${fingers.packageSize} ${fingers.packageUnit}`);
+  check("no barcode and no shelf from the connection: left unknown, so the stored ones stay",
+    fingers.ean === undefined && fingers.categoryPath === null && !("ean" in enrichment({ ean: fingers.ean })));
+  const apple = productFromConnection({ sku: "7099264", name: "Maçã Envy Continente", priceEur: 2.59, unitPrice: "0,65€/un",
+    packageDetails: "Quant. Mínima = 750 g (3 un)", available: true, soldByWeight: true, unitOfMeasure: "kg" }, undefined, null);
+  check("sold by the kilo (unit kg): priced per kilo, the per-piece figure ignored",
+    apple.packageSize === 1 && apple.packageUnit === "kg" && apple.shownUnitPrice?.value === 2.59 && apple.shownUnitPrice.unit === "kg");
+  const pasta = productFromConnection({ sku: "7279387", name: "Girasoli Fresco com Pesto Continente Seleção", priceEur: 2.49, unitPrice: "9,96€/kg",
+    packageDetails: "emb. 250 gr", available: true, soldByWeight: true, unitOfMeasure: "un" }, undefined, null);
+  check("marked sold by weight but priced per pack (unit un): 250 g, not 1 kg", pasta.packageSize === 0.25 && pasta.shownUnitPrice?.value === 9.96);
+  const knorr = { sku: "7363515", name: "Puré de Batata Cebola e Bacon Pot Knorr", priceEur: 1.99, unitPrice: "25,29€/kg",
+    packageDetails: "emb. 51 gr", available: false, discountPercentage: 35, unitOfMeasure: "un" };
+  const knorrNow = productFromConnection(knorr, { sku: "7363515", name: knorr.name, priceEur: 1.29, available: true }, null);
+  check("called unavailable: the search decides stock and price, and the price shown is the one before the promotion",
+    knorrNow.price === 1.29 && knorrNow.availability === "for_sale" && knorrNow.onPromotion && knorrNow.regularPrice === 1.99 && knorrNow.packageSize === 0.051);
+  const koka = productFromConnection({ sku: "5615228", name: "Noodles de Galinha Koka", priceEur: 1.19, unitPrice: "17,00€/kg", packageDetails: "emb. 70 gr",
+    available: false, discountPercentage: 25, unitOfMeasure: "un" }, { sku: "5615228", name: "Noodles de Galinha Koka", priceEur: 1.19, available: false },
+    { price: 1.19, regularPrice: 1.67, onPromotion: true });
+  check("called unavailable, showing the promotion price itself: the promotion held goes on", koka.onPromotion && koka.regularPrice === 1.67 && koka.price === 1.19);
+  const port = productFromConnection({ sku: "7768992", name: "Barão de Vilar 40 anos Vinho do Porto", priceEur: 89.29, unitPrice: "119,05€/lt",
+    packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { sku: "7768992", name: "Barão de Vilar 40 anos Vinho do Porto", priceEur: 89.29, available: false }, null);
+  check("unavailable by the search too: out of stock, its price kept", port.availability === "not_for_sale" && port.price === 89.29 && port.packageSize === 0.75 && port.packageUnit === "l");
+  let unsure: unknown = null;
+  try { productFromConnection(knorr, null, null); } catch (e) { unsure = e; }
+  check("unavailable and not found by the search: could not tell, never a guessed price", unsure instanceof ConnectionUnsureError && failedPageVerdict(unsure) === "unreachable");
+  check("a promotion held goes on at its regular price, whatever the percentage says",
+    JSON.stringify(promotionFor(2.89, 25, { price: 2.89, regularPrice: 4.05, onPromotion: true })) === JSON.stringify({ onPromotion: true, regularPrice: 4.05 }));
+  check("a price that fell, with a percentage: a promotion from the old price",
+    promotionFor(2.09, 10, { price: 2.39, regularPrice: null, onPromotion: false }).regularPrice === 2.39);
+  check("a percentage at the usual price (a card or multi-buy offer): no shelf promotion",
+    !promotionFor(28.89, 15, { price: 28.89, regularPrice: null, onPromotion: false }).onPromotion && !promotionFor(1.5, null, { price: 2, regularPrice: null, onPromotion: false }).onPromotion);
+  const stream = 'event: message\ndata: {"jsonrpc":"2.0","id":7,"result":{"ok":1}}\n\n';
+  check("a reply read from a one-event stream and from plain JSON",
+    (replyOf(stream, "text/event-stream", 7)?.result as { ok?: number })?.ok === 1 && (replyOf('{"id":3,"result":{"ok":2}}', "application/json", 3)?.result as { ok?: number })?.ok === 2);
+  const verdicts = await fetchProducts(
+    [{ storeProductId: "1", url: "https://example.invalid/1", categoryPath: "Mercearia/Conservas" }, { storeProductId: "2", url: "https://example.invalid/2", categoryPath: "Mercearia/Conservas" }],
+    { isFood: () => true, scrape: async (t) => { if (t.storeProductId === "1") throw new PageReadError("does not know product 1"); throw new ConnectionUnsureError("2"); } }
+  );
+  check("unknown to the connection counts toward delisting; could-not-tell does not",
+    verdicts.dead.map((d) => d.storeProductId).join() === "1" && verdicts.unreachable.map((u) => u.storeProductId).join() === "2");
+}
+
 export async function verifyCrawlSafety(): Promise<number> {
   failures = 0;
   try {
     await verifyFailedPages();
     await verifyRefusals();
     await verifyBlocks();
+    await verifyConnectionReader();
     await verifyBatching();
     await verifyKindsKept();
     await verifyMovedOut();

@@ -20,7 +20,8 @@ import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
  * should be able to answer precisely rather than estimate - a nightly run is
  * 17,000 requests against someone else's infrastructure.
  *
- * Deliberately narrow: GET only, no cookies, no streaming to the caller. The
+ * Deliberately narrow: GET, plus a POST of a short body for Continente's AI
+ * connection (14 December 2026); no cookies, no streaming to the caller. The
  * throttle, retries and stats stay in http.ts.
  */
 
@@ -75,7 +76,8 @@ function decode(buffer: Buffer, contentType: string | undefined): string {
 function once(
   url: string,
   headers: Record<string, string>,
-  timeoutMs: number
+  timeoutMs: number,
+  post?: string
 ): Promise<{ res: IncomingMessage; body: Buffer; wireBytes: number }> {
   return new Promise((resolve, reject) => {
     const target = new URL(url);
@@ -85,8 +87,12 @@ function once(
     const req = send(
       target,
       {
-        method: "GET",
-        headers: { ...headers, "Accept-Encoding": ACCEPT_ENCODING },
+        method: post === undefined ? "GET" : "POST",
+        headers: {
+          ...headers,
+          "Accept-Encoding": ACCEPT_ENCODING,
+          ...(post === undefined ? {} : { "Content-Length": String(Buffer.byteLength(post)) }),
+        },
         agent: secure ? httpsAgent : httpAgent,
       },
       (res) => {
@@ -104,7 +110,7 @@ function once(
 
     req.setTimeout(timeoutMs, () => req.destroy(new Error(`Timed out after ${timeoutMs} ms: ${url}`)));
     req.on("error", reject);
-    req.end();
+    req.end(post);
   });
 }
 
@@ -140,4 +146,29 @@ export async function rawGet(
   }
 
   throw new Error(`Too many redirects (${MAX_REDIRECTS}) starting at ${url}`);
+}
+
+/**
+ * A POST of a short body, with no redirects followed: Continente's AI
+ * connection (scrapers/continente-connection.ts) answers each message at one
+ * address. Counted the same way as a GET.
+ */
+export async function rawPost(
+  url: string,
+  headers: Record<string, string>,
+  body: string,
+  timeoutMs = 30_000
+): Promise<RawResponse> {
+  const { res, body: raw, wireBytes } = await once(url, headers, timeoutMs, body);
+  const status = res.statusCode ?? 0;
+  const encoding = res.headers["content-encoding"];
+  const decoded = decompress(raw, Array.isArray(encoding) ? encoding[0] : encoding);
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    headers: res.headers,
+    body: decode(decoded, res.headers["content-type"]),
+    wireBytes,
+    url,
+  };
 }

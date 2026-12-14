@@ -1,4 +1,5 @@
 import { scrapeContinente } from "../continente";
+import type { ScrapeResult } from "../types";
 import { failedPageVerdict, fetchHtml } from "../http";
 import type { SearchHit } from "../search/types";
 import type { CategoryResult, CrawlProgress } from "./types";
@@ -48,6 +49,10 @@ export interface ProductTarget {
   url: string;
   /** The shelf we hold for it, used when its page names none. */
   categoryPath?: string | null;
+  /** The name we hold, for the AI connection's search (continente-connection.ts). */
+  name?: string | null;
+  /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */
+  held?: { price: number | null; regularPrice: number | null; onPromotion: boolean | null } | null;
 }
 
 /** A page that told us the product is gone. */
@@ -250,6 +255,12 @@ export async function fetchProducts(
     onBatch?: (products: SearchHit[]) => Promise<void>;
     /** products per `onBatch` call */
     batchSize?: number;
+    /**
+     * How one product is read: its website page by default, or Continente's AI
+     * connection (continente-connection.ts) since the website refuses the
+     * server (14 December 2026).
+     */
+    scrape?: (target: ProductTarget) => Promise<ScrapeResult>;
   }
 ): Promise<ProductCrawlResult> {
   const bySection = new Map<string, SearchHit[]>();
@@ -282,7 +293,7 @@ export async function fetchProducts(
     }
     let product;
     try {
-      product = await scrapeContinente(target.url);
+      product = opts.scrape ? await opts.scrape(target) : await scrapeContinente(target.url);
     } catch (error) {
       const err = error as Error;
       // A 404, or a page that loaded with no product data on it, both mean the

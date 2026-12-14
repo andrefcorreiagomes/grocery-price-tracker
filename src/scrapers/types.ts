@@ -28,7 +28,9 @@ export interface ScrapeResult {
   availability: Availability;
   /** What the reader went by, in a few words; see Availability. */
   availabilitySign: string;
-  ean: string | null;
+  // undefined: the source cannot know it (Continente's AI connection gives no
+  // barcode, 14 December 2026), so the stored one is kept; null: the page has none.
+  ean: string | null | undefined;
   /**
    * The store's own category path for this product, when the page carries it.
    * A listing tile always has one; a product page does not always, which is why

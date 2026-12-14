@@ -1,0 +1,387 @@
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { postToStore } from "./http";
+import { correctedSize, parseShownUnitPrice, pricedPerUnit, sizeFromUnitPrice } from "./page-size";
+import { continentePageCount, continenteTinWeights, parsePackageSize } from "./continente";
+import { PageReadError, sellablePrice, type ScrapeResult } from "./types";
+
+/**
+ * Continente read through its official AI connection (an "MCP server") instead
+ * of its website (the owner's decision, 14 December 2026).
+ *
+ * Why: since about 03:50 on 13 December 2026 Continente's website answers our
+ * server with a Cloudflare "Just a moment..." page (status 403), robots.txt
+ * included. The same day other comparison projects reported the same block,
+ * while Continente invites AI assistants to this connection. It needs a
+ * Continente account: the owner signed in once on his own computer
+ * (src/scripts/continente-login.ts) and the key it saved is used here. The
+ * password is never seen by any program of ours.
+ *
+ * What it gives, measured on 300 random products on 14 December 2026 (the
+ * private notes, assumptions 8.88 and 8.89):
+ *   - get_product: price, price per kilo or litre, the pack text in the
+ *     website's own words ("emb. 540 gr (peso escorrido 400 gr)"), brand,
+ *     promotion as a percentage, sold by weight or not. Price agreed with the
+ *     website on 230 of 232 products it called available.
+ *   - its "available" is NOT the shop's stock: it called 68 of 300 unavailable
+ *     against 34 on the website, whatever delivery place the account was set
+ *     to; and for those it shows the price BEFORE the promotion.
+ *   - search_product (by name) agreed with the website on stock and promotion
+ *     price on 4 of 5 checked. So a product get_product calls unavailable is
+ *     looked up again by name, and the search decides its stock and price.
+ *   - no barcode and no shelf: both are left unknown (undefined), so the ones
+ *     we hold are kept (persist.ts writes nothing for an unknown field).
+ *
+ * Every message goes through postToStore (http.ts): the same wait between two
+ * requests, the same counting and the same brakes as a page of the website.
+ */
+
+export const CONNECTION_URL = "https://mcp.continente.pt/mcp";
+const ISSUER = "https://mcp.continente.pt";
+const PROTOCOL = "2025-06-18";
+
+/** The key saved by continente-login.ts; never in git. */
+export function authFile(): string {
+  return process.env.CONTINENTE_AUTH_FILE ?? path.resolve(".continente-auth.json");
+}
+
+/**
+ * The connection refused the login and renewing it did not help: the owner
+ * must sign in again (continente-login.ts on his computer, then the file is
+ * copied to the server). Stops the Continente part of the run: asking again
+ * would only be refused again.
+ */
+export class LoginExpiredError extends Error {
+  constructor(detail: string) {
+    super(`Continente's AI connection refused the login (${detail}) - sign in again with continente-login.ts`);
+    this.name = "LoginExpiredError";
+  }
+}
+
+/**
+ * Set once the login is refused: every later product of the run then fails at
+ * once, with no request (a refused login asked again is only refused again).
+ */
+let loginRefused: string | null = null;
+
+/** Why the connection stopped this run, for the report; null when it did not. */
+export function connectionStopped(): string | null {
+  return loginRefused;
+}
+
+interface Auth {
+  client_id: string;
+  access_token: string;
+  refresh_token: string | null;
+  expires_at: number;
+  scope?: string;
+}
+
+function readAuth(): Auth {
+  return JSON.parse(readFileSync(authFile(), "utf8")) as Auth;
+}
+
+/** Written whole or not at all, readable by the owner of the file only. */
+function writeAuth(auth: Auth): void {
+  const file = authFile();
+  const temp = `${file}.tmp`;
+  writeFileSync(temp, JSON.stringify(auth, null, 2), { mode: 0o600 });
+  renameSync(temp, file);
+}
+
+async function accessToken(renew = false): Promise<string> {
+  if (loginRefused) throw new LoginExpiredError("refused earlier in this run");
+  try {
+    return await freshToken(renew);
+  } catch (error) {
+    if (error instanceof LoginExpiredError) loginRefused = error.message;
+    throw error;
+  }
+}
+
+async function freshToken(renew: boolean): Promise<string> {
+  const auth = readAuth();
+  if (!renew && auth.expires_at > Date.now() + 120_000) return auth.access_token;
+  if (!auth.refresh_token) throw new LoginExpiredError("the key expired and there is no renewal code");
+  const res = await postToStore(
+    `${ISSUER}/oauth/token`,
+    { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: auth.refresh_token,
+      client_id: auth.client_id,
+      resource: CONNECTION_URL,
+    }).toString()
+  );
+  let body: { access_token?: string; refresh_token?: string; expires_in?: number } = {};
+  try {
+    body = JSON.parse(res.body);
+  } catch {
+    // an unreadable answer is a refusal like any other
+  }
+  if (!res.ok || !body.access_token) throw new LoginExpiredError(`renewal answered ${res.status}`);
+  writeAuth({
+    ...auth,
+    access_token: body.access_token,
+    refresh_token: body.refresh_token ?? auth.refresh_token,
+    expires_at: Date.now() + (body.expires_in ?? 3600) * 1000,
+  });
+  return body.access_token;
+}
+
+let session: string | null = null;
+let nextId = 1;
+
+/** The reply to one message, read from plain JSON or from a one-event stream. */
+export function replyOf(text: string, contentType: string, id: number): { result?: unknown; error?: { message?: string } } | null {
+  if (contentType.includes("text/event-stream")) {
+    let found = null;
+    for (const line of text.split("\n")) {
+      if (!line.startsWith("data:")) continue;
+      try {
+        const msg = JSON.parse(line.slice(5));
+        if (msg?.id === id) found = msg;
+      } catch {
+        // a partial line
+      }
+    }
+    return found;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+async function send(message: Record<string, unknown>, retried = false): Promise<unknown> {
+  const token = await accessToken();
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    "MCP-Protocol-Version": PROTOCOL,
+    ...(session ? { "Mcp-Session-Id": session } : {}),
+  };
+  const res = await postToStore(CONNECTION_URL, headers, JSON.stringify(message));
+  if (res.status === 401) {
+    if (retried) {
+      const refused = new LoginExpiredError("401 after renewing");
+      loginRefused = refused.message;
+      throw refused;
+    }
+    await accessToken(true);
+    return send(message, true);
+  }
+  // A session the server has forgotten: start a new one, once.
+  if ((res.status === 404 || res.status === 400) && session && !retried && message.method !== "initialize") {
+    session = null;
+    await start();
+    return send(message, true);
+  }
+  if (!res.ok) throw new Error(`Continente's AI connection answered ${res.status}`);
+  const sid = res.headers["mcp-session-id"];
+  if (typeof sid === "string") session = sid;
+  if (!("id" in message)) return null;
+  const contentType = String(res.headers["content-type"] ?? "");
+  const reply = replyOf(res.body, contentType, message.id as number);
+  if (!reply) throw new Error("Continente's AI connection sent no readable reply");
+  if (reply.error) throw new Error(`Continente's AI connection: ${String(reply.error.message ?? "error").slice(0, 120)}`);
+  return reply.result;
+}
+
+/**
+ * Whether this run has greeted the connection. It gives no session id (it
+ * keeps nothing between requests, 14 December 2026), so "no session" cannot
+ * mean "not greeted": with that test the greeting's two requests went before
+ * every product, three requests where one does.
+ */
+let started = false;
+
+async function start(): Promise<void> {
+  session = null;
+  started = true;
+  await send({
+    jsonrpc: "2.0",
+    id: nextId++,
+    method: "initialize",
+    params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "Poupa Facil", version: "1.0" } },
+  });
+  await send({ jsonrpc: "2.0", method: "notifications/initialized" });
+}
+
+/** One tool of the connection, its answer as data. Read-only tools only are ever named here. */
+export async function callTool(name: "get_product" | "search_product" | "list_categories", args: Record<string, unknown>): Promise<unknown> {
+  if (!started) await start();
+  const result = (await send({ jsonrpc: "2.0", id: nextId++, method: "tools/call", params: { name, arguments: args } })) as {
+    structuredContent?: unknown;
+    content?: { text?: string }[];
+    isError?: boolean;
+  } | null;
+  const text = result?.content?.[0]?.text ?? "";
+  if (result?.isError) throw new Error(`Continente's AI connection, ${name}: ${text.slice(0, 120)}`);
+  if (result?.structuredContent !== undefined) return result.structuredContent;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Continente's AI connection, ${name}: unreadable answer`);
+  }
+}
+
+/** What get_product says about one product (the fields we use). */
+export interface ConnectionProduct {
+  sku: string;
+  name: string;
+  brand?: string | null;
+  priceEur: number;
+  unitPrice?: string | null;
+  packageDetails?: string | null;
+  available?: boolean;
+  discountPercentage?: number | null;
+  soldByWeight?: boolean;
+  unitOfMeasure?: string | null;
+}
+
+/** One line of search_product's answer. */
+export interface ConnectionHit {
+  sku: string;
+  name: string;
+  priceEur: number;
+  available?: boolean;
+}
+
+const cents = (v: number) => Math.round(v * 100) / 100;
+
+/** What we held for a product before tonight: its price and promotion. */
+export interface HeldPrice {
+  price: number | null;
+  regularPrice: number | null;
+  onPromotion: boolean | null;
+}
+
+/**
+ * A promotion, and the price before it, for a product get_product calls
+ * available. Its "discountPercentage" cannot give the old price: measured on
+ * 14 December 2026 it disagreed with the website's discount on most products
+ * (Sumol 2.89 € from 4.05 €, 29% off, shown as "25%"), it also marks multi-buy
+ * offers that leave the shelf price unchanged (a wine at "60%") and card-only
+ * discounts (a cheese at "15%" at its usual price). So only our own record
+ * decides, as the website's crossed-out price would have:
+ *   - a promotion we held, still cheaper than its regular price: it goes on;
+ *   - no promotion held, and the price fell: one started, from the old price;
+ *   - otherwise (the price did not fall): no shelf promotion.
+ * Assumption 8.90 in the private notes. Pure.
+ */
+export function promotionFor(price: number, discount: number | null, held: HeldPrice | null | undefined): { onPromotion: boolean; regularPrice: number | null } {
+  const none = { onPromotion: false, regularPrice: null };
+  if (!discount || !held) return none;
+  if (held.onPromotion && held.regularPrice !== null && held.regularPrice > price + 0.005) return { onPromotion: true, regularPrice: held.regularPrice };
+  if (!held.onPromotion && held.price !== null && held.price > price + 0.005) return { onPromotion: true, regularPrice: held.price };
+  return none;
+}
+
+/**
+ * The connection could not tell tonight: get_product calls the product
+ * unavailable, and its search did not list it, so neither its stock nor a
+ * trustworthy price is known (get_product then shows the price before any
+ * promotion). Read as "could not tell" (failedPageVerdict): the product keeps
+ * everything stored and is asked again the next night.
+ */
+export class ConnectionUnsureError extends Error {
+  constructor(sku: string) {
+    super(`Continente's AI connection: product ${sku} unavailable and not found by its search - could not tell`);
+    this.name = "ConnectionUnsureError";
+  }
+}
+
+/**
+ * A product record, the same shape the website reader gives, from the
+ * connection's answers. Pure, for the checks.
+ *
+ *   p      get_product's answer
+ *   hit    search_product's line for the same product, asked only when
+ *          get_product calls it unavailable; null when the search did not list
+ *          it (could not tell: ConnectionUnsureError)
+ *   held   what we held before tonight (promotionFor)
+ */
+export function productFromConnection(p: ConnectionProduct, hit: ConnectionHit | null | undefined, held?: HeldPrice | null): ScrapeResult {
+  const discount = p.discountPercentage && p.discountPercentage > 0 ? p.discountPercentage : null;
+  let price: number | null;
+  let availability: ScrapeResult["availability"];
+  let availabilitySign: string;
+  let promotion: { onPromotion: boolean; regularPrice: number | null };
+
+  if (p.available === true) {
+    price = sellablePrice(p.priceEur);
+    availability = price === null ? "not_for_sale" : "for_sale";
+    availabilitySign = "connection: available";
+    promotion = price === null ? { onPromotion: false, regularPrice: null } : promotionFor(price, discount, held);
+  } else if (hit) {
+    // get_product's "unavailable" is not the shop's stock; the search's is,
+    // and so is its price (the promotion price, as on the website).
+    price = sellablePrice(hit.priceEur);
+    availability = price === null ? "not_for_sale" : hit.available ? "for_sale" : "not_for_sale";
+    availabilitySign = `connection: search says ${hit.available ? "available" : "unavailable"}`;
+    // For these, get_product shows sometimes the price before the promotion
+    // (Knorr puré 1.99 €, the search 1.29 €) and sometimes the promotion price
+    // itself (Koka noodles 1.19 € at "25%", the website 1.19 € from 1.67 €;
+    // both 14 December 2026). A higher price is the old one; an equal one
+    // leaves the promotion to our record, as for an available product.
+    if (price === null) promotion = { onPromotion: false, regularPrice: null };
+    else if (p.priceEur > price + 0.005) promotion = { onPromotion: true, regularPrice: cents(p.priceEur) };
+    else promotion = promotionFor(price, discount, held);
+  } else {
+    throw new ConnectionUnsureError(p.sku);
+  }
+
+  const label = (p.packageDetails ?? "").trim();
+  // Priced per kilo (or litre) only when the connection's unit of measure says
+  // so: its price is then what the website shows as "2,59€/kg", and its "unit
+  // price" is per piece. "soldByWeight" alone is not enough - fresh pasta at
+  // 2.49 € for 250 g carries it with the unit "un" (14 December 2026).
+  const measure = (p.unitOfMeasure ?? "").toLowerCase();
+  const unit = measure === "kg" ? "kg" : measure === "l" || measure === "lt" ? "l" : null;
+  const headline = unit && price !== null ? `${price.toFixed(2).replace(".", ",")}€/${unit}` : "";
+  const perUnit = pricedPerUnit(headline, price);
+  const size = correctedSize(p.name, parsePackageSize(label), perUnit) ?? sizeFromUnitPrice(p.unitPrice ?? "", price);
+
+  return {
+    name: p.name,
+    brand: p.brand || "Continente",
+    price,
+    availability,
+    availabilitySign,
+    ean: undefined,
+    categoryPath: null,
+    packageSize: size?.total ?? null,
+    packageUnit: size?.unit ?? null,
+    tinWeights: continenteTinWeights(label),
+    pageCount: continentePageCount(label),
+    onPromotion: promotion.onPromotion,
+    regularPrice: promotion.regularPrice,
+    promoEndsAt: null,
+    shownUnitPrice: perUnit ? parseShownUnitPrice(headline) : parseShownUnitPrice(p.unitPrice ?? ""),
+  };
+}
+
+/**
+ * One product, read through the connection: get_product, and for a product it
+ * calls unavailable, search_product by its name (one more request, about one
+ * product in four). A product the connection does not know is gone, like a
+ * page that sends us to the home page: it counts toward delisting, three
+ * nights in a row.
+ */
+export async function scrapeViaConnection(target: { storeProductId: string; name?: string | null; held?: HeldPrice | null }): Promise<ScrapeResult> {
+  const answer = (await callTool("get_product", { productId: target.storeProductId })) as { found?: boolean; product?: ConnectionProduct };
+  if (!answer?.found || !answer.product) throw new PageReadError(`Continente's AI connection does not know product ${target.storeProductId}`);
+  const p = answer.product;
+  let hit: ConnectionHit | null | undefined = undefined;
+  if (p.available !== true) {
+    const query = (p.name || target.name || "").trim().slice(0, 80);
+    if (query.length >= 2) {
+      const found = (await callTool("search_product", { query, limit: 20 })) as { results?: ConnectionHit[] };
+      hit = (found?.results ?? []).find((r) => r.sku === target.storeProductId) ?? null;
+    } else hit = null;
+  }
+  return productFromConnection(p, hit, target.held);
+}

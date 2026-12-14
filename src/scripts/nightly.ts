@@ -1,10 +1,11 @@
 import "dotenv/config";
 import { execSync, spawn } from "node:child_process";
-import { createWriteStream, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { prisma } from "../lib/db";
 import { fetchPage, paceFromEnv, requireCrawlerContact, secondsPerPage } from "../scrapers/http";
+import { authFile } from "../scrapers/continente-connection";
 import { LOG_KEEP_DAYS, pruneLogs } from "./log-retention";
 import { takeLock } from "./run-lock";
 import { failedChecks } from "./check-log";
@@ -61,7 +62,10 @@ if (pace !== undefined) {
 const STORES = [
   { id: "AUCHAN", name: "Auchan", file: "auchan", robots: "https://www.auchan.pt/robots.txt", script: "crawl:auchan:nightly" },
   { id: "PINGO_DOCE", name: "Pingo Doce", file: "pingodoce", robots: "https://www.pingodoce.pt/robots.txt", script: "crawl:pingodoce:nightly" },
-  { id: "CONTINENTE", name: "Continente", file: "continente", robots: "https://www.continente.pt/robots.txt", script: "crawl:continente:nightly" },
+  // Through Continente's AI connection since the website refuses the server
+  // (13 December 2026; the owner's decision, 14 December): its robots.txt is
+  // not read - it is the website's - and the crawl gets --via-connection.
+  { id: "CONTINENTE", name: "Continente", file: "continente", robots: "https://www.continente.pt/robots.txt", script: "crawl:continente:nightly", viaConnection: true },
 ];
 
 /**
@@ -213,6 +217,15 @@ async function main() {
   const toCrawl: typeof STORES = [];
   if (!noCrawl) {
     for (const s of STORES) {
+      if ("viaConnection" in s && s.viaConnection) {
+        if (existsSync(authFile())) {
+          toCrawl.push(s);
+          steps.push({ name: `${s.name} robots.txt`, ok: true, minutes: 0, note: "not read: collected through Continente's AI connection (the website refuses the server)" });
+        } else {
+          steps.push({ name: `${s.name} robots.txt`, ok: false, minutes: 0, note: `no key for Continente's AI connection (${authFile()}) - not crawled tonight` });
+        }
+        continue;
+      }
       try {
         const now = (await fetchPage(s.robots)).html;
         const before = lastRobots(s.file);
@@ -232,7 +245,7 @@ async function main() {
 
   // 3. crawls --------------------------------------------------------------
   const crawl = async (s: (typeof STORES)[number]) => {
-    const r = await run(s.script, s.file);
+    const r = await run(s.script, s.file, "viaConnection" in s && s.viaConnection ? ["--via-connection"] : []);
     steps.push({ name: `${s.name} crawl`, ok: r.code === 0, minutes: r.minutes, note: verdictOf(r.log) || `exit ${r.code}`, log: r.log });
   };
   if (together) await Promise.all(toCrawl.map(crawl));

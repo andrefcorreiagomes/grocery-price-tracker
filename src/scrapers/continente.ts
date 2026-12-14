@@ -222,7 +222,7 @@ export function continentePageCount(text: string): number | null {
   return count >= 1 && count <= 500 ? count : null;
 }
 
-function parsePackageSize(text: string): { total: number; unit: "kg" | "l" } | null {
+export function parsePackageSize(text: string): { total: number; unit: "kg" | "l" } | null {
   const match = text.match(/emb\.\s*(?:(\d+)\s*[x×]\s*)?([\d,]+)\s*(kg|g|l|ml|cl)/i);
   if (!match) return null;
   // With or without a colon: "(peso escorrido: 425 gr)" was read as no drained
