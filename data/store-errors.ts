@@ -385,8 +385,8 @@ export const STORE_ERRORS: StoreError[] = [
     storeProductId: "3552322",
     name: "SALPICÃO DE PORCO BÍSARO CRIADO NO CAMPO 0.70 G",
     problem: "Its name says 0.70 G, read as 0.7 g, so 3,49 € read as 4.986 €/kg.",
-    evidence: 'Auchan\'s own figure "49.86 €/Kg" beside 3,49 € - 70 g (listing of 12 November 2026).',
-    checkedOn: "2026-11-12",
+    evidence: 'Auchan\'s own figure "49.86 €/Kg" beside 3,49 € - 70 g (listing of 12 November 2026); looked at again on 14 December 2026: name still "0.70 G", "Quantidade Liquida 0.07 KG", 49.86 €/Kg',
+    checkedOn: "2026-12-14",
     listedSize: { packageSize: 0.0007, unit: "kg" },
     trueSize: { packageSize: 0.07, unit: "kg", holdsWhile: "store-figure" },
   },
@@ -402,9 +402,10 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Noodles Sabor a Frango (Indomie)",
     problem: "One 70 g packet at 0,89 € listed as 0.7 kg, so 1,27 €/kg instead of about 12,7 €/kg.",
     evidence: 'Pingo Doce\'s page: "0.7 Kg | 1,27 €/Kg" beside 0,89 €; Continente\'s "Noodles Frango Indómie" single packet is 70 g.',
-    checkedOn: "2026-11-11",
+    checkedOn: "2026-12-14",
     listedSize: { packageSize: 0.7, unit: "kg" },
-    listedPrice: 0.89, // the price on 30 November 2026
+    // 0.89 € on 30 November; 0.64 € on 14 December 2026, size still 0.7 kg.
+    listedPrice: 0.64,
   },
   {
     store: "PINGO_DOCE",
@@ -412,9 +413,10 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Noodles Sabor a Vegetais (Indomie)",
     problem: "One 75 g packet at 0,89 € listed as 0.75 kg, so 1,19 €/kg instead of about 11,9 €/kg.",
     evidence: 'Pingo Doce\'s page: "0.75 Kg | 1,19 €/Kg" beside 0,89 €; Continente\'s "Noodles Vegetais Indómie" single packet is 75 g.',
-    checkedOn: "2026-11-11",
+    checkedOn: "2026-12-14",
     listedSize: { packageSize: 0.75, unit: "kg" },
-    listedPrice: 0.89, // the price on 30 November 2026
+    // 0.89 € on 30 November; 0.64 € on 14 December 2026, size still 0.75 kg.
+    listedPrice: 0.64,
   },
   // Two Auchan products sold by the kilo or by the piece where its listing tile
   // cannot tell which, sized from their own pages (the AI trial, 9 November 2026).
@@ -423,8 +425,8 @@ export const STORE_ERRORS: StoreError[] = [
     storeProductId: "3554673",
     name: "QUEIJO OVELHA HERDADE DA MAIA CURADO 1/4 UN",
     problem: "A quarter of a cheese, sold by the piece at 6,75 €, but its price is labelled \"€/Kg\", so it read as 1 kg at 6,75 €/kg; at its true 225 g it is 30 €/kg.",
-    evidence: 'Its page: "6.75 €/Kg" beside "6,75 €", sold by the unit (data-purchased-by-unit="true"), "Peso líquido escorrido 225 g"',
-    checkedOn: "2026-11-09",
+    evidence: 'Its page: "6.75 €/Kg" beside "6,75 €", sold by the unit (data-purchased-by-unit="true"), "Peso líquido escorrido 225 g"; the same on 14 December 2026',
+    checkedOn: "2026-12-14",
     listedSize: { packageSize: 1, unit: "kg" },
     trueSize: { packageSize: 0.225, unit: "kg", holdsWhile: "listing-unchanged", listedFigure: { unit: "kg", equalsPrice: true } },
   },
@@ -433,8 +435,8 @@ export const STORE_ERRORS: StoreError[] = [
     storeProductId: "234185",
     name: "COCO FRESCO KG",
     problem: "Sold by the kilo, but its tile shows the same 3,29 € per item and per price, so no size was read and it sat out of the comparison.",
-    evidence: 'Its page: "Quant. Mínima = 1Kg (1 un) 3.29 €/un 3,29 €/Kg"',
-    checkedOn: "2026-11-09",
+    evidence: 'Its page: "Quant. Mínima = 1Kg (1 un) 3.29 €/un 3,29 €/Kg"; the same on 14 December 2026',
+    checkedOn: "2026-12-14",
     listedSize: { packageSize: null, unit: null },
     trueSize: { packageSize: 1, unit: "kg", holdsWhile: "listing-unchanged", listedFigure: { unit: "un", equalsPrice: true } },
   },
@@ -498,18 +500,11 @@ export const STORE_ERRORS: StoreError[] = [
   // and they are compared correctly; taken off on 31 October 2026, the
   // owner's decision. (115 g then; 72 g drained since tinned fish is compared
   // by its drained weight, the same day.)
-  {
-    store: "AUCHAN",
-    storeProductId: "4083257",
-    name: "POSTAS BACALHAU RIBERALVES ED. ESPECIAL NATAL 15KG",
-    problem: "The name says 15 kg; Auchan's own per-kilo figure makes it 1.5 kg, so it read as 4.36 €/kg, the cheapest frozen cod steaks.",
-    evidence: '"43.59 €/Kg" beside "65,39 €" on the product page (65.39 / 43.59 = 1.5 kg)',
-    checkedOn: "2026-11-30",
-    listedSize: { packageSize: 15, unit: "kg" },
-    // Auchan's own per-kilo figure is read every night, so the 1.5 kg is
-    // checked against the store every night.
-    trueSize: { packageSize: 1.5, unit: "kg", holdsWhile: "store-figure" },
-  },
+  // Auchan's frozen Riberalves cod steaks (4083257), named "15KG" for a 1.5 kg
+  // box, were listed here from 30 November to 14 December 2026, compared at
+  // 1.5 kg by Auchan's own per-kilo figure. Auchan corrected the name to
+  // "...EDIÇÃO ESPECIAL NATAL 1.5KG" (48.99 €, 32.66 €/kg, page opened 14
+  // December); taken off that day, the owner's decision.
   {
     store: "AUCHAN",
     storeProductId: "2967517",

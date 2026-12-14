@@ -19,7 +19,7 @@ import { cheapestPerStore, comparable, ownBrandPerStore, unitsFor, type Cell, ty
 import { showsOwnBrandRow } from "../lib/comparison-groups";
 import { reviewedTreePlace } from "../lib/kind-decisions";
 import { promotionOf } from "../lib/promotion";
-import { confirmedSize, isNeverSameProduct, isStoreError, sameBarcodeProblem, STORE_ERRORS, storeErrorStatus, storeErrorVerdict, withConfirmedSize } from "../../data/store-errors";
+import { confirmedSize, isNeverSameProduct, isStoreError, sameBarcodeProblem, STORE_ERRORS, storeErrorStatus, storeErrorVerdict, withConfirmedSize, type StoreError } from "../../data/store-errors";
 
 /**
  * Checks of the kinds of food: the classifier, the stores' food sections, the
@@ -630,24 +630,46 @@ function verifyFoodTypes(): number {
     storeProductId: "4083257", store: "AUCHAN", name: "POSTAS BACALHAU RIBERALVES ED. ESPECIAL NATAL 15KG",
     brand: "Riberalves", price: 65.39, packageSize: 15, unit: "kg", shownUnitPrice: 43.59, shownUnitPriceUnit: "kg",
   };
-  const codNow = withConfirmedSize(cod);
+  // The cod's entry as it stood from 30 November to 14 December 2026, when
+  // Auchan corrected the name to 1.5KG and the entry left the list (the
+  // owner's yes): kept here as the worked example of a size confirmed by the
+  // store's own per-kilo figure.
+  const codEntry: StoreError = {
+    store: "AUCHAN", storeProductId: "4083257", name: "POSTAS BACALHAU RIBERALVES ED. ESPECIAL NATAL 15KG",
+    problem: "The name says 15 kg; Auchan's own per-kilo figure makes it 1.5 kg.", evidence: '"43.59 €/Kg" beside "65,39 €"',
+    checkedOn: "2026-11-30", listedSize: { packageSize: 15, unit: "kg" },
+    trueSize: { packageSize: 1.5, unit: "kg", holdsWhile: "store-figure" },
+  };
+  const withCod = <T extends Parameters<typeof confirmedSize>[1]>(row: T): T & { sizeConfirmed?: boolean } => {
+    const size = confirmedSize(codEntry, row);
+    return size ? { ...row, ...size, sizeConfirmed: true } : row;
+  };
+  const codNow = withCod(cod);
   const codCell = cheapestPerStore([codNow], "bacalhau").get("AUCHAN");
   check("the cod box is compared at 1.5 kg, as Auchan's own figure says",
     codNow.packageSize === 1.5 && codNow.sizeConfirmed === true && codCell?.kind === "price" &&
       Math.abs(codCell.unitPrice - 43.59) < 0.01,
     codCell?.kind === "price" ? `${codCell.unitPrice.toFixed(2)} €/kg` : codCell?.kind);
-  check("a new price with Auchan's figure moving with it still holds", withConfirmedSize({ ...cod, price: 59.99, shownUnitPrice: 39.99 }).sizeConfirmed === true);
-  check("Auchan's figure giving another size (1 kg): the cod sits out again",
-    !withConfirmedSize({ ...cod, shownUnitPrice: 65.39 }).sizeConfirmed &&
-      !comparable(withConfirmedSize({ ...cod, shownUnitPrice: 65.39 }), "bacalhau"));
+  check("a new price with Auchan's figure moving with it still holds", withCod({ ...cod, price: 59.99, shownUnitPrice: 39.99 }).sizeConfirmed === true);
+  // Sitting out comes from being on the list, so it is checked on an entry
+  // still there: the salpicão, also confirmed by Auchan's own figure.
+  const salpicaoOdd = { storeProductId: "3552322", store: "AUCHAN", name: "SALPICÃO DE PORCO BÍSARO CRIADO NO CAMPO 0.70 G",
+    brand: "", price: 3.49, packageSize: 0.0007, unit: "kg", shownUnitPrice: 3.49, shownUnitPriceUnit: "kg" };
+  check("Auchan's figure giving another size (1 kg): the size no longer holds, and a listed product sits out",
+    !withCod({ ...cod, shownUnitPrice: 65.39 }).sizeConfirmed &&
+      !withConfirmedSize(salpicaoOdd).sizeConfirmed && !comparable(withConfirmedSize(salpicaoOdd), "salpicao"));
   check("no figure, a per-item figure, or no price: it sits out",
-    !withConfirmedSize({ ...cod, shownUnitPrice: null }).sizeConfirmed &&
-      !withConfirmedSize({ ...cod, shownUnitPriceUnit: "un" }).sizeConfirmed &&
-      !withConfirmedSize({ ...cod, price: null }).sizeConfirmed);
+    !withCod({ ...cod, shownUnitPrice: null }).sizeConfirmed &&
+      !withCod({ ...cod, shownUnitPriceUnit: "un" }).sizeConfirmed &&
+      !withCod({ ...cod, price: null }).sizeConfirmed);
   check("the name fixed to 1.5KG: the figure still agrees, so it still holds (and the entry is flagged as changed)",
-    withConfirmedSize({ ...cod, name: "POSTAS BACALHAU RIBERALVES 1.5KG", packageSize: 1.5 }).sizeConfirmed === true &&
-      storeErrorStatus(STORE_ERRORS.find((e) => e.storeProductId === "4083257")!,
-        { packageSize: 1.5, unit: "kg", delisted: false }).kind === "changed");
+    withCod({ ...cod, name: "POSTAS BACALHAU RIBERALVES 1.5KG", packageSize: 1.5 }).sizeConfirmed === true &&
+      storeErrorStatus(codEntry, { packageSize: 1.5, unit: "kg", delisted: false }).kind === "changed");
+  // Auchan corrected it on 14 December 2026: "...EDIÇÃO ESPECIAL NATAL 1.5KG", 48.99 €, 32.66 €/kg.
+  const codFixed = { ...cod, name: "POSTAS BACALHAU RIBERALVES EDIÇÃO ESPECIAL NATAL 1.5KG", price: 48.99, packageSize: 1.5, shownUnitPrice: 32.66 };
+  check("the cod, corrected by Auchan, is off the list and compared at its own 1.5 kg",
+    !STORE_ERRORS.some((e) => e.storeProductId === "4083257") && withConfirmedSize(codFixed).packageSize === 1.5 &&
+      !withConfirmedSize(codFixed).sizeConfirmed && comparable(withConfirmedSize(codFixed), "bacalhau"));
 
   const crab = {
     storeProductId: "2967517", store: "AUCHAN", name: "SAPATEIRA UNIDADE 450G",
@@ -685,8 +707,10 @@ function verifyFoodTypes(): number {
   check("every confirmed size is positive, and every weaker check records the figure it watches",
     STORE_ERRORS.every((e) => !e.trueSize || (e.trueSize.packageSize > 0 &&
       (e.trueSize.holdsWhile === "store-figure" || e.trueSize.listedFigure !== undefined))));
-  check("an entry is read straight from the list: the cod's own entry gives 1.5 kg",
-    confirmedSize(STORE_ERRORS.find((e) => e.storeProductId === "4083257")!, cod)?.packageSize === 1.5);
+  const salpicao = { storeProductId: "3552322", store: "AUCHAN", name: "SALPICÃO DE PORCO BÍSARO CRIADO NO CAMPO 0.70 G",
+    brand: "", price: 3.49, packageSize: 0.0007, unit: "kg", shownUnitPrice: 49.86, shownUnitPriceUnit: "kg" };
+  check("an entry is read straight from the list: the salpicão's own entry gives 70 g",
+    withConfirmedSize(salpicao).packageSize === 0.07 && withConfirmedSize(salpicao).sizeConfirmed === true);
 
   // Proven by the same barcode at another store: Continente's Delta Q box,
   // labelled "emb. 93 un" on its page, is Auchan's "93 UN + 7 UN OFERTA" (30
@@ -727,7 +751,7 @@ function verifyFoodTypes(): number {
   check("prices more than 1.5 times apart: flagged", sameBarcodeProblem(qEntry, listing(), auchanQ({ price: 48 })) !== null);
   check("no barcode known here: flagged", sameBarcodeProblem(qEntry, listing({ ean: null }), auchanQ()) !== null);
   check("an entry proven otherwise is never flagged by this check",
-    sameBarcodeProblem(STORE_ERRORS.find((e) => e.storeProductId === "4083257")!, listing(), null) === null);
+    sameBarcodeProblem(codEntry, listing(), null) === null);
   check("every barcode proof names a product at ANOTHER store",
     STORE_ERRORS.every((e) => !e.trueSize?.sameBarcodeAt || e.trueSize.sameBarcodeAt.store !== e.store));
 
