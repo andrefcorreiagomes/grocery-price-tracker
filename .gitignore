@@ -69,3 +69,6 @@ reports/
 # Which Auchan "KG" product pages were read and what they said (src/scripts/auchan-kilo-pages.ts); server state
 /auchan-kilo-pages.json
 /auchan-kilo-pages.json.tmp
+
+# The published Continente sitemap list, cloned here by deploy/read-continente-sitemap.ps1 (its own branch)
+/deploy/continente-sitemap-data/
