@@ -292,7 +292,15 @@ function explainFromName(name: string, store: string, categoryPath: string | nul
   // A mix lists its foods with "e" or commas: "Mix Framboesa e Mirtilo". Without
   // a list it names one food, described: "Mistura de Pimentas em Grão" is
   // pepper (not chickpeas, "grão"), "Mix Salsichas Frescas de Porco" sausages.
-  const isMix = MIX_SET.has(tokens[0]) && /,|\be\b/.test(plain);
+  // A skewer naming two foods is a mix too: "Espetada Salmão e Atum",
+  // "Espetadas de Porco Peru e Bacon"; and "Espetada Mista com Pimentos" says
+  // so. One food with a garnish ("Espetadas Porco c/Bacon", "Espetadas de
+  // Porco com Chouriço e Pimento") stays that food: for a skewer, only the
+  // words before "com" are read for a list. 14 December 2026.
+  const skewer = tokens[0] === "espetada";
+  if (skewer && /\bmist[oa]s?\b/.test(plain)) return { id: null, step: null, why: "a mix of several foods" };
+  const listPart = skewer ? plain.split(/\bcom\b|\bc\//)[0] : plain;
+  const isMix = (MIX_SET.has(tokens[0]) || skewer) && /,|\be\b/.test(listPart);
   // A cooking word refuses raw kinds whichever step would give them: "Piano de
   // Bovino Slow Cooked" on a beef shelf is not raw beef. 20 October 2026.
   let refused = COOKED.test(plain);

@@ -119,17 +119,22 @@ export const REFUSALS = {
  * pause and no second attempt at a blocked page - asking again only adds to
  * the reasons to block.
  *
- * BLOCKED is only an answer that says so: status 474, or 403 ("forbidden")
- * with a page that mentions being blocked. Nothing else counts, so an ordinary
+ * BLOCKED is status 474, or any 403 ("forbidden"). Until 14 December 2026 a
+ * 403 counted only with a page that mentioned being blocked; on 13 December
+ * Continente refused the server with a bare 403 (a Cloudflare "Just a
+ * moment..." page) and the crawler went on asking for about four hours,
+ * some 10,400 pages (the owner's decision, 14 December: any 403 counts). No
+ * 403 had appeared on any earlier night. Nothing else counts, so an ordinary
  * removed product cannot stop a crawl: an address that sends us on to the home
  * page or a search page, a "not found", a page without a price - each is a
  * page the store answered, and each starts the count again.
  */
 export const BLOCKS = { blocksBeforeStop: 10 };
 
-/** Whether an answer says the store is blocking us. Pure, for the checks. */
-export function isBlockAnswer(status: number, body: string): boolean {
-  return status === 474 || (status === 403 && /\bblock(ed)?\b|bloquead/i.test(body));
+/** Whether an answer says the store is blocking us. Pure, for the checks. The body is no longer read. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function isBlockAnswer(status: number, _body: string): boolean {
+  return status === 474 || status === 403;
 }
 
 /** Waits shortened by the checks, which run against a server on this computer. */

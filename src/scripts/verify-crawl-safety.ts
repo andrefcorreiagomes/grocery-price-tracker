@@ -589,8 +589,11 @@ async function verifyBlocks() {
   console.log(`\n  a store that blocks us is left alone after ${n} blocked pages in a row`);
   check("474 \"Request Blocked\" is a block", isBlockAnswer(474, "Request Blocked"));
   check("403 with a page saying blocked is a block", isBlockAnswer(403, "<h1>Request Blocked</h1>") && isBlockAnswer(403, "Acesso bloqueado"));
-  check("403 without it, 404, 410, 503 and 200 are not",
-    !isBlockAnswer(403, "<h1>Forbidden</h1>") && !isBlockAnswer(404, "") && !isBlockAnswer(410, "") && !isBlockAnswer(503, "busy") && !isBlockAnswer(200, "blocked"));
+  // Continente, 13 December 2026: a bare 403, Cloudflare's "Just a moment..." page, never the word blocked.
+  check("any other 403 is a block too (Continente's Cloudflare page, 13 Dec)",
+    isBlockAnswer(403, "<title>Just a moment...</title>") && isBlockAnswer(403, "<h1>Forbidden</h1>") && isBlockAnswer(403, ""));
+  check("404, 410, 503 and 200 are not",
+    !isBlockAnswer(404, "") && !isBlockAnswer(410, "") && !isBlockAnswer(503, "busy") && !isBlockAnswer(200, "blocked"));
 
   let hits = 0;
   const server = createServer((req, res) => {

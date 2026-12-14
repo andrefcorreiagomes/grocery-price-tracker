@@ -124,6 +124,11 @@ export const CUT_WORDS: readonly string[] = [
   "strogonoff", "jardineira", "caldeirada", "feijoada", "bifana", "rojao",
   "patanisca", "moqueca", "carpaccio", "tataki", "roti", "tartaro",
   "grelhada", "panado", "panadinho", "empanada", "cordon",
+  // "Espetadas de Peru", "Piano de Porco Temperado": a skewer or a pork cut of
+  // one named meat is that meat. On 12 December 2026 Auchan moved such products
+  // from its pork and turkey shelves to "talho/elaborados", which names no food,
+  // and they lost their kind (the owner's choice, 14 December 2026).
+  "espetada", "piano",
 ];
 
 // Which store sections hold food is decided in data/store-sections.ts.
