@@ -17,8 +17,11 @@ What it does, in order (about 7 requests to Continente, 1.5 s apart):
   3. stops, publishing nothing, if any file fails or the list shrank by more
      than a tenth since the last one published (a broken read must never look
      like a smaller shop);
-  4. writes one line per product - number, date Continente last changed it,
-     address - sorted by number, and pushes it to GitHub.
+  4. writes one line per product - number and address - sorted by number,
+     under a first line saying when it was read and the newest day Continente
+     changed anything in it, and pushes it to GitHub. (The per-product date
+     was dropped on 15 December 2026: it moves for tens of thousands of
+     products a day, so every list would have re-sent most of its lines.)
 
 It never opens a product page and never reads a price.
 
@@ -28,19 +31,20 @@ first push opens GitHub's sign-in page in the browser).
 #>
 param(
   # Read and check only; publish nothing.
-  [switch]$NoPublish
+  [switch]$NoPublish,
+  # For tests only: another sitemap, repository or folder.
+  [string]$Robots = 'https://www.continente.pt/robots.txt',
+  [string]$Index  = 'https://www.continente.pt/sitemap_index.xml',
+  [string]$Repo   = 'https://github.com/andrefcorreiagomes/grocery-price-tracker.git',
+  [string]$Work   = (Join-Path $PSScriptRoot 'continente-sitemap-data')
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows downloads tenfold in PowerShell 5.1
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repo     = 'https://github.com/andrefcorreiagomes/grocery-price-tracker.git'
 $Branch   = 'continente-sitemap'
 $DataFile = 'continente-sitemap.tsv'
-$Work     = Join-Path $PSScriptRoot 'continente-sitemap-data'
-$Robots   = 'https://www.continente.pt/robots.txt'
-$Index    = 'https://www.continente.pt/sitemap_index.xml'
 $Agent    = 'grocery-price-tracker/1.0 (contact: https://github.com/andrefcorreiagomes/grocery-price-tracker)'
 $Pause    = 1500   # milliseconds between requests, the nightly's own pace
 
@@ -90,6 +94,8 @@ $entry = [regex]'<loc>(https://www\.continente\.pt/produto/[^<]+)</loc>(?:\s*<la
 $tail  = [regex]'-([^-/]+)\.html$'
 $rows  = @{}
 $noId  = 0
+$days  = @{}
+$perFile = @()
 foreach ($f in $files) {
   $xml = Get-Text $f
   $n = 0
@@ -99,8 +105,11 @@ foreach ($f in $files) {
     $t = $tail.Match($url)
     if (-not $t.Success) { $noId++; continue }
     $id = [Uri]::UnescapeDataString($t.Groups[1].Value)
-    $rows[$id] = "$id`t$($m.Groups[2].Value)`t$url"
+    $rows[$id] = "$id`t$url"
+    $day = $m.Groups[2].Value
+    if ($day.Length -ge 10) { $day = $day.Substring(0, 10); $days[$day] = 1 + [int]$days[$day] }
   }
+  $perFile += ('{0}:{1}' -f ($f -split '/')[-1], $n)
   Write-Host ("  {0}: {1:N0} addresses" -f ($f -split '/')[-1], $n)
   if ($n -eq 0) { Stop-Here "$f had no product addresses - a broken read." }
 }
@@ -110,7 +119,12 @@ Write-Host ("  {0:N0} products in {1} files, {2} addresses with no number, {3} r
 # Numbers sort as numbers where they are numbers, so a day's changes stay
 # together in the file and GitHub stores only them.
 $sorted = $rows.Keys | Sort-Object { $v = 0L; if ([long]::TryParse($_, [ref]$v)) { $v } else { [long]::MaxValue } }, { $_ } | ForEach-Object { $rows[$_] }
-$header = "# Continente sitemap read $(Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'): $($rows.Count) products in $($files.Count) files, $noId without a number. Columns: number, last changed, address."
+$readAt = Get-Date -Format 'yyyy-MM-ddTHH:mm:sszzz'
+$newest = ($days.Keys | Sort-Object | Select-Object -Last 1)
+$changed = if ($newest) { $days[$newest] } else { 0 }
+$header = "# Continente sitemap read ${readAt}: $($rows.Count) products in $($files.Count) files, $noId without a number; newest change $newest ($changed products that day). Columns: number, address.`n" +
+          "#! read=$readAt files=$($perFile -join ',') noid=$noId newest-change=$newest changed-newest-day=$changed"
+Write-Host ("  newest change Continente made: {0} ({1:N0} products that day)" -f $newest, $changed)
 
 if ($NoPublish) {
   Write-Host ''
@@ -131,11 +145,19 @@ try {
   if ($LASTEXITCODE -ne 0) { Stop-Here 'could not bring the published list up to date from GitHub.' }
 
   $target = Join-Path $Work $DataFile
+  $added = $rows.Count
+  $gone = 0
   if (Test-Path $target) {
-    $before = (Get-Content $target | Select-Object -Skip 1 | Measure-Object -Line).Lines
-    if ($before -gt 0 -and $rows.Count -lt 0.9 * $before) {
-      Stop-Here ("the list shrank from {0:N0} to {1:N0} products since the last one published - more likely a broken read than a smaller shop." -f $before, $rows.Count)
+    $old = @{}
+    foreach ($line in [IO.File]::ReadAllLines($target)) {
+      if ($line.StartsWith('#') -or $line.Length -eq 0) { continue }
+      $old[($line -split "`t")[0]] = 1
     }
+    if ($old.Count -gt 0 -and $rows.Count -lt 0.9 * $old.Count) {
+      Stop-Here ("the list shrank from {0:N0} to {1:N0} products since the last one published - more likely a broken read than a smaller shop." -f $old.Count, $rows.Count)
+    }
+    $added = @($rows.Keys | Where-Object { -not $old.ContainsKey($_) }).Count
+    $gone = @($old.Keys | Where-Object { -not $rows.ContainsKey($_) }).Count
   }
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   [IO.File]::WriteAllText($target, ($header + "`n" + ($sorted -join "`n") + "`n"), $utf8)
@@ -148,4 +170,4 @@ try {
   Pop-Location
 }
 Write-Host ''
-Write-Host ("Published: {0:N0} products. The server reads them tonight." -f $rows.Count) -ForegroundColor Green
+Write-Host ("Published: {0:N0} products, {1:N0} new and {2:N0} gone since the last list. The server reads them tonight." -f $rows.Count, $added, $gone) -ForegroundColor Green

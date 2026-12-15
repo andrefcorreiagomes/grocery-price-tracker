@@ -20,7 +20,8 @@ import { ASSUMED_FOR_SALE, PageReadError, type Availability } from "../scrapers/
 import { recordPrices } from "../scrapers/crawl/price-history";
 import { STAYED_ON_PRODUCT_PAGE } from "../scrapers/continente";
 import { fetchProducts } from "../scrapers/crawl/continente-products";
-import { ConnectionUnsureError, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { listAgeDays, parsePublishedList } from "../scrapers/crawl/continente-published-list";
 import { enrichment } from "../scrapers/crawl/persist";
 import { fetchPingoDoceProducts } from "../scrapers/crawl/pingodoce-products";
 import {
@@ -762,6 +763,10 @@ async function verifyConnectionReader() {
   let unsure: unknown = null;
   try { productFromConnection(knorr, null, null); } catch (e) { unsure = e; }
   check("unavailable and not found by the search: could not tell, never a guessed price", unsure instanceof ConnectionUnsureError && failedPageVerdict(unsure) === "unreachable");
+  const madeira = outOfStockFromConnection({ sku: "7695056", name: "Blandy's Malmsey Colheita Vinho da Madeira Doce 2016", priceEur: 31.99, unitPrice: "42,65€/lt",
+    packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { price: 29.99, regularPrice: null, onPromotion: false });
+  check("unavailable, not in the search nor in the sitemap: out of stock, keeping the price we held",
+    madeira.availability === "not_for_sale" && madeira.price === 29.99 && !madeira.onPromotion && madeira.packageSize === 0.75);
   check("a promotion held goes on at its regular price, whatever the percentage says",
     JSON.stringify(promotionFor(2.89, 25, { price: 2.89, regularPrice: 4.05, onPromotion: true })) === JSON.stringify({ onPromotion: true, regularPrice: 4.05 }));
   check("a price that fell, with a percentage: a promotion from the old price",
@@ -775,6 +780,25 @@ async function verifyConnectionReader() {
     [{ storeProductId: "1", url: "https://example.invalid/1", categoryPath: "Mercearia/Conservas" }, { storeProductId: "2", url: "https://example.invalid/2", categoryPath: "Mercearia/Conservas" }],
     { isFood: () => true, scrape: async (t) => { if (t.storeProductId === "1") throw new PageReadError("does not know product 1"); throw new ConnectionUnsureError("2"); } }
   );
+  const listNow = parsePublishedList(
+    "# Continente sitemap read 2026-12-15T09:00:00+00:00: 3 products in 2 files, 0 without a number; newest change 2026-12-15 (2 products that day). Columns: number, address.\n" +
+      "#! read=2026-12-15T09:00:00+00:00 files=sitemap-custom_sitemap_1-product.xml:2,sitemap-custom_sitemap_12-product.xml:1 noid=0 newest-change=2026-12-15 changed-newest-day=2\n" +
+      "2000002\thttps://www.continente.pt/produto/arroz-2000002.html\n9067633\thttps://www.continente.pt/produto/requeijao-9067633.html\n2000100\thttps://www.continente.pt/produto/leite-2000100.html\n"
+  );
+  check("the published sitemap list: numbers, addresses, files and when it was read",
+    listNow.urls.size === 3 && listNow.urls.get("9067633") === "https://www.continente.pt/produto/requeijao-9067633.html" && listNow.files === 2 &&
+      listNow.perFile[0]?.url === "https://www.continente.pt/sitemap-custom_sitemap_1-product.xml" && listNow.newestChange === "2026-12-15" &&
+      listNow.readAt?.toISOString() === "2026-12-15T09:00:00.000Z");
+  const listOld = parsePublishedList(
+    "# Continente sitemap read 2026-12-14T21:55:01+00:00: 2 products in 4 files, 0 without a number. Columns: number, last changed, address.\n" +
+      "2000022\t2026-12-14T01:15:16+00:00\thttps://www.continente.pt/produto/farinha-2000022.html\n2001067\t2026-12-13T01:14:58+00:00\thttps://www.continente.pt/produto/tablete-2001067.html\n"
+  );
+  check("the first list's shape (with a date per product) is read too",
+    listOld.urls.size === 2 && listOld.files === 4 && listOld.perFile.length === 0 && listOld.newestChange === "2026-12-14" && listOld.changedNewestDay === 1);
+  check("a list's age, in days, from when it was read", Math.abs(listAgeDays(listNow, new Date("2026-12-18T09:00:00Z")) - 3) < 1e-9);
+  const shelves = parseShelfTree("# Continente categories\n\n- Supermercado (id: supermercado)\n  - Mercearia (id: mercearias)\n    - Conservas (id: mercearias-conservas)\n      - Atum (id: mercearias-conservas-atum)\n  - Talho (id: peixaria-e-talho-talho)\n- Animais (id: animais)\n");
+  check("the connection's shelf tree, level by level",
+    shelves.length === 2 && shelves[0].children.map((c) => c.name).join() === "Mercearia,Talho" && shelves[0].children[0].children[0].children[0].id === "mercearias-conservas-atum" && shelves[1].name === "Animais");
   check("unknown to the connection counts toward delisting; could-not-tell does not",
     verdicts.dead.map((d) => d.storeProductId).join() === "1" && verdicts.unreachable.map((u) => u.storeProductId).join() === "2");
 }

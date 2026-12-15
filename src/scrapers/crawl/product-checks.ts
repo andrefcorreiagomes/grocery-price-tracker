@@ -194,6 +194,16 @@ export async function staleChecks(
 }
 
 /**
+ * Verdicts asked again that could not be settled: they keep their verdict and
+ * go to the back of the re-check queue (staleChecks takes the oldest first).
+ */
+export async function touchCheckRows(store: Store, ids: string[], at: Date): Promise<void> {
+  for (let i = 0; i < ids.length; i += 500) {
+    await prisma.productCheck.updateMany({ where: { store, storeProductId: { in: ids.slice(i, i + 500) } }, data: { checkedAt: at } });
+  }
+}
+
+/**
  * Delisted products due a second look (delistedRecheckDue: 7 and 30 days after
  * delisting, then every 90), oldest look first. They are excluded from the nightly queue - re-fetching a page we know is gone,
  * every night, forever, is the thing `lastCheckedAt` exists to prevent - but

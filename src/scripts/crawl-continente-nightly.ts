@@ -23,6 +23,7 @@ import {
   staleChecks,
   staleDelisted,
   touchChecked,
+  touchCheckRows,
   type CheckResult,
 } from "../scrapers/crawl/product-checks";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
@@ -49,6 +50,7 @@ import { writeCrashReport } from "../scrapers/crawl/crash-report";
 import { escalate, renderReport, writeReport } from "../scrapers/crawl/render-report";
 import { formatHttpStats, httpStats, wireBytesOf, requireCrawlerContact } from "../scrapers/http";
 import { connectionStopped, scrapeViaConnection } from "../scrapers/continente-connection";
+import { LIST_MAX_AGE_DAYS, listAgeDays, readPublishedList, type PublishedList } from "../scrapers/crawl/continente-published-list";
 
 /**
  * The nightly Continente run: the one command a scheduler calls.
@@ -61,9 +63,12 @@ import { connectionStopped, scrapeViaConnection } from "../scrapers/continente-c
  * --via-connection (the owner's decision, 14 December 2026): Continente's
  * website refuses the server since 13 December, so each product is read
  * through Continente's official AI connection instead
- * (scrapers/continente-connection.ts). The website-only phases - the sitemap
- * (1), opening never-seen addresses from it (3, the re-checks still run) and
- * the published section counts (4) - are skipped, and the report says so.
+ * (scrapers/continente-connection.ts). The sitemap (phase 1) is the list the
+ * owner's own computers read and publish on GitHub
+ * (scrapers/crawl/continente-published-list.ts, his decision of 14 December),
+ * used when it is under three days old; never-seen numbers from it are read
+ * through the connection too, their shelf found by its search. The published
+ * section counts (4) are skipped, and the report says so.
  *
  * Five phases, in order, sharing one instant and one report:
  *
@@ -143,8 +148,23 @@ async function main() {
   let unparseable = 0;
   let unparseableSamples: string[] = [];
   let sitemapError: string | null = null;
+  // Through the connection: the list the owner's computers published.
+  let publishedList: PublishedList | null = null;
+  let listAge: number | null = null;
   try {
-    if (viaConnection) throw new Error("not asked: the website refuses the server; products read through Continente's AI connection");
+    if (viaConnection) {
+      publishedList = readPublishedList();
+      listAge = listAgeDays(publishedList, seenAt);
+      const readOn = publishedList.readAt?.toISOString().slice(0, 16).replace("T", " ") ?? "an unknown time";
+      if (listAge > LIST_MAX_AGE_DAYS) {
+        throw new Error(`the newest published sitemap list was read ${readOn}, more than ${LIST_MAX_AGE_DAYS} days ago - run "Read Continente sitemap" on a home computer`);
+      }
+      console.log(`  the sitemap list published from a home computer, read ${readOn} UTC (${listAge.toFixed(1)} days ago)`);
+      published = publishedList.urls;
+      sitemapFiles = publishedList.files;
+      perFile = publishedList.perFile;
+      unparseable = publishedList.unparseable;
+    } else {
     const sitemap = await discoverProductUrls();
     published = sitemap.urls;
     sitemapLastmod = sitemap.lastmod;
@@ -152,6 +172,7 @@ async function main() {
     perFile = sitemap.perFile;
     unparseable = sitemap.unparseable;
     unparseableSamples = sitemap.unparseableSamples;
+    }
   } catch (error) {
     sitemapError = (error as Error).message.slice(0, 120);
     console.log(`  could not read the sitemap: ${sitemapError}`);
@@ -217,7 +238,8 @@ async function main() {
     // comparison this time.
     previousPerFile = [];
   }
-  const fileWarnings = sitemapError === null ? comparePerFile(perFile, previousPerFile) : [];
+  // (A list published on 14 December names no files: nothing to compare.)
+  const fileWarnings = sitemapError === null && perFile.length > 0 ? comparePerFile(perFile, previousPerFile) : [];
 
   const trust = judgeSitemap({
     entries: published.size,
@@ -313,6 +335,7 @@ async function main() {
     categoryPath: q.categoryPath,
     name: q.name,
     held: { price: q.price, regularPrice: q.regularPrice, onPromotion: q.onPromotion },
+    listed: viaConnection && sitemapTrusted ? published.has(q.storeProductId) : undefined,
   }));
   const refresh = await fetchProducts(targets, {
     isFood,
@@ -409,7 +432,9 @@ async function main() {
   const recheckChecks = nonFoodCatastrophe ? [] : await staleChecks(STORE, recheckCount, seenAt);
   const rechecked = recheckDelisted.length + recheckChecks.length;
 
-  const examineTargets: ProductTarget[] = [...fromBacklog, ...recheckDelisted, ...recheckChecks];
+  const examineTargets: ProductTarget[] = [...fromBacklog, ...recheckDelisted, ...recheckChecks].map((t) =>
+    viaConnection && sitemapTrusted ? { ...t, listed: published.has(t.storeProductId) } : t
+  );
 
   const newFood: ProductNote[] = [];
   let examine: Awaited<ReturnType<typeof fetchProducts>> | null = null;
@@ -462,6 +487,16 @@ async function main() {
     await touchChecked(
       STORE,
       examine.unreachable.filter((u) => catalogueIds.has(u.storeProductId)).map((u) => u.storeProductId),
+      seenAt
+    );
+    // A re-checked verdict that could not be settled keeps its verdict but
+    // moves to the back of the re-check queue. Without this the same verdicts
+    // would come up first every night: through the connection most old
+    // "dead" numbers answer "unavailable" with nothing to settle it (285 of a
+    // sample of 300, 14 December 2026).
+    await touchCheckRows(
+      STORE,
+      examine.unreachable.filter((u) => !catalogueIds.has(u.storeProductId) && alreadyChecked.has(u.storeProductId)).map((u) => u.storeProductId),
       seenAt
     );
 
@@ -724,7 +759,7 @@ async function main() {
       sitemapEntries: sitemapError === null ? published.size : null,
       sitemapFiles: sitemapError === null ? sitemapFiles : null,
       sitemapTrusted,
-      sitemapPerFile: sitemapError === null ? perFile : null,
+      sitemapPerFile: sitemapError === null && perFile.length > 0 ? perFile : null,
       sitemapUnparseable: sitemapError === null ? unparseable : null,
       catalogueSizes: sizesNow,
       checkTotals: { notFood: totals.notFood, dead: totals.dead },
@@ -810,8 +845,16 @@ async function main() {
     report = escalate(
       report,
       "WARN",
-      "read through Continente's AI connection (the website refuses the server since 13 December 2026): no barcodes or shelves read, the ones held are kept; new products not looked for"
+      "read through Continente's AI connection (the website refuses the server since 13 December 2026): no barcodes read, the ones held are kept; new products' shelves found by its search"
     );
+    // The list is only as good as Continente's upkeep of its sitemap: a list
+    // whose newest change is two days older than its reading means the
+    // sitemap may have stopped moving (assumption 8.95).
+    const newest = publishedList?.newestChange ? Date.parse(`${publishedList.newestChange}T00:00:00Z`) : NaN;
+    const readAt = publishedList?.readAt?.getTime() ?? NaN;
+    if (Number.isFinite(newest) && Number.isFinite(readAt) && readAt - newest > 2 * 86_400_000 + 86_400_000) {
+      report = escalate(report, "WARN", `Continente's sitemap may have stopped updating: its newest change is ${publishedList?.newestChange}, read ${publishedList?.readAt?.toISOString().slice(0, 10)}`);
+    }
   }
 
   const explain = !args.includes("--brief");

@@ -53,6 +53,8 @@ export interface ProductTarget {
   name?: string | null;
   /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */
   held?: { price: number | null; regularPrice: number | null; onPromotion: boolean | null } | null;
+  /** Whether tonight's published sitemap list names it (continente-connection.ts); undefined without one. */
+  listed?: boolean;
 }
 
 /** A page that told us the product is gone. */

@@ -364,14 +364,164 @@ export function productFromConnection(p: ConnectionProduct, hit: ConnectionHit |
   };
 }
 
+/** A document the connection publishes (resources/read), as text. */
+async function readResource(uri: string): Promise<string> {
+  if (!started) await start();
+  const result = (await send({ jsonrpc: "2.0", id: nextId++, method: "resources/read", params: { uri } })) as {
+    contents?: { text?: string }[];
+  } | null;
+  const text = (result?.contents ?? []).map((c) => c.text ?? "").join("\n");
+  if (!text) throw new Error(`Continente's AI connection sent nothing for ${uri}`);
+  return text;
+}
+
+/** One shelf of Continente's catalogue tree, as the connection publishes it. */
+export interface Shelf {
+  id: string;
+  name: string;
+  children: Shelf[];
+}
+
+/**
+ * The shelf tree from the connection's "categories" document, one line per
+ * shelf, two spaces of indent per level:
+ *
+ *   - Supermercado (id: supermercado)
+ *     - Mercearia (id: mercearias)
+ *       - Atum (id: mercearias-conservas-atum)
+ *
+ * Pure, for the checks. Lines that are not shelves are skipped.
+ */
+export function parseShelfTree(markdown: string): Shelf[] {
+  const roots: Shelf[] = [];
+  const stack: { depth: number; shelf: Shelf }[] = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    const m = line.match(/^( *)- (.+?) \(id: ([^)]+)\)\s*$/);
+    if (!m) continue;
+    const depth = m[1].length / 2;
+    const shelf: Shelf = { id: m[3], name: m[2].trim(), children: [] };
+    while (stack.length > 0 && stack[stack.length - 1].depth >= depth) stack.pop();
+    if (stack.length === 0) roots.push(shelf);
+    else stack[stack.length - 1].shelf.children.push(shelf);
+    stack.push({ depth, shelf });
+  }
+  return roots;
+}
+
+let tree: Shelf[] | null = null;
+
+/** The shelf tree, read once per run (one request). */
+async function shelfTree(): Promise<Shelf[]> {
+  if (!tree) tree = parseShelfTree(await readResource("continente://catalog/categories"));
+  return tree;
+}
+
+/** Whether a search for the product's name, within one shelf, lists it. One request. */
+async function listedIn(sku: string, query: string, category: string): Promise<boolean> {
+  const found = (await callTool("search_product", { query, category, limit: 20 })) as { results?: ConnectionHit[] };
+  return (found?.results ?? []).some((r) => r.sku === sku);
+}
+
+/** Shelf levels kept, as the website's own paths had ("Mercearia/Conservas/Atum"). */
+const SHELF_DEPTH = 3;
+
+/**
+ * Where a product sits, for a product we hold no shelf for - a new one. The
+ * connection names no shelf, and the shelf is what decides whether a product
+ * is food (store-sections.ts), so it is found by searching for the product's
+ * own name one shelf at a time:
+ *
+ *   1. within "Supermercado": one search. Not listed there, each of the other
+ *      top shelves (Animais, Beleza, Bebé, Casa e Jardim, Cultura e Lazer) is
+ *      tried, and the first that lists it is the answer - not food;
+ *   2. listed there: each shelf below it, then each below that, three levels
+ *      deep, as the website's paths were. About 10 to 20 searches.
+ *
+ * Null when no search lists it: could not tell, asked again another night.
+ */
+export async function shelfViaConnection(sku: string, name: string): Promise<string | null> {
+  const query = name.trim().slice(0, 80);
+  if (query.length < 2) return null;
+  const roots = await shelfTree();
+  const market = roots.find((r) => r.id === "supermercado");
+  if (market && (await listedIn(sku, query, market.id))) {
+    const path: string[] = [];
+    let level = market.children;
+    while (level.length > 0 && path.length < SHELF_DEPTH) {
+      let found: Shelf | null = null;
+      for (const shelf of level) {
+        if (await listedIn(sku, query, shelf.id)) {
+          found = shelf;
+          break;
+        }
+      }
+      if (!found) break;
+      path.push(found.name);
+      level = found.children;
+    }
+    return path.length > 0 ? path.join("/") : null;
+  }
+  for (const root of roots) {
+    if (root !== market && (await listedIn(sku, query, root.id))) return root.name;
+  }
+  return null;
+}
+
+/**
+ * Out of stock, for a product the connection calls unavailable that neither
+ * its search nor Continente's published sitemap lists. Measured on 15
+ * December 2026: of 1,645 such products, the website's last reading had 1,644
+ * out of stock, its page still showing a price - so they are out of stock,
+ * not gone, and keep the price and promotion we held (never discard what the
+ * store showed). With nothing held, the connection's own price stands. Pure.
+ */
+export function outOfStockFromConnection(p: ConnectionProduct, held: HeldPrice | null | undefined): ScrapeResult {
+  // The size from the connection's own price and price per kilo, which agree
+  // with each other; the price we held may not (a bottle at 29.99 € beside
+  // "42,65€/lt" read as 0.703 l instead of 75 cl).
+  const base = productFromConnection(p, { sku: p.sku, name: p.name, priceEur: p.priceEur, available: false }, held);
+  return {
+    ...base,
+    price: held?.price ?? base.price,
+    availability: "not_for_sale",
+    availabilitySign: "connection: unavailable, not in its search nor in Continente's sitemap",
+    onPromotion: held?.onPromotion === true && held.regularPrice !== null,
+    regularPrice: held?.onPromotion === true ? held.regularPrice : null,
+  };
+}
+
+/** What the nightly knows about a product before asking for it. */
+export interface ConnectionTarget {
+  storeProductId: string;
+  name?: string | null;
+  held?: HeldPrice | null;
+  /** the shelf we hold; none means a new product, whose shelf is looked for */
+  categoryPath?: string | null;
+  /**
+   * Whether tonight's published sitemap list names it; undefined when there
+   * is no list we trust tonight.
+   */
+  listed?: boolean;
+}
+
 /**
  * One product, read through the connection: get_product, and for a product it
  * calls unavailable, search_product by its name (one more request, about one
- * product in four). A product the connection does not know is gone, like a
- * page that sends us to the home page: it counts toward delisting, three
- * nights in a row.
+ * product in four).
+ *
+ * Gone - a dead night, three in a row delist it, as a website page sending us
+ * to the home page did: the connection does not know the number.
+ *
+ * Unavailable and not listed by its search:
+ *   - absent from Continente's published sitemap too: out of stock, keeping
+ *     the price we held (outOfStockFromConnection) - what the website showed
+ *     for 1,644 of 1,645 such products;
+ *   - still in the sitemap, or no list tonight: could not tell.
+ *
+ * For a product we hold no shelf for, the shelf is then looked for
+ * (shelfViaConnection).
  */
-export async function scrapeViaConnection(target: { storeProductId: string; name?: string | null; held?: HeldPrice | null }): Promise<ScrapeResult> {
+export async function scrapeViaConnection(target: ConnectionTarget): Promise<ScrapeResult> {
   const answer = (await callTool("get_product", { productId: target.storeProductId })) as { found?: boolean; product?: ConnectionProduct };
   if (!answer?.found || !answer.product) throw new PageReadError(`Continente's AI connection does not know product ${target.storeProductId}`);
   const p = answer.product;
@@ -383,5 +533,17 @@ export async function scrapeViaConnection(target: { storeProductId: string; name
       hit = (found?.results ?? []).find((r) => r.sku === target.storeProductId) ?? null;
     } else hit = null;
   }
-  return productFromConnection(p, hit, target.held);
+  let product: ScrapeResult;
+  try {
+    product = productFromConnection(p, hit, target.held);
+  } catch (error) {
+    if (!(error instanceof ConnectionUnsureError) || target.listed !== false) throw error;
+    product = outOfStockFromConnection(p, target.held);
+  }
+  // Its shelf is looked for by searching its name, which can only work for a
+  // product the search lists: an available one, or one it found above.
+  if (!target.categoryPath && (p.available === true || hit)) {
+    product = { ...product, categoryPath: await shelfViaConnection(target.storeProductId, p.name) };
+  }
+  return product;
 }
