@@ -36,7 +36,10 @@ import {
   recordUnavailable,
   stopTrackingMovedOut,
   touchChecked,
+  verdictsNowFood,
 } from "../scrapers/crawl/product-checks";
+import { isContinenteFood } from "../scrapers/crawl/continente-backlog";
+import { shelfOf } from "../scrapers/crawl/continente-products";
 import { kindAssignments, kindChanges, rowsToClassify, writeKindChanges } from "./classify-food-types";
 import { buildGroups, shownOnSite } from "../lib/grouping";
 import { auchanBarcodeFromHtml } from "../scrapers/auchan";
@@ -729,6 +732,38 @@ async function verifyDelistReason() {
 }
 
 /**
+ * A "not food" verdict that today's rules call food is asked again at once,
+ * not after 90 days (product-checks.ts verdictsNowFood, 15 December 2026).
+ */
+async function verifyVerdictsNowFood() {
+  console.log("\n  a \"not food\" verdict the rules now call food is asked again first");
+  await cleanup();
+  const day = 86_400_000;
+  const now = new Date();
+  const rows = [
+    // the capon: rejected before "Natal/Ceia de Natal" was marked food
+    { id: "capon", path: "Natal/Ceia de Natal/Cabrito e Peru", name: "Capão do Campo Inteiro com Miúdos Campoaves", age: 40 },
+    { id: "tree", path: "Natal/Decoração de Natal/Árvores de Natal", name: "Cobertura Árvore Natal Veludo Branco Kasa", age: 40 },
+    // asked again 2 days ago and still unsettled: not again until a week has passed
+    { id: "recent", path: "Natal/Ceia de Natal/Cabrito e Peru", name: "Polarda do Campo Campoaves", age: 2 },
+  ];
+  for (const r of rows) {
+    await prisma.productCheck.create({
+      data: { store: STORE, storeProductId: `${PREFIX}now-${r.id}`, url: "https://example.invalid/n", verdict: "NOT_FOOD", categoryPath: r.path, name: r.name, checkedAt: new Date(now.getTime() - r.age * day) },
+    });
+  }
+  const due = (await verdictsNowFood(STORE, isContinenteFood, 100_000, now)).filter((c) => c.storeProductId.startsWith(PREFIX));
+  check("the capon's verdict is asked again", due.some((c) => c.storeProductId === `${PREFIX}now-capon`));
+  check("with the shelf it recorded", due.find((c) => c.storeProductId === `${PREFIX}now-capon`)?.checkedShelf === rows[0].path);
+  check("a Christmas-tree cover's verdict is not", !due.some((c) => c.storeProductId === `${PREFIX}now-tree`));
+  check("one asked 2 days ago waits for its week", !due.some((c) => c.storeProductId === `${PREFIX}now-recent`));
+  const target = { storeProductId: "x", url: "u", checkedShelf: "Natal/Ceia de Natal/Cabrito e Peru" };
+  check("a reading with no shelf is judged by the recorded one", shelfOf(null, target) === target.checkedShelf);
+  check("a reading with a shelf is judged by its own", shelfOf("Talho/Aves", target) === "Talho/Aves");
+  await cleanup();
+}
+
+/**
  * Continente read through its AI connection (continente-connection.ts, 14
  * December 2026). Answers as the connection gave them that day.
  */
@@ -820,6 +855,7 @@ export async function verifyCrawlSafety(): Promise<number> {
     await verifyNotForSale();
     await verifyAvailabilityHistory();
     await verifyDelistReason();
+    await verifyVerdictsNowFood();
     await verifySitemapDates();
   } finally {
     await cleanup();

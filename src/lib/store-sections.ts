@@ -40,6 +40,7 @@ export function pathKeys(categoryPath: string | null): string[] {
 interface Compiled {
   sections: Map<string, SectionKind>;
   skip: { keys: string[]; path: string; why: string }[];
+  food: { keys: string[]; path: string; why: string }[];
 }
 
 const compiled = new Map<string, Compiled>();
@@ -51,6 +52,7 @@ function decisionsFor(store: string): Compiled | null {
     c = {
       sections: new Map(Object.entries(d.sections).map(([name, kind]) => [sectionKey(name), kind])),
       skip: d.skip.map((s) => ({ keys: pathKeys(s.path), path: s.path, why: s.why })),
+      food: (d.food ?? []).map((s) => ({ keys: pathKeys(s.path), path: s.path, why: s.why })),
     };
     compiled.set(store, c);
   }
@@ -69,6 +71,8 @@ export function sectionOf(store: string, categoryPath: string | null): SectionVe
   const kind = keys.length > 0 && d ? d.sections.get(keys[0]) : undefined;
   if (kind === undefined || !d) return { kind: "unknown", skip: null };
   const rule = d.skip.find((s) => s.keys.every((k, i) => keys[i] === k));
+  // A food-only sub-section of a mixed section (data/store-sections.ts `food`).
+  if (kind === "mixed" && !rule && d.food.some((s) => s.keys.every((k, i) => keys[i] === k))) return { kind: "food", skip: null };
   return { kind, skip: rule ? { path: rule.path, why: rule.why } : null };
 }
 

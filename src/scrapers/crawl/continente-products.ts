@@ -49,6 +49,15 @@ export interface ProductTarget {
   url: string;
   /** The shelf we hold for it, used when its page names none. */
   categoryPath?: string | null;
+  /**
+   * The shelf its last "not food" verdict recorded, for a verdict asked again:
+   * used only when tonight's reading names no shelf. Through the AI connection
+   * that is any product out of stock, whose shelf its search cannot find - the
+   * capon filed under "Natal/Ceia de Natal" (15 December 2026). Kept apart
+   * from categoryPath, which would stop the connection looking for its
+   * current shelf.
+   */
+  checkedShelf?: string | null;
   /** The name we hold, for the AI connection's search (continente-connection.ts). */
   name?: string | null;
   /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */
@@ -105,9 +114,9 @@ export function addressToStore(target: ProductTarget, finalUrl: string | undefin
   return finalUrl && productIdFromUrl(finalUrl) === target.storeProductId ? finalUrl : target.url;
 }
 
-/** The shelf a fetched product is judged by: its page's, else the one we hold. */
+/** The shelf a fetched product is judged by: its page's, else the one we hold, else its last verdict's. */
 export function shelfOf(pageShelf: string | null, target: ProductTarget): string | null {
-  return pageShelf ?? target.categoryPath ?? null;
+  return pageShelf ?? target.categoryPath ?? target.checkedShelf ?? null;
 }
 
 export { productIdFromUrl };

@@ -918,6 +918,25 @@ function verifyStoreSections(): number {
       sectionOf("AUCHAN", "congelados/gelo").skip?.why === "ice"
   );
 
+  // Food-only sub-sections of mixed sections (data/store-sections.ts `food`, 15 December 2026).
+  check(
+    "a capon on Continente's Christmas-dinner shelf is kept, though its name is not a known food",
+    keepInCatalogue("CONTINENTE", "Natal/Ceia de Natal/Cabrito e Peru", "Capão do Campo Inteiro com Miúdos Campoaves").keep
+  );
+  check(
+    "a ready meal on the Cozinha Continente brand shelf is kept",
+    keepInCatalogue("CONTINENTE", "Marcas/Marcas Continente/Cozinha Continente/Grab&Go", "Cachorro Quente Cozinha Continente").keep
+  );
+  const tree = keepInCatalogue("CONTINENTE", "Natal/Decoração de Natal/Árvores de Natal", "Cobertura Árvore Natal Veludo Branco Kasa");
+  check("a Christmas-tree cover elsewhere on the Christmas shelf is still left out", !tree.keep && tree.reason === "mixed aisle, not recognised as food");
+  const dogFood = keepInCatalogue("CONTINENTE", "Marcas/Advance", "Ração para Cão Adulto Mini Frango e Arroz Advance");
+  check("dog food on another brand shelf is still left out", !dogFood.keep);
+  check("a hamper on the Christmas promotions shelf is still left out", !keepInCatalogue("CONTINENTE", "Oportunidades/Cabazes de Natal", "Cabaz de Natal nº 3").keep);
+  check(
+    "a food-only sub-section matches only below its own level",
+    sectionOf("CONTINENTE", "Natal/Ceia de Natal").kind === "food" && sectionOf("CONTINENTE", "Natal").kind === "mixed"
+  );
+
   check("food in a food section is kept", keepInCatalogue("CONTINENTE", "Mercearia/Conservas", "Atum em Azeite").keep);
   const tv = keepInCatalogue("PINGO_DOCE", "Promoções/Poupe Esta Semana", "TV LG SMART AI FHD 43LR60006LA");
   check("a television in a mixed aisle is left out", !tv.keep && tv.reason === "mixed aisle, not recognised as food");

@@ -24,6 +24,7 @@ import {
   staleDelisted,
   touchChecked,
   touchCheckRows,
+  verdictsNowFood,
   type CheckResult,
 } from "../scrapers/crawl/product-checks";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
@@ -429,7 +430,14 @@ async function main() {
   // "20-product" test also re-checked up to 600 verdicts, ten minutes of requests.
   const recheckCount = limit === undefined ? RECHECK_PER_NIGHT : Math.min(RECHECK_PER_NIGHT, limit);
   const recheckDelisted = nonFoodCatastrophe ? [] : await staleDelisted(STORE, recheckCount, seenAt);
-  const recheckChecks = nonFoodCatastrophe ? [] : await staleChecks(STORE, recheckCount, seenAt);
+  // Verdicts today's rules would call food come first (verdictsNowFood), then
+  // the oldest; one product is never asked twice in a night.
+  const nowFood = nonFoodCatastrophe ? [] : await verdictsNowFood(STORE, isFood, recheckCount, seenAt);
+  const nowFoodIds = new Set(nowFood.map((c) => c.storeProductId));
+  const recheckChecks = nonFoodCatastrophe
+    ? []
+    : [...nowFood, ...(await staleChecks(STORE, recheckCount, seenAt)).filter((c) => !nowFoodIds.has(c.storeProductId))].slice(0, recheckCount);
+  if (nowFood.length > 0) console.log(`  ${nowFood.length.toLocaleString()} "not food" verdict(s) that today's rules call food, asked again first`);
   const rechecked = recheckDelisted.length + recheckChecks.length;
 
   const examineTargets: ProductTarget[] = [...fromBacklog, ...recheckDelisted, ...recheckChecks].map((t) =>

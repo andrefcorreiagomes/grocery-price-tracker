@@ -183,14 +183,45 @@ export async function staleChecks(
   store: Store,
   limit: number,
   now: Date
-): Promise<{ storeProductId: string; url: string }[]> {
+): Promise<{ storeProductId: string; url: string; checkedShelf: string | null }[]> {
   const cutoff = new Date(now.getTime() - RECHECK_AFTER_DAYS * 86_400_000);
-  return prisma.productCheck.findMany({
+  const rows = await prisma.productCheck.findMany({
     where: { store, checkedAt: { lt: cutoff } },
-    select: { storeProductId: true, url: true },
+    select: { storeProductId: true, url: true, categoryPath: true },
     orderBy: { checkedAt: "asc" },
     take: limit,
   });
+  return rows.map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath }));
+}
+
+/** How often a verdict the rules now call food is asked again while it cannot be settled. */
+export const RULES_CHANGED_RECHECK_DAYS = 7;
+
+/**
+ * "Not food" verdicts that today's rules would call food, judged on the shelf
+ * and name they recorded: the rules have changed since (a shelf marked food, a
+ * new food word), so they are asked again at once instead of after
+ * RECHECK_AFTER_DAYS. Without this a fixed rule waited up to 90 days: the
+ * capon rejected on 5 November 2026 was due again on 3 February, after
+ * Christmas. One that cannot be settled (out of stock, its shelf unknown) is
+ * asked again every RULES_CHANGED_RECHECK_DAYS. Oldest verdict first.
+ */
+export async function verdictsNowFood(
+  store: Store,
+  isFood: (categoryPath: string | null, name: string) => boolean,
+  limit: number,
+  now: Date
+): Promise<{ storeProductId: string; url: string; checkedShelf: string | null }[]> {
+  const cutoff = new Date(now.getTime() - RULES_CHANGED_RECHECK_DAYS * 86_400_000);
+  const rows = await prisma.productCheck.findMany({
+    where: { store, verdict: "NOT_FOOD", checkedAt: { lt: cutoff } },
+    select: { storeProductId: true, url: true, categoryPath: true, name: true },
+    orderBy: { checkedAt: "asc" },
+  });
+  return rows
+    .filter((r) => r.categoryPath !== null && isFood(r.categoryPath, r.name ?? ""))
+    .slice(0, limit)
+    .map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath }));
 }
 
 /**

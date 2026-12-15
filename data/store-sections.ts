@@ -47,6 +47,14 @@ export interface SkipPath {
 export interface StoreSectionDecisions {
   sections: Record<string, SectionKind>;
   skip: SkipPath[];
+  /**
+   * Sub-sections of a MIXED section that hold only food: every product there
+   * is kept, whatever its name. The name rule of mixed sections was built to
+   * sort foods into comparison kinds, not to spot food, and missed a capon, a
+   * poularde and 15 ready meals filed on these shelves (15 December 2026,
+   * assumption 8.100).
+   */
+  food?: SkipPath[];
 }
 
 export const STORE_SECTIONS: Record<Store, StoreSectionDecisions> = {
@@ -126,6 +134,20 @@ export const STORE_SECTIONS: Record<Store, StoreSectionDecisions> = {
       // kept, the gifts and decorations beside it are not.
       Natal: "mixed",
     },
+    // Counts on 15 December 2026: in the catalogue / rejected as "not
+    // recognised as food" before this list. Every one of them is food.
+    food: [
+      // 0 / 2: a capon and a poularde. Christmas tables and decorations are
+      // under "Natal/Decoração de Natal", not here.
+      { path: "Natal/Ceia de Natal", why: "Christmas dinner" },
+      // 116 / 15: Continente's own ready meals, soups, salgados and desserts
+      { path: "Marcas/Marcas Continente/Cozinha Continente", why: "Continente's ready meals" },
+      // 0 / 2: plant-based coxinhas and costeletas
+      { path: "Marcas/Marcas Continente/Powered by Plants", why: "Continente's plant-based food" },
+      // 5 / 1: wines, spirits, sausages and cheeses, under both of its names
+      { path: "Oportunidades/Vinhos, Enchidos e Queijos", why: "wine, sausages and cheese" },
+      { path: "Oportunidades/Queijos, Enchidos e Vinhos", why: "wine, sausages and cheese" },
+    ],
     skip: [
       // 102 products, 10 with a food type (matcha, curcuma, psyllium)
       { path: "Bio e Saudável/Suplementos e Vitaminas", why: "supplements and vitamins" },
