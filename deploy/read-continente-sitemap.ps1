@@ -23,7 +23,13 @@ What it does, in order (about 7 requests to Continente, 1.5 s apart):
      was dropped on 15 December 2026: it moves for tens of thousands of
      products a day, so every list would have re-sent most of its lines.)
 
-It never opens a product page and never reads a price.
+  5. (from 16 December 2026, the owner's decision) reads, from the owner's
+     private notes on GitHub, the list of Continente products the server holds
+     with no barcode - the AI connection gives none - opens each one's page
+     (at most 50, 1.5 s apart, a few a day in practice) and publishes the
+     barcodes it carries beside the list, in continente-barcodes.tsv.
+
+It never reads a price.
 
 Run it by double-clicking "Read Continente sitemap.cmd" next to this file.
 Needs: Windows PowerShell 5.1 (built in) and Git, signed in to GitHub (the
@@ -36,7 +42,14 @@ param(
   [string]$Robots = 'https://www.continente.pt/robots.txt',
   [string]$Index  = 'https://www.continente.pt/sitemap_index.xml',
   [string]$Repo   = 'https://github.com/andrefcorreiagomes/grocery-price-tracker.git',
-  [string]$Work   = (Join-Path $PSScriptRoot 'continente-sitemap-data')
+  [string]$Work   = (Join-Path $PSScriptRoot 'continente-sitemap-data'),
+  # Where the server's list of wanted barcodes is published (the owner's private notes).
+  [string]$Notes     = 'https://github.com/andrefcorreiagomes/poupa-facil-private.git',
+  [string]$NotesWork = (Join-Path $PSScriptRoot 'continente-barcodes-source'),
+  # For tests only: a local list instead of the server's.
+  [string]$WantedFile = '',
+  # Product pages read for barcodes per run, at most.
+  [int]$MaxPages = 50
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,6 +58,7 @@ $ProgressPreference = 'SilentlyContinue'   # the progress bar slows downloads te
 
 $Branch   = 'continente-sitemap'
 $DataFile = 'continente-sitemap.tsv'
+$BarcodeFile = 'continente-barcodes.tsv'
 $Agent    = 'grocery-price-tracker/1.0 (contact: https://github.com/andrefcorreiagomes/grocery-price-tracker)'
 $Pause    = 1500   # milliseconds between requests, the nightly's own pace
 
@@ -132,6 +146,96 @@ if ($NoPublish) {
   exit 0
 }
 
+# The barcode half (step 4 below). Returns a few words for the commit message
+# and the last line, e.g. ", 5 barcodes".
+function Read-Barcodes([string]$file) {
+  # Git reports on its error stream even when all is well; in Windows
+  # PowerShell 5.1 that would stop the script under 'Stop'. Here only.
+  $ErrorActionPreference = 'Continue'
+  Write-Host ''
+  Write-Host 'Barcodes of new Continente products'
+  # The list the server asks for: from a test file, or the private notes.
+  $wantedText = $null
+  if ($WantedFile) {
+    $wantedText = [IO.File]::ReadAllText($WantedFile, [Text.Encoding]::UTF8)
+  } else {
+    if (-not (Test-Path (Join-Path $NotesWork '.git'))) {
+      # Only the one file is ever downloaded: no files checked out, contents fetched on demand.
+      git clone --quiet --depth 1 --filter=blob:none --no-checkout $Notes $NotesWork 2>$null
+    }
+    if (Test-Path (Join-Path $NotesWork '.git')) {
+      git -C $NotesWork fetch --quiet --depth 1 origin main 2>$null
+      $wantedText = (git -C $NotesWork show "FETCH_HEAD:continente-barcodes-wanted.tsv" 2>$null) -join "`n"
+    }
+    if (-not $wantedText) {
+      Write-Host '  the server''s list could not be read (not published yet, or no access to the notes) - skipped' -ForegroundColor Yellow
+      return ''
+    }
+  }
+  # Already answered: a barcode found, or a page without one in the last 30 days.
+  $known = @{}
+  $cutoff = (Get-Date).AddDays(-30).ToString('yyyy-MM-dd')
+  if (Test-Path $file) {
+    foreach ($line in [IO.File]::ReadAllLines($file)) {
+      if ($line.StartsWith('#') -or $line.Length -eq 0) { continue }
+      $c = $line -split "`t"
+      if ($c[1] -or ($c.Count -gt 2 -and $c[2] -ge $cutoff)) { $known[$c[0]] = 1 }
+    }
+  }
+  $wanted = @()
+  foreach ($line in ($wantedText -split "`r?`n")) {
+    if ($line.StartsWith('#') -or $line.Length -eq 0) { continue }
+    $c = $line -split "`t"
+    if ($c.Count -lt 2 -or $known.ContainsKey($c[0])) { continue }
+    if ($c[1] -notmatch '^https://www\.continente\.pt/produto/') { continue }   # only Continente's own product pages
+    $wanted += ,@($c[0], $c[1])
+  }
+  if ($wanted.Count -eq 0) { Write-Host '  none wanted'; return '' }
+  if ($wanted.Count -gt $MaxPages) { $wanted = $wanted[0..($MaxPages - 1)] }
+  Write-Host ("  {0} product page(s) to read, {1:N1} s apart" -f $wanted.Count, ($Pause / 1000))
+
+  $page = [IO.Path]::GetTempFileName()
+  $found = 0; $none = 0; $skipped = 0; $lines = @()
+  $today = Get-Date -Format 'yyyy-MM-dd'
+  foreach ($w in $wanted) {
+    Start-Sleep -Milliseconds $Pause
+    $script:requests++
+    $answer = & "$env:SystemRoot\System32\curl.exe" -s -S --compressed --max-time 60 -A $Agent -o $page -w '%{http_code} %{redirect_url}' $w[1]
+    if ($LASTEXITCODE -ne 0) { $skipped++; continue }
+    $code, $moved = "$answer" -split ' ', 2
+    # A product whose address changed answers 301 with its new one; followed
+    # once, and only to the same product number (Continente's moves change the
+    # words before the number, never the number).
+    if (($code -eq '301' -or $code -eq '302') -and $moved -match ('-' + [regex]::Escape($w[0]) + '\.html$')) {
+      Start-Sleep -Milliseconds $Pause
+      $script:requests++
+      $code = & "$env:SystemRoot\System32\curl.exe" -s -S --compressed --max-time 60 -A $Agent -o $page -w '%{http_code}' $moved
+      if ($LASTEXITCODE -ne 0) { $skipped++; continue }
+    }
+    if ($code -eq '403' -or $code -eq '474' -or $code -eq '429') {
+      Write-Host "  Continente refused this computer ($code) - pages stopped; do not retry today." -ForegroundColor Red
+      break
+    }
+    if ($code -ne '200') { $skipped++; continue }   # moved or gone: asked again next time
+    $html = [IO.File]::ReadAllText($page, [Text.Encoding]::UTF8)
+    # The barcode rides on a nutrition-information address in the page, HTML-escaped
+    # ("...?pid=4696048&amp;ean=8435250297955") - as the server's own page reader found it.
+    $m = [regex]::Match($html, '[?&](?:amp;)?ean=(\d{8,14})')
+    if ($m.Success) { $found++; $lines += "$($w[0])`t$($m.Groups[1].Value)`t$today" }
+    else { $none++; $lines += "$($w[0])`t`t$today" }
+  }
+  Remove-Item $page -ErrorAction SilentlyContinue
+  if ($lines.Count -gt 0) {
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    if (-not (Test-Path $file)) {
+      [IO.File]::WriteAllText($file, "# Continente barcodes read from product pages by a home computer. Columns: number, barcode (empty: the page showed none), day.`n", $utf8)
+    }
+    [IO.File]::AppendAllText($file, (($lines -join "`n") + "`n"), $utf8)
+  }
+  Write-Host ("  {0} barcode(s) found, {1} page(s) without one, {2} not read" -f $found, $none, $skipped)
+  return ", $found barcode(s)"
+}
+
 # 3. Publish: a separate branch of the project, so the code's history stays clean.
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Stop-Here 'Git is not installed on this computer (https://git-scm.com/download/win).' }
 if (-not (Test-Path (Join-Path $Work '.git'))) {
@@ -161,13 +265,22 @@ try {
   }
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   [IO.File]::WriteAllText($target, ($header + "`n" + ($sorted -join "`n") + "`n"), $utf8)
-
   git add $DataFile
-  git -c user.name='Poupa Facil sitemap reader' -c user.email='andrefcorreiagomes@users.noreply.github.com' commit --quiet -m "Continente sitemap: $($rows.Count) products"
+
+  # 4. Barcodes (the owner's decision, 16 December 2026): the server lists the
+  # Continente products it holds with no barcode - its AI connection gives none
+  # - in the owner's private notes; this opens each one's page on continente.pt
+  # as a browser would and takes the barcode the page carries. At most
+  # $MaxPages pages, 1.5 s apart. Never a price. A refusal stops the pages, not
+  # the sitemap list above.
+  $barcodeNote = Read-Barcodes (Join-Path $Work $BarcodeFile)
+  if (Test-Path (Join-Path $Work $BarcodeFile)) { git add $BarcodeFile }
+
+  git -c user.name='Poupa Facil sitemap reader' -c user.email='andrefcorreiagomes@users.noreply.github.com' commit --quiet -m "Continente sitemap: $($rows.Count) products$barcodeNote"
   git push --quiet origin $Branch
   if ($LASTEXITCODE -ne 0) { Stop-Here 'GitHub refused the push (signed in?).' }
 } finally {
   Pop-Location
 }
 Write-Host ''
-Write-Host ("Published: {0:N0} products, {1:N0} new and {2:N0} gone since the last list. The server reads them tonight." -f $rows.Count, $added, $gone) -ForegroundColor Green
+Write-Host ("Published: {0:N0} products, {1:N0} new and {2:N0} gone since the last list{3}. The server reads them tonight." -f $rows.Count, $added, $gone, $barcodeNote) -ForegroundColor Green

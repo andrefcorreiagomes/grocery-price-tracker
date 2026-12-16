@@ -40,6 +40,7 @@ import {
 } from "../scrapers/crawl/product-checks";
 import { isContinenteFood } from "../scrapers/crawl/continente-backlog";
 import { shelfOf } from "../scrapers/crawl/continente-products";
+import { parseBarcodeFile } from "./continente-barcodes";
 import { kindAssignments, kindChanges, rowsToClassify, writeKindChanges } from "./classify-food-types";
 import { buildGroups, shownOnSite } from "../lib/grouping";
 import { auchanBarcodeFromHtml } from "../scrapers/auchan";
@@ -806,6 +807,11 @@ async function verifyConnectionReader() {
     packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { price: 29.99, regularPrice: null, onPromotion: false }, true);
   check("unavailable and not in the search, still in the sitemap: out of stock too, saying so",
     listedStill.availability === "not_for_sale" && listedStill.price === 29.99 && listedStill.availabilitySign === "connection: unavailable, not in its search");
+
+  // Barcodes read by a home computer (continente-barcodes.ts, 16 December 2026).
+  const codes = parseBarcodeFile("# notes\n9046308\t5601312189428\t2026-12-16\n9999999\t\t2026-12-16\n123\tnot-a-code\t2026-12-16\n");
+  check("published barcodes are read; a page without one is kept as none; a garbled one counts as none",
+    codes.length === 3 && codes[0].ean === "5601312189428" && codes[1].ean === null && codes[2].ean === null);
 
   // Sizes through the connection (16 December 2026, assumption 8.104).
   check("a bottle, can or jar line is read like a pack line",

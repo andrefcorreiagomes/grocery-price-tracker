@@ -80,6 +80,10 @@ const STORES = [
  * barcodes count tonight rather than tomorrow.
  */
 const AFTER: { script: string; what: string; log?: string; needs?: string }[] = [
+  // Barcodes a home computer read from Continente's pages, applied before the
+  // matcher; and the list of those still wanted (the owner, 16 December 2026).
+  // No store request.
+  { script: "barcodes:continente", what: "Continente barcodes from the home computer" },
   { script: "backfill:sizes", what: "pack sizes filled in" },
   // Auchan "KG" products with no size, sized 1 kg where their page says sold by
   // the kilo (the owner's yes, 26 November 2026): about 104 pages the first
@@ -264,6 +268,9 @@ async function main() {
     if (a.script === "match") {
       const built = readFileSync(r.log, "utf8").match(/3\. group: ([\d,]+) group/)?.[1];
       if (built) note = `${built} groups of identical products (${a.log === "match-2" ? "after the barcodes" : "first pass"})`;
+    }
+    if (a.script === "barcodes:continente") {
+      note = readFileSync(r.log, "utf8").match(/^barcodes: .*$/m)?.[0] ?? a.what;
     }
     if (a.script === "barcodes:auchan") {
       note = readFileSync(r.log, "utf8").match(/^barcodes: .*$/m)?.[0] ?? a.what;

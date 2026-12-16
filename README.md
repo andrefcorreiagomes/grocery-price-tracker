@@ -1,5 +1,27 @@
 # Grocery Price Tracker (Portugal)
 
+> **Update, December 2026: Continente is now read through its AI connection.**
+> Since 13 December 2026 Continente's website refuses the server that collects
+> the prices each night. Continente now offers an official connection for AI
+> assistants (an MCP server, at `mcp.continente.pt`), signed in with a
+> Continente account, and that is how this project reads Continente's prices
+> now. What changed:
+>
+> - **Prices and stock** come from the connection, one product at a time, at
+>   the same pace as before. Stock is the stock of one Lisbon-area shop, since
+>   the connection answers for one shop at a time.
+> - **New products**: the connection cannot list the catalogue, so the list of
+>   product addresses still comes from Continente's public sitemap, read from a
+>   personal computer and published on this repository's
+>   `continente-sitemap` branch for the server.
+> - **Barcodes**: the connection gives none, and barcodes are how Continente
+>   and Auchan products are matched. They are read from the product pages of
+>   new products only, also from a personal computer.
+> - **Pack sizes** are written differently by the connection; the size reader
+>   was adapted so a size only changes when the new one is better supported.
+>
+> Pingo Doce and Auchan are read as before.
+
 Compares the price per kilo and per litre of food at Portugal's three largest
 supermarket chains: **Continente**, **Pingo Doce** and **Auchan**. It reads each
 chain's online catalogue, works out what kind of food each product is, and

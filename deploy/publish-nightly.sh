@@ -41,6 +41,10 @@ for store in continente pingo_doce auchan; do
 done
 
 [ -f "$NIGHT_DIR/check-saves.log" ] && cp "$NIGHT_DIR/check-saves.log" "$OUT/check-saves.txt"
+# Continente products still without a barcode, for the home computer's
+# "Read Continente sitemap" to read from their pages (16 December 2026). One
+# fixed place, overwritten each night: the newest list is the one wanted.
+[ -f logs/continente-barcodes-wanted.tsv ] && cp logs/continente-barcodes-wanted.tsv "$NOTES/continente-barcodes-wanted.tsv"
 npm run -s sitemap:test > "$OUT/sitemap-test.txt" 2>&1
 cat "logs/update-before-nightly-$DAY.log" > "$OUT/update.txt" 2>/dev/null || echo "no update log for $DAY" > "$OUT/update.txt"
 
@@ -97,6 +101,7 @@ fi
 
 cd "$NOTES" || exit 0
 git add "nightly/$DAY" comparison-review
+[ -f continente-barcodes-wanted.tsv ] && git add continente-barcodes-wanted.tsv
 git commit -q -m "nightly results of $DAY" || { echo "nothing new to publish"; exit 0; }
 git push -q && echo "published nightly/$DAY" || echo "push failed; next night tries again"
 exit 0

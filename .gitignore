@@ -72,3 +72,4 @@ reports/
 
 # The published Continente sitemap list, cloned here by deploy/read-continente-sitemap.ps1 (its own branch)
 /deploy/continente-sitemap-data/
+/deploy/continente-barcodes-source/
