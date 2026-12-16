@@ -20,7 +20,7 @@ import { ASSUMED_FOR_SALE, PageReadError, type Availability } from "../scrapers/
 import { recordPrices } from "../scrapers/crawl/price-history";
 import { STAYED_ON_PRODUCT_PAGE } from "../scrapers/continente";
 import { fetchProducts } from "../scrapers/crawl/continente-products";
-import { ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { asPackLine, chooseSize, ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
 import { listAgeDays, parsePublishedList } from "../scrapers/crawl/continente-published-list";
 import { enrichment } from "../scrapers/crawl/persist";
 import { fetchPingoDoceProducts } from "../scrapers/crawl/pingodoce-products";
@@ -802,6 +802,31 @@ async function verifyConnectionReader() {
     packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { price: 29.99, regularPrice: null, onPromotion: false });
   check("unavailable, not in the search nor in the sitemap: out of stock, keeping the price we held",
     madeira.availability === "not_for_sale" && madeira.price === 29.99 && !madeira.onPromotion && madeira.packageSize === 0.75);
+  const listedStill = outOfStockFromConnection({ sku: "7695056", name: "Blandy's Malmsey Colheita Vinho da Madeira Doce 2016", priceEur: 31.99, unitPrice: "42,65€/lt",
+    packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { price: 29.99, regularPrice: null, onPromotion: false }, true);
+  check("unavailable and not in the search, still in the sitemap: out of stock too, saying so",
+    listedStill.availability === "not_for_sale" && listedStill.price === 29.99 && listedStill.availabilitySign === "connection: unavailable, not in its search");
+
+  // Sizes through the connection (16 December 2026, assumption 8.104).
+  check("a bottle, can or jar line is read like a pack line",
+    asPackLine("garrafa 75 cl") === "emb. 75 cl" && asPackLine("pack 6 x 33 cl") === "emb. 6 x 33 cl" && asPackLine("emb. 500 gr") === "emb. 500 gr");
+  const l = (total: number, unit = "l") => ({ total, unit });
+  check("a 75 cl wine whose price per litre is the promotion's is 75 cl, not 1.88 l",
+    chooseSize(l(0.75), l(1.88), l(1.88), { value: 6.39, unit: "l" }, [4.79, 11.99])?.total === 0.75);
+  check("a package line that is another product's does not replace a held size that agrees with the price per kilo",
+    chooseSize(l(0.18, "kg"), null, l(0.478, "kg"), { value: 8.97, unit: "kg" }, [4.29])?.total === 0.478);
+  check("a held size that disagrees gives way to the price per kilo when there is no line",
+    chooseSize(null, l(0.00904, "kg"), l(0.903, "kg"), { value: 496.67, unit: "kg" }, [4.49])?.total === 0.00904);
+  check("but does not refine a near one with a stale price per kilo",
+    chooseSize(null, l(0.0795, "kg"), l(0.052, "kg"), { value: 20, unit: "kg" }, [1.59, 1.19])?.total === 0.052);
+  check("a real change (500 g to 450 g) that agrees with the price per kilo goes through",
+    chooseSize(l(0.45, "kg"), null, l(0.5, "kg"), { value: 6, unit: "kg" }, [2.7])?.total === 0.45);
+  check("nothing tonight never erases what we hold", chooseSize(null, null, l(0.75), null, [3])?.total === 0.75);
+  const whisky = productFromConnection({ sku: "1", name: "Grant's Whisky Scotch", priceEur: 17.49, unitPrice: "17,49€/lt", packageDetails: "", available: true, unitOfMeasure: "un" }, undefined, null);
+  check("a price per litre equal to the price gives no size (not \"1 l\")", whisky.packageSize === null);
+  const tea = productFromConnection({ sku: "2", name: "Chá Preto Saquetas Lipton", priceEur: 2.29, unitPrice: "67,35€/kg", packageDetails: "emb. 20 un", available: true, unitOfMeasure: "un" }, undefined,
+    { price: 2.29, regularPrice: null, onPromotion: false, packageSize: 20, unit: "un" });
+  check("a count held (20 tea bags) is not turned into a weight", tea.packageSize === null);
   check("a promotion held goes on at its regular price, whatever the percentage says",
     JSON.stringify(promotionFor(2.89, 25, { price: 2.89, regularPrice: 4.05, onPromotion: true })) === JSON.stringify({ onPromotion: true, regularPrice: 4.05 }));
   check("a price that fell, with a percentage: a promotion from the old price",

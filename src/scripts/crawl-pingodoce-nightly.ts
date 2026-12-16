@@ -227,6 +227,10 @@ async function main() {
   });
 
   const summary = writer.finish();
+  if (leftOut.total > 0) {
+    console.log(`\nleft out by data/store-sections.ts, every one (reason | shelf | name):`);
+    for (const line of leftOut.fullList()) console.log(line);
+  }
   const pageChanges = await recordPageChanges("PINGO_DOCE", fieldsBefore, seenAt);
   console.log(`\npage changes recorded: ${Object.entries(pageChanges).map(([f, n]) => `${f} ${n}`).join(", ") || "none"}`);
   const byName = await stopTrackingMovedOut("PINGO_DOCE", leftOutIds, liveHeld, new Date());

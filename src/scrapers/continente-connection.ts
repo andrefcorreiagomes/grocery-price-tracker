@@ -252,11 +252,73 @@ export interface ConnectionHit {
 
 const cents = (v: number) => Math.round(v * 100) / 100;
 
-/** What we held for a product before tonight: its price and promotion. */
+/** What we held for a product before tonight: its price and promotion, and its size. */
 export interface HeldPrice {
   price: number | null;
   regularPrice: number | null;
   onPromotion: boolean | null;
+  packageSize?: number | null;
+  unit?: string | null;
+}
+
+type Size = { total: number; unit: string };
+
+/**
+ * A package line as the website wrote it. The connection writes the container
+ * too - "garrafa 75 cl", "lata 33 cl", "frasco 250 gr", "pack 6 x 33 cl" -
+ * where the website wrote "emb. ...", the only form the line reader knows.
+ * Unread, those sizes were worked out from the price per litre instead, wrong
+ * when one of the two is a promotion's: a 75 cl wine became 1.88 l (16
+ * December 2026, assumption 8.104). Pure.
+ */
+export function asPackLine(label: string): string {
+  return /^emb\b/i.test(label) ? label : label.replace(/^[^\d]*?(?=\d)/, "emb. ");
+}
+
+/**
+ * The size to record, from what the connection says and what we held. Pure.
+ *
+ *   line       the size its package line gives
+ *   fromPrice  the size worked out from its price per kilo or litre
+ *   held       the size we held
+ *   shown      its price per kilo or litre; prices: its prices tonight
+ *
+ * A size AGREES when size x price per kilo is one of tonight's prices, within
+ * 3%. Continente's two figures do not always agree with each other: its
+ * package line is sometimes another product's (a 478 g pizza and a 350 g
+ * cheese both "emb. 6 x 30 gr"), and its price per litre is sometimes stale (a
+ * 2.29 EUR 75 cl wine at "2,25EUR/lt"). So, in order:
+ *   - nothing held: the line, else the price per kilo;
+ *   - the line says what we hold: no change;
+ *   - the line agrees: the line;
+ *   - what we hold agrees: kept;
+ *   - the line, even disagreeing: a package line outranks a division;
+ *   - no line, and what we hold is off by a factor of 2 or more in the same
+ *     unit: the price per kilo corrects a gross error (vanilla pods held at
+ *     903 g for 4.49 EUR at 496.67 EUR/kg are 9 g), but does not refine a
+ *     near one (a Knorr seasoning held at 52 g stays, though a stale
+ *     20 EUR/kg would make it 79.5 g);
+ *   - otherwise what we hold - never erased because tonight says less (tea
+ *     held as 20 bags is not turned into 34 g, and back, every night).
+ */
+export function chooseSize(
+  line: Size | null,
+  fromPrice: Size | null,
+  held: Size | null,
+  shown: { value: number; unit: string } | null,
+  prices: (number | null | undefined)[]
+): Size | null {
+  if (!held) return line ?? fromPrice;
+  const agrees = (s: Size) =>
+    shown !== null &&
+    s.unit === shown.unit &&
+    prices.some((q) => typeof q === "number" && q > 0 && Math.abs(s.total * shown.value - q) / q <= 0.03);
+  if (line && line.unit === held.unit && Math.abs(line.total - held.total) <= 0.03 * held.total) return held;
+  if (line && agrees(line)) return line;
+  if (agrees(held)) return held;
+  if (line) return line;
+  if (fromPrice && fromPrice.unit === held.unit && Math.max(fromPrice.total / held.total, held.total / fromPrice.total) >= 2) return fromPrice;
+  return held;
 }
 
 /**
@@ -343,7 +405,20 @@ export function productFromConnection(p: ConnectionProduct, hit: ConnectionHit |
   const unit = measure === "kg" ? "kg" : measure === "l" || measure === "lt" ? "l" : null;
   const headline = unit && price !== null ? `${price.toFixed(2).replace(".", ",")}€/${unit}` : "";
   const perUnit = pricedPerUnit(headline, price);
-  const size = correctedSize(p.name, parsePackageSize(label), perUnit) ?? sizeFromUnitPrice(p.unitPrice ?? "", price);
+  const line = correctedSize(p.name, parsePackageSize(label) ?? parsePackageSize(asPackLine(label)), perUnit);
+  // A price per litre equal to the price says "1 litre" by coincidence of
+  // Continente's figures, not by measure, unless it is sold by weight: about
+  // 30 whiskies and gins came out at "1 l" that way on 15 December 2026.
+  const shownPer = parseShownUnitPrice(p.unitPrice ?? "");
+  const sameAsPrice = shownPer !== null && price !== null && Math.abs(shownPer.value - price) < 0.005 && p.soldByWeight !== true;
+  const fromPrice = sameAsPrice ? null : sizeFromUnitPrice(p.unitPrice ?? "", price);
+  const heldSize = held?.packageSize && (held.unit === "kg" || held.unit === "l") ? { total: held.packageSize, unit: held.unit } : null;
+  const shown = perUnit ? { value: price as number, unit: perUnit } : shownPer && shownPer.unit !== "un" ? shownPer : null;
+  // A count we hold ("20 un" of tea bags) is left as it is: a null size is
+  // never written over one (persist.ts), where a weight worked out from the
+  // price per kilo would flip it every night.
+  const heldCount = !!held?.packageSize && held.unit === "un";
+  const size = heldCount ? null : (chooseSize(line, fromPrice, heldSize, shown, [price, p.priceEur, held?.price]) as { total: number; unit: "kg" | "l" } | null);
 
   return {
     name: p.name,
@@ -468,14 +543,20 @@ export async function shelfViaConnection(sku: string, name: string): Promise<str
 }
 
 /**
- * Out of stock, for a product the connection calls unavailable that neither
- * its search nor Continente's published sitemap lists. Measured on 15
- * December 2026: of 1,645 such products, the website's last reading had 1,644
+ * Out of stock, for a product the connection calls unavailable that its
+ * search does not list. Measured on 15 December 2026: of 1,645 such products
+ * that Continente's sitemap left out too, the website's last reading had 1,644
  * out of stock, its page still showing a price - so they are out of stock,
  * not gone, and keep the price and promotion we held (never discard what the
- * store showed). With nothing held, the connection's own price stands. Pure.
+ * store showed). With nothing held, the connection's own price stands.
+ *
+ * From 16 December 2026 the same whether or not the sitemap lists it: where
+ * the search did list a product get_product called unavailable, it agreed
+ * "unavailable" for 550 of 552 (assumption 8.105). Before, the 566 still in
+ * the sitemap were "could not tell", kept showing their last website price as
+ * in stock, and 190 of them sat in comparisons on the site. Pure.
  */
-export function outOfStockFromConnection(p: ConnectionProduct, held: HeldPrice | null | undefined): ScrapeResult {
+export function outOfStockFromConnection(p: ConnectionProduct, held: HeldPrice | null | undefined, listed?: boolean): ScrapeResult {
   // The size from the connection's own price and price per kilo, which agree
   // with each other; the price we held may not (a bottle at 29.99 € beside
   // "42,65€/lt" read as 0.703 l instead of 75 cl).
@@ -484,7 +565,10 @@ export function outOfStockFromConnection(p: ConnectionProduct, held: HeldPrice |
     ...base,
     price: held?.price ?? base.price,
     availability: "not_for_sale",
-    availabilitySign: "connection: unavailable, not in its search nor in Continente's sitemap",
+    availabilitySign:
+      listed === false
+        ? "connection: unavailable, not in its search nor in Continente's sitemap"
+        : "connection: unavailable, not in its search",
     onPromotion: held?.onPromotion === true && held.regularPrice !== null,
     regularPrice: held?.onPromotion === true ? held.regularPrice : null,
   };
@@ -512,11 +596,8 @@ export interface ConnectionTarget {
  * Gone - a dead night, three in a row delist it, as a website page sending us
  * to the home page did: the connection does not know the number.
  *
- * Unavailable and not listed by its search:
- *   - absent from Continente's published sitemap too: out of stock, keeping
- *     the price we held (outOfStockFromConnection) - what the website showed
- *     for 1,644 of 1,645 such products;
- *   - still in the sitemap, or no list tonight: could not tell.
+ * Unavailable and not listed by its search: out of stock, keeping the price
+ * we held (outOfStockFromConnection), whether or not the sitemap lists it.
  *
  * For a product we hold no shelf for, the shelf is then looked for
  * (shelfViaConnection).
@@ -537,8 +618,8 @@ export async function scrapeViaConnection(target: ConnectionTarget): Promise<Scr
   try {
     product = productFromConnection(p, hit, target.held);
   } catch (error) {
-    if (!(error instanceof ConnectionUnsureError) || target.listed !== false) throw error;
-    product = outOfStockFromConnection(p, target.held);
+    if (!(error instanceof ConnectionUnsureError)) throw error;
+    product = outOfStockFromConnection(p, target.held, target.listed);
   }
   // Its shelf is looked for by searching its name, which can only work for a
   // product the search lists: an available one, or one it found above.

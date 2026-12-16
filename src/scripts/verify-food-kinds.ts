@@ -1004,6 +1004,7 @@ function verifyStoreSections(): number {
   leftOut.add(tv, "TV", "Promoções/Poupe Esta Semana");
   leftOut.add(shampoo, "CHAMPÔ", "beleza-e-higiene/cabelo");
   check("what was left out is counted, but not the non-food sections", leftOut.total === 1);
+  check("and listed in full, with its reason and shelf", JSON.stringify(leftOut.fullList()) === JSON.stringify(["  left out | mixed aisle, not recognised as food | Promoções/Poupe Esta Semana | TV"]));
 
   check(
     "Continente's category sitemap is read at every depth",

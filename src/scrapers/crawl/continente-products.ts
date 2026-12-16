@@ -61,7 +61,7 @@ export interface ProductTarget {
   /** The name we hold, for the AI connection's search (continente-connection.ts). */
   name?: string | null;
   /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */
-  held?: { price: number | null; regularPrice: number | null; onPromotion: boolean | null } | null;
+  held?: { price: number | null; regularPrice: number | null; onPromotion: boolean | null; packageSize?: number | null; unit?: string | null } | null;
   /** Whether tonight's published sitemap list names it (continente-connection.ts); undefined without one. */
   listed?: boolean;
 }

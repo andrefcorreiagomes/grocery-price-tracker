@@ -169,6 +169,8 @@ export async function recordSections(
  */
 export class LeftOutTally {
   private readonly byReason = new Map<string, { count: number; examples: string[] }>();
+  /** Every product left out, for the full list in the night's log. */
+  private readonly rows: { reason: string; name: string; path: string }[] = [];
 
   add(decision: KeepDecision, name: string, categoryPath: string | null): void {
     // Non-food and undecided sections are counted elsewhere: a non-food section
@@ -179,6 +181,19 @@ export class LeftOutTally {
     row.count++;
     if (row.examples.length < 3) row.examples.push(`${name.slice(0, 40)} (${categoryPath ?? "no section"})`);
     this.byReason.set(reason, row);
+    this.rows.push({ reason, name, path: categoryPath ?? "no section" });
+  }
+
+  /**
+   * Every product left out, one line each, for the night's log. Only three
+   * examples per reason reached the report, so a real food left out among
+   * hundreds could not be seen: Pingo Doce's red Caiado wine, on its
+   * promotions shelf, was one of 394 (16 December 2026).
+   */
+  fullList(): string[] {
+    return [...this.rows]
+      .sort((a, b) => a.reason.localeCompare(b.reason) || a.path.localeCompare(b.path) || a.name.localeCompare(b.name))
+      .map((r) => `  left out | ${r.reason} | ${r.path} | ${r.name}`);
   }
 
   get total(): number {

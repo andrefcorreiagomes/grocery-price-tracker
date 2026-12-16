@@ -316,7 +316,7 @@ async function main() {
   const queue = await prisma.catalogueProduct.findMany({
     where: { store: STORE, delistedAt: null },
     // categoryPath stands in when a page names no shelf (see fetchProducts).
-    select: { storeProductId: true, url: true, categoryPath: true, name: true, price: true, regularPrice: true, onPromotion: true },
+    select: { storeProductId: true, url: true, categoryPath: true, name: true, price: true, regularPrice: true, onPromotion: true, packageSize: true, unit: true },
     // `lastSeenAt` breaks the tie, which matters on the first run after this
     // was added: every row has a null lastCheckedAt, and without it a limited
     // run would take an arbitrary slice rather than the stalest one.
@@ -335,7 +335,7 @@ async function main() {
     url: q.url,
     categoryPath: q.categoryPath,
     name: q.name,
-    held: { price: q.price, regularPrice: q.regularPrice, onPromotion: q.onPromotion },
+    held: { price: q.price, regularPrice: q.regularPrice, onPromotion: q.onPromotion, packageSize: q.packageSize, unit: q.unit },
     listed: viaConnection && sitemapTrusted ? published.has(q.storeProductId) : undefined,
   }));
   const refresh = await fetchProducts(targets, {
@@ -616,6 +616,10 @@ async function main() {
   const leftOut = new LeftOutTally();
   for (const n of [...refresh.nonFood, ...(examine?.nonFood ?? [])]) {
     leftOut.add(keepInCatalogue(STORE, n.categoryPath, n.name), n.name, n.categoryPath);
+  }
+  if (leftOut.total > 0) {
+    console.log(`\nleft out by data/store-sections.ts, every one (reason | shelf | name):`);
+    for (const line of leftOut.fullList()) console.log(line);
   }
 
   // ---------------------------------------------------------------- phase 5

@@ -197,6 +197,7 @@ async function main() {
       `  left out by data/store-sections.ts: ${walk.leftOut.total.toLocaleString()}` +
         (stoppedTracking > 0 ? ` (${stoppedTracking} held before, no longer tracked)` : "")
     );
+    for (const line of walk.leftOut.fullList()) console.log(line);
   }
   // Products we hold that the walk saw in a non-food section have moved there
   // (Auchan's baby food did, around 31 August 2026): stopped now, as at the
