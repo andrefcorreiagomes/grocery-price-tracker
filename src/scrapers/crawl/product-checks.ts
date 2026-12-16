@@ -194,8 +194,14 @@ export async function staleChecks(
   return rows.map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath }));
 }
 
-/** How often a verdict the rules now call food is asked again while it cannot be settled. */
-export const RULES_CHANGED_RECHECK_DAYS = 7;
+/**
+ * How often a verdict the rules now call food is asked again while it cannot
+ * be settled: weekly. 6, not 7: a verdict is stamped with the night's start
+ * time, so "7 days before tonight's start" falls a few seconds AFTER last
+ * week's stamp and the product would wait an eighth night - the poularde of
+ * 16 December 2026 would have missed 23 December and come up on Christmas Eve.
+ */
+export const RULES_CHANGED_RECHECK_DAYS = 6;
 
 /**
  * "Not food" verdicts that today's rules would call food, judged on the shelf

@@ -80,7 +80,7 @@ async function main() {
   // `800/1600 KG` as 1,600 kg.
   //
   // The rule is PROVENANCE, not size. `enrichedAt` is set only when a product
-  // PAGE was read, and a page states the size outright - better evidence than
+  // PAGE was read (or sizeSource is "page", below), and a page states the size outright - better evidence than
   // any name, never to be overwritten by re-reading one. A row without it got
   // its size from its name, so re-deriving that name with today's parser is
   // exactly right, and the stored value is simply the old parser's answer.
@@ -140,7 +140,14 @@ async function main() {
     // takes the size from the NAME - so a "page read" Auchan size is a name
     // reading like any other, and is re-read with today's rules below. That
     // kept "SALMÃO FRESCO INTEIRO 2KG A 3KG" at 2 kg, and EUR 4.00/kg.
-    if (r.enrichedAt !== null && r.store !== "AUCHAN") {
+    //
+    // A size read through Continente's AI connection counts as a page's too
+    // (sizeSource "page"): the connection gives the page's own package line
+    // ("emb. 400 gr") but never a barcode, so `enrichedAt` is never set. Before
+    // this, every product it added lost its size here the same night - all 31
+    // added on 16 December 2026, the capon's 1 kg and a 400 g smoked salmon
+    // among them, read again from names that state no size.
+    if ((r.enrichedAt !== null || r.sizeSource === "page") && r.store !== "AUCHAN") {
       if (r.unit && implausiblePodSize(r.name, r.packageSize, r.unit as "kg" | "l")) {
         repairs.push({ id: r.id, packageSize: null, unit: null, was: r.packageSize });
       }
