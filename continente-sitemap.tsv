@@ -1,5 +1,5 @@
-# Continente sitemap read 2026-12-15T17:47:42+00:00: 66977 products in 4 files, 0 without a number; newest change 2026-12-15 (10420 products that day). Columns: number, address.
-#! read=2026-12-15T17:47:42+00:00 files=sitemap-custom_sitemap_1-product.xml:20000,sitemap-custom_sitemap_12-product.xml:6977,sitemap-custom_sitemap_4-product.xml:20000,sitemap-custom_sitemap_8-product.xml:20000 noid=0 newest-change=2026-12-15 changed-newest-day=10420
+# Continente sitemap read 2026-12-16T11:55:38+00:00: 66952 products in 4 files, 0 without a number; newest change 2026-12-16 (9933 products that day). Columns: number, address.
+#! read=2026-12-16T11:55:38+00:00 files=sitemap-custom_sitemap_1-product.xml:20000,sitemap-custom_sitemap_12-product.xml:6952,sitemap-custom_sitemap_4-product.xml:20000,sitemap-custom_sitemap_8-product.xml:20000 noid=0 newest-change=2026-12-16 changed-newest-day=9933
 2000022	https://www.continente.pt/produto/farinha-para-molhos-express-sem-gluten-maizena-2000022.html
 2001067	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-alpine-ritter-sport-2001067.html
 2001144	https://www.continente.pt/produto/massa-fettuccine-milaneza-2001144.html
@@ -467,7 +467,6 @@
 2076576	https://www.continente.pt/produto/papaia-de-aviao-continente-2076576.html
 2076613	https://www.continente.pt/produto/roma-continente-2076613.html
 2076620	https://www.continente.pt/produto/toranja-continente-2076620.html
-2076622	https://www.continente.pt/produto/uva-branca-sem-grainha-continente-2076622.html
 2076686	https://www.continente.pt/produto/abobora-bolina-menina-continente-2076686.html
 2076696	https://www.continente.pt/produto/alho-frances-continente-2076696.html
 2076703	https://www.continente.pt/produto/batata-doce-continente-2076703.html
@@ -988,6 +987,7 @@
 2214778	https://www.continente.pt/produto/tavedo-douro-vinho-tinto-2214778.html
 2215974	https://www.continente.pt/produto/tufao-nos-mares-da-china-de-ana-maria-magalhaes-2215974.html
 2216170	https://www.continente.pt/produto/mamao-continente-2216170.html
+2216181	https://www.continente.pt/produto/ananas-baby-continente-2216181.html
 2216189	https://www.continente.pt/produto/banana-rosa-continente-2216189.html
 2217113	https://www.continente.pt/produto/cubos-de-tamboril-ultracongelados-pescanova-2217113.html
 2217340	https://www.continente.pt/produto/lapis-de-cor-kids-tropicolor-bic-2217340.html
@@ -1137,6 +1137,7 @@
 2308998	https://www.continente.pt/produto/cerveja-com-alcool-weissbier-franziskaner-2308998.html
 2309527	https://www.continente.pt/produto/manteiga-com-sal-nova-acores-2309527.html
 2309588	https://www.continente.pt/produto/dicionario-editora-da-lingua-portuguesa-2309588.html
+2309598	https://www.continente.pt/produto/dicionario-editora-de-portugues-ingles---acordo-ortografico-2309598.html
 2309600	https://www.continente.pt/produto/dicionario-editora-de-ingles-portugues-2309600.html
 2310937	https://www.continente.pt/produto/fita-cola-de-reparar-universal-48mmx10mts-preta-tesa-2310937.html
 2310994	https://www.continente.pt/produto/fita-pintura-profissional-25mmx50mts-tesa-2310994.html
@@ -1489,6 +1490,7 @@
 2533491	https://www.continente.pt/produto/azeite-virgem-extra-dop-moura-2533491.html
 2534186	https://www.continente.pt/produto/pezinhos-de-porco-continente-2534186.html
 2534677	https://www.continente.pt/produto/snacks-chocolate-leite-classic-tripack-regina-2534677.html
+2535618	https://www.continente.pt/produto/pa-para-lixo-com-cabo-vileda-2535618.html
 2535999	https://www.continente.pt/produto/chocolate-em-po-continente-2535999.html
 2536010	https://www.continente.pt/produto/cacau-magro-em-po-continente-equilibrio-2536010.html
 2536761	https://www.continente.pt/produto/pano-suave-ultra-fresh-vileda-2536761.html
@@ -1639,7 +1641,6 @@
 2610397	https://www.continente.pt/produto/cabriz-colheita-seleccionada-dao-vinho-tinto-2610397.html
 2610448	https://www.continente.pt/produto/vinagre-de-sidra-gourmet-cristal-2610448.html
 2611743	https://www.continente.pt/produto/arte-de-marear-de-manuel-alegre-2611743.html
-2611866	https://www.continente.pt/produto/flocos-cevada-integral-tostados-salutem-2611866.html
 2612558	https://www.continente.pt/produto/frango-do-campo-inteiro-sem-miudos-campoaves-2612558.html
 2616306	https://www.continente.pt/produto/manteiga-com-sal-agros-2616306.html
 2617540	https://www.continente.pt/produto/dicionario-basico-ilustrado-da-lingua-portuguesa-2617540.html
@@ -2381,7 +2382,7 @@
 3035833	https://www.continente.pt/produto/cerveja-com-alcool-coral-3035833.html
 3035889	https://www.continente.pt/produto/cerveja-com-alcool-carlsberg-3035889.html
 3035956	https://www.continente.pt/produto/queijo-de-ovelha-amanteigado-cerrado-do-vale-3035956.html
-3036033	https://www.continente.pt/produto/leite-aromatizado-com-morango-mimosa-3036033.html
+3036033	https://www.continente.pt/produto/leite-aromatizado-com-morango-lanchinho-booom-mimosa-3036033.html
 3036079	https://www.continente.pt/produto/leite-uht-meio-gordo-calcio-mimosa-3036079.html
 3036089	https://www.continente.pt/produto/leite-achocolatado-light-mimosa-3036089.html
 3036104	https://www.continente.pt/produto/cerveja-com-alcool-stout-super-bock-3036104.html
@@ -4894,7 +4895,7 @@
 4677966	https://www.continente.pt/produto/bebida-lactea-com-sabor-a-bolacha-junior-1-3a-nestle-junior-4677966.html
 4678003	https://www.continente.pt/produto/as-invasoes-francesas-e-a-corte-no-brasil-de-isabel-alcada-4678003.html
 4678151	https://www.continente.pt/produto/o-meu-livro-de-financas-de-joao-cesar-das-neves-4678151.html
-4678922	https://www.continente.pt/produto/leite-aromatizado-com-cereais-mimosa-4678922.html
+4678922	https://www.continente.pt/produto/leite-aromatizado-com-cereais-lanchinho-booom-mimosa-4678922.html
 4679597	https://www.continente.pt/produto/leite-uht-magro-sem-lactose-mimosa-4679597.html
 4679622	https://www.continente.pt/produto/leite-uht-magro-sem-lactose-mimosa-4679622.html
 4680803	https://www.continente.pt/produto/a-procura-de...-asterix-de-albert-uderzo-4680803.html
@@ -5235,7 +5236,7 @@
 4751606	https://www.continente.pt/produto/vila-ruiva-alentejano-vinho-tinto-4751606.html
 4754267	https://www.continente.pt/produto/adega-de-pegoes-moscatel-de-setubal-4754267.html
 4755880	https://www.continente.pt/produto/as-aventuras-das-tea-sisters-n.-6---a-cidade-secreta-2.-parte-de-tea-stilton-4755880.html
-4756309	https://www.continente.pt/produto/leite-achocolatado-mimosa-4756309.html
+4756309	https://www.continente.pt/produto/leite-achocolatado-lanchinho-booom-mimosa-4756309.html
 4756406	https://www.continente.pt/produto/dona-ermelinda-espumante-meio-seco-branco-4756406.html
 4756407	https://www.continente.pt/produto/dona-ermelinda-espumante-bruto-branco-4756407.html
 4757845	https://www.continente.pt/produto/a-siciliana-de-sveva-casati-modignani-4757845.html
@@ -7679,6 +7680,7 @@
 5318632	https://www.continente.pt/produto/snack-de-chocolate-com-biscoito-e-caramelo-twix-5318632.html
 5318669	https://www.continente.pt/produto/primeiro-livro-de-poesia-de-sophia-de-mello-breyner-andresen-5318669.html
 5318670	https://www.continente.pt/produto/hendersons-boys-n-4---lobos-cinzentos-de-robert-muchamore-5318670.html
+5318723	https://www.continente.pt/produto/tratamento-de-unhas-apricot-essie-5318723.html
 5318739	https://www.continente.pt/produto/verniz-de-unhas-go-overboard-106-essie-5318739.html
 5318884	https://www.continente.pt/produto/gordons-gin-5318884.html
 5318889	https://www.continente.pt/produto/tanqueray-gin-5318889.html
@@ -8249,6 +8251,7 @@
 5422581	https://www.continente.pt/produto/a-retirada-dos-dez-mil-de-aquilino-ribeiro-e-xenofonte-5422581.html
 5422583	https://www.continente.pt/produto/a-estrada-para-oxiana-de-robert-byron-5422583.html
 5422927	https://www.continente.pt/produto/chocapalha-vinha-mae-lisboa-vinho-tinto-5422927.html
+5422930	https://www.continente.pt/produto/quinta-da-alorna-marquesa-de-alorna-grande-reserva-tejo-vinho-tinto-5422930.html
 5422935	https://www.continente.pt/produto/herdade-grande-grande-reserva-alentejano-vinho-tinto-5422935.html
 5423002	https://www.continente.pt/produto/vallegre-reserva-especial-douro-vinho-tinto-5423002.html
 5423006	https://www.continente.pt/produto/vallegre-reserva-especial-douro-vinho-branco-5423006.html
@@ -8380,6 +8383,7 @@
 5440492	https://www.continente.pt/produto/marcello-caetano---um-destino-de-luis-menezes-leitao-5440492.html
 5440510	https://www.continente.pt/produto/tarot-mistico-de-celina-fioravanti-5440510.html
 5440511	https://www.continente.pt/produto/a-entrega-de-alexandra-solnado-5440511.html
+5440731	https://www.continente.pt/produto/vagas-e-lumes-de-mia-couto-5440731.html
 5440754	https://www.continente.pt/produto/vamos-beber-um-gin-de-miguel-somsen-5440754.html
 5440811	https://www.continente.pt/produto/o-leopardo-de-jo-nesb%C3%B8-5440811.html
 5440951	https://www.continente.pt/produto/atlas-historico-dos-maiores-herois-e-viloes-de-howard-watson-5440951.html
@@ -10038,9 +10042,9 @@
 5727901	https://www.continente.pt/produto/praca-do-imperio-de-maria-joao-carrilho-5727901.html
 5728341	https://www.continente.pt/produto/pastel-de-chaves-igp-5728341.html
 5728963	https://www.continente.pt/produto/brinquedo-para-cao-bacon-toy-xs-tastybone-5728963.html
+5728964	https://www.continente.pt/produto/brinquedo-para-cao-beef-toy-xs-tastybone-5728964.html
 5728967	https://www.continente.pt/produto/brinquedo-para-cao-chicken-toy-s-tastybone-5728967.html
 5728970	https://www.continente.pt/produto/brinquedo-para-cao-lamb-toy-s-tastybone-5728970.html
-5728973	https://www.continente.pt/produto/brinquedo-para-cao-beef-toy-l-tastybone-5728973.html
 5729030	https://www.continente.pt/produto/douradinhos-de-peixe-capitao-iglo-5729030.html
 5729058	https://www.continente.pt/produto/uma-questao-pessoal-de-lee-child-5729058.html
 5729077	https://www.continente.pt/produto/a-ilustre-casa-de-ramires-5729077.html
@@ -10065,7 +10069,6 @@
 5730997	https://www.continente.pt/produto/diz-me-quem-sou-de-sophie-kinsella-5730997.html
 5731448	https://www.continente.pt/produto/bolachas-cacau-dibus-sharkies-sem-gluten-gullon-5731448.html
 5731449	https://www.continente.pt/produto/vaso-redondo-plastico-15cm-artevasi-5731449.html
-5731450	https://www.continente.pt/produto/espetada-de-salmao-e-atum-fresca-5731450.html
 5731521	https://www.continente.pt/produto/espetada-de-salmao-e-perca-fresca-5731521.html
 5732172	https://www.continente.pt/produto/oleo-motor-5w30-shell-5732172.html
 5732179	https://www.continente.pt/produto/oleo-motor-5w30-shell-5732179.html
@@ -10388,7 +10391,6 @@
 5781765	https://www.continente.pt/produto/racao-para-cao-junior-recipe-acana-5781765.html
 5781767	https://www.continente.pt/produto/racao-para-cao-adulto-small-breed-recipe-acana-5781767.html
 5781780	https://www.continente.pt/produto/racao-para-cao-senior-recipe-acana-5781780.html
-5781782	https://www.continente.pt/produto/racao-para-cao-adulto-light-e-fit-recipe-acana-5781782.html
 5781967	https://www.continente.pt/produto/papa-infantil-farinha-lactea-com-cereais-6m-continente-5781967.html
 5781993	https://www.continente.pt/produto/papa-infantil-farinha-lactea-com-cereais-6m-continente-5781993.html
 5782387	https://www.continente.pt/produto/pano-microfibras-colors-8-vileda-5782387.html
@@ -11507,7 +11509,6 @@
 6000238	https://www.continente.pt/produto/a-ira-de-deus-sobre-a-europa-de-j.-rentes-de-carvalho-6000238.html
 6000576	https://www.continente.pt/produto/queijo-de-cabra-curado-queijaria-almeida-6000576.html
 6001732	https://www.continente.pt/produto/tostas-crocantes-de-quinoa-biologicas-sem-gluten-le-pain-fleurs-6001732.html
-6002060	https://www.continente.pt/produto/perolas-de-limao-e-lima-spherika-6002060.html
 6002064	https://www.continente.pt/produto/perolas-de-morango-spherika-6002064.html
 6002930	https://www.continente.pt/produto/as-raparigas-de-emma-cline-6002930.html
 6003094	https://www.continente.pt/produto/toto-tem-a-escola-toda-de-franck-girard-6003094.html
@@ -12088,7 +12089,6 @@
 6118066	https://www.continente.pt/produto/tira-para-cao-adulto-vaca-continente-6118066.html
 6118067	https://www.continente.pt/produto/snack-para-cao-adulto-mix-biscoitos-pack-poupanca-continente-6118067.html
 6118068	https://www.continente.pt/produto/rebucados-de-mel-e-limao-halls-6118068.html
-6118139	https://www.continente.pt/produto/snack-para-cao-adulto-barritas-torcidas-continente-6118139.html
 6118233	https://www.continente.pt/produto/flocos-de-aveia-finos-sem-gluten-cem-porcento-6118233.html
 6118831	https://www.continente.pt/produto/pensos-incontinencia-discreet-mini-ultra-tena-6118831.html
 6118971	https://www.continente.pt/produto/compromisso-loureiro-colheita-selecionada-vinho-verde-branco-6118971.html
@@ -12912,7 +12912,6 @@
 6287714	https://www.continente.pt/produto/iogurte-natural-com-stevia-pastoret-6287714.html
 6287717	https://www.continente.pt/produto/kefir-natural-pastoret%C2%A0-%C2%A0-6287717.html
 6287726	https://www.continente.pt/produto/iogurte-grego-magro-natural-pastoret-6287726.html
-6290306	https://www.continente.pt/produto/bolachas-de-chocolate-com-recheio-brownie-oreo-6290306.html
 6290937	https://www.continente.pt/produto/iogurte-natural-com-leite-de-cabra-pastoret-6290937.html
 6291530	https://www.continente.pt/produto/queijo-sao-jorge-dop-12-meses-de-cura-balcao-6291530.html
 6291645	https://www.continente.pt/produto/queijo-de-vaca-da-ilha-curado-continente-6291645.html
@@ -13221,7 +13220,6 @@
 6351856	https://www.continente.pt/produto/soares-sempre-fixe-de-inacio-ludgero-6351856.html
 6351881	https://www.continente.pt/produto/bombons-de-chocolate-champs-elysees-sortido-lindt-6351881.html
 6352122	https://www.continente.pt/produto/sumo-100--pessego-e-uva-continente-equilibrio-6352122.html
-6352140	https://www.continente.pt/produto/sumo-100--laranja-continente-equilibrio-6352140.html
 6352428	https://www.continente.pt/produto/nas-teias-de-salazar-de-paulo-drumond-braga-6352428.html
 6353044	https://www.continente.pt/produto/creta-1941-de-antony-beevor-6353044.html
 6353280	https://www.continente.pt/produto/princesa-e-principe---hora-da-escola-6353280.html
@@ -14143,6 +14141,7 @@
 6516969	https://www.continente.pt/produto/100-acontecimentos-que-fizeram-historia-6516969.html
 6516981	https://www.continente.pt/produto/racao-para-cao-adulto-recipe-acana-6516981.html
 6516983	https://www.continente.pt/produto/racao-para-cao-sport-e-agility-recipe-acana-6516983.html
+6516986	https://www.continente.pt/produto/racao-para-cao-light-e-fit-recipe-acana-6516986.html
 6516988	https://www.continente.pt/produto/racao-para-cao-senior-recipe-acana-6516988.html
 6516990	https://www.continente.pt/produto/racao-para-cao-highest-protein-wild-prairie-recipe-acana-6516990.html
 6516991	https://www.continente.pt/produto/racao-para-cao-highest-protein-pacifica-recipe-acana-6516991.html
@@ -15007,7 +15006,6 @@
 6646851	https://www.continente.pt/produto/tortitas-de-chocolate-com-avela-bicentury-6646851.html
 6646870	https://www.continente.pt/produto/tortitas-de-chocolate-branco-e-frutos-vermelhos-bicentury-6646870.html
 6646952	https://www.continente.pt/produto/camarao-cozido-40-60-fresco-pescanova-6646952.html
-6647051	https://www.continente.pt/produto/recarga-desumidificador-maca-humydry-6647051.html
 6647055	https://www.continente.pt/produto/recarga-desumidificador-lavanda-humydry-6647055.html
 6648055	https://www.continente.pt/produto/saco-de-pellets-6648055.html
 6649187	https://www.continente.pt/produto/crocantes-de-frango-recheados-queijo-e-fiambre-iglo-6649187.html
@@ -15434,7 +15432,6 @@
 6741074	https://www.continente.pt/produto/o-que-fazer-quando-a-tua-casa-e-um-zoo-de-john-kelly-6741074.html
 6741081	https://www.continente.pt/produto/retratos-de-alfredo-cunha-6741081.html
 6741086	https://www.continente.pt/produto/artistas-militares-na-grande-guerra-de-osvaldo-macedo-de-sousa-6741086.html
-6741113	https://www.continente.pt/produto/dom-martinho-alentejano-conjunto-vinho-tinto-6741113.html
 6741151	https://www.continente.pt/produto/bombons-de-chocolate-de-praline-chocolate-negro-45--jacquot-6741151.html
 6741168	https://www.continente.pt/produto/bombons-de-chocolate-com-menta-conjunto-after-eight-6741168.html
 6741312	https://www.continente.pt/produto/the-macallan-12-anos-double-cask-single-malt-whisky-scotch-6741312.html
@@ -16982,7 +16979,6 @@
 6916994	https://www.continente.pt/produto/gel-de-banho-3-em-1-captain-old-spice-6916994.html
 6917039	https://www.continente.pt/produto/contemporal-peninsula-de-setubal-vinho-tinto-6917039.html
 6917107	https://www.continente.pt/produto/contemporal-alvarinho-vinho-verde-branco-6917107.html
-6917131	https://www.continente.pt/produto/contemporal-dao-vinho-branco-6917131.html
 6917194	https://www.continente.pt/produto/robo-alive---dragao-eletronico-ice-blasting-dragon-varios-modelos-6917194.html
 6917210	https://www.continente.pt/produto/zuru---pista-raptor-attack-6917210.html
 6917231	https://www.continente.pt/produto/clara---a-menina-que-sobreviveu-holocausto-de-clara-kramer-6917231.html
@@ -17672,6 +17668,7 @@
 6979603	https://www.continente.pt/produto/desenvolve-conhecimentos---azul-6979603.html
 6979722	https://www.continente.pt/produto/desenvolve-conhecimentos---vermelho-6979722.html
 6980111	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-com-amendoa-continente-6980111.html
+6980112	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-com-passas-e-avela-continente-6980112.html
 6980113	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-com-avelas-continente-6980113.html
 6980115	https://www.continente.pt/produto/tablete-de-chocolate-negro-com-amendoa-continente-6980115.html
 6980120	https://www.continente.pt/produto/tablete-de-chocolate-negro-72--cacau-continente-6980120.html
@@ -18652,6 +18649,7 @@
 7069755	https://www.continente.pt/produto/moelas-de-frango-continente-7069755.html
 7069756	https://www.continente.pt/produto/miudos-de-frango-continente-7069756.html
 7069757	https://www.continente.pt/produto/pescocos-de-frango-continente-7069757.html
+7069758	https://www.continente.pt/produto/figado-de-frango-continente-7069758.html
 7069759	https://www.continente.pt/produto/coracoes-de-frango-continente-7069759.html
 7070965	https://www.continente.pt/produto/os-esquilos-que-nao-sabiam-partilhar-de-rachel-bright-7070965.html
 7070970	https://www.continente.pt/produto/amor-monstro-de-rachel-bright-7070970.html
@@ -19542,6 +19540,9 @@
 7151960	https://www.continente.pt/produto/mopa-microfibra-1.2-spray-max-vileda-7151960.html
 7151968	https://www.continente.pt/produto/recarga-mopa-microfibra-1.2-spray-max-vileda-7151968.html
 7152315	https://www.continente.pt/produto/gel-de-banho-creme-soft-nivea-7152315.html
+7152569	https://www.continente.pt/produto/tratamento-de-unhas-base-2-em-1-essie-7152569.html
+7152572	https://www.continente.pt/produto/tratamento-de-unhas-base-here-to-stay-essie-7152572.html
+7152574	https://www.continente.pt/produto/verniz-de-secagem-rapida-unhas-essie-7152574.html
 7152577	https://www.continente.pt/produto/endurecedor-de-unhas-fortificante-essie-7152577.html
 7152888	https://www.continente.pt/produto/feber---escorrega-7152888.html
 7153185	https://www.continente.pt/produto/comida-humida-para-cao-adulto-racas-medias-e-maxi-frango-terrina-uppy-nutri-7153185.html
@@ -19834,7 +19835,6 @@
 7171849	https://www.continente.pt/produto/chourico-de-carne-de-porco-branco-sel-7171849.html
 7172733	https://www.continente.pt/produto/massajador-anticelulite-a-vacuo-bazarao-7172733.html
 7172735	https://www.continente.pt/produto/maquina-de-cavitacao-portatil-bazarao-7172735.html
-7172738	https://www.continente.pt/produto/massajador-de-pescoco-e-ombros-bazarao-7172738.html
 7172968	https://www.continente.pt/produto/nascimento-mortal-de-j.-d.-robb-7172968.html
 7172969	https://www.continente.pt/produto/na-floresta-com-a-capuchinho-vermelho-de-%C5%A1tepanka-sekaninova-7172969.html
 7172973	https://www.continente.pt/produto/no-jardim-com-a-bela-adormecida-de-%C5%A1tepanka-sekaninova-7172973.html
@@ -20456,7 +20456,6 @@
 7217508	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-culinaria-sem-gluten-pantagruel-7217508.html
 7218060	https://www.continente.pt/produto/presunto-fatiado-9-meses-de-cura-casa-do-monte-7218060.html
 7218080	https://www.continente.pt/produto/lava-tudo-amoniacal-pack-poupanca-continente-7218080.html
-7218219	https://www.continente.pt/produto/o-meu-livro-de-autocolantes---profissoes-7218219.html
 7218726	https://www.continente.pt/produto/salpicao-do-lombo-quinta-dos-fumeiros-7218726.html
 7220646	https://www.continente.pt/produto/a-verdade-nua-e-crua-sobre-homens-mulheres-e-dinheiro-de-kevin-oleary-7220646.html
 7220649	https://www.continente.pt/produto/a-mentira-de-nora-roberts-7220649.html
@@ -21968,7 +21967,6 @@
 7350614	https://www.continente.pt/produto/pilar-solar-egolight-7350614.html
 7350615	https://www.continente.pt/produto/candeeiro-pilar-solar-egolight-7350615.html
 7350617	https://www.continente.pt/produto/lanterna-multifuncoes-egolight-7350617.html
-7350618	https://www.continente.pt/produto/lanterna-multifuncoes-potente-egolight-7350618.html
 7351501	https://www.continente.pt/produto/limpa-moveis-spray-express-mistolin-7351501.html
 7351504	https://www.continente.pt/produto/o-sacrificio-da-rainha-de-laurie-r.-king-7351504.html
 7351505	https://www.continente.pt/produto/uma-mensagem-do-outro-lado-do-mundo-de-marlo-morgan-7351505.html
@@ -22183,6 +22181,8 @@
 7374024	https://www.continente.pt/produto/humus-ervas-mezete-7374024.html
 7374118	https://www.continente.pt/produto/abc-do-xadrez-de-petar-trifunovic-e-sava-vukovic-7374118.html
 7374119	https://www.continente.pt/produto/a-menina-das-estrelas-de-jerry-spinelli-7374119.html
+7374134	https://www.continente.pt/produto/queijo-conventual-santos-e-macedo-7374134.html
+7374136	https://www.continente.pt/produto/pao-de-rala-santos-e-macedo-7374136.html
 7374137	https://www.continente.pt/produto/gambito-de-dama-de-walter-tevis-7374137.html
 7374139	https://www.continente.pt/produto/dias-felizes-noites-tranquilas-de-constanca-cordeiro-ferreira-7374139.html
 7374239	https://www.continente.pt/produto/bloco-de-desenho-a4-talens-7374239.html
@@ -22867,7 +22867,6 @@
 7402735	https://www.continente.pt/produto/garra-de-cecelia-ahern-7402735.html
 7402737	https://www.continente.pt/produto/brincar-a-maneira-dinamarquesa-de-iben-dissing-sandahl-7402737.html
 7402742	https://www.continente.pt/produto/queres-ser-ator-de-beatriz-frazao-7402742.html
-7402743	https://www.continente.pt/produto/nao-te-preocupes-tanto-de-rachel-brian-7402743.html
 7402749	https://www.continente.pt/produto/filhas-de-uma-nova-era-de-carmen-korn-7402749.html
 7402760	https://www.continente.pt/produto/os-livros-do-todd---o-livro-da-familia-de-todd-parr-7402760.html
 7402762	https://www.continente.pt/produto/os-livros-do-todd---nao-tenho-medo-de-todd-parr-7402762.html
@@ -24936,6 +24935,7 @@
 7474911	https://www.continente.pt/produto/lip-gloss-extreme-shine-volume-essence-7474911.html
 7475062	https://www.continente.pt/produto/iogurte-liquido-zero--morango-continente-7475062.html
 7475064	https://www.continente.pt/produto/iogurte-grego-mythos-morango-continente-7475064.html
+7475399	https://www.continente.pt/produto/rabos-de-pescada-fresca-7475399.html
 7475441	https://www.continente.pt/produto/avela-com-casca-agromontenegro%C2%A0-7475441.html
 7475461	https://www.continente.pt/produto/douradinhos-de-peixe-sem-gluten-capitao-iglo-7475461.html
 7475558	https://www.continente.pt/produto/paciencia-jeropiga-7475558.html
@@ -25558,7 +25558,7 @@
 7506780	https://www.continente.pt/produto/queijo-fresco-meio-gordo-continente-7506780.html
 7506787	https://www.continente.pt/produto/queijo-fresco-magro-continente-equilibrio-7506787.html
 7508083	https://www.continente.pt/produto/pasta-de-dentes-sensitive-continente-7508083.html
-7508086	https://www.continente.pt/produto/pasta-de-dentes-branqueadora-continente-7508086.html
+7508540	https://www.continente.pt/produto/verniz-de-unhas-tratamento-hard-to-resist-essie-7508540.html
 7508567	https://www.continente.pt/produto/comida-humida-para-gato-adulto-tasty-shreds-selecao-de-peixes-purina-felix-7508567.html
 7510929	https://www.continente.pt/produto/elixir-bucal-cuidado-das-gengivas-colgate-periogard-7510929.html
 7510930	https://www.continente.pt/produto/pasta-de-dentes-avancada-dentes-sensiveis-colgate-total-7510930.html
@@ -25993,7 +25993,6 @@
 7533459	https://www.continente.pt/produto/baby-clementoni---radio-7533459.html
 7533768	https://www.continente.pt/produto/100-hectares-touriga-nacional-douro-vinho-tinto-7533768.html
 7533778	https://www.continente.pt/produto/freixo-terroir-alentejano-vinho-tinto-7533778.html
-7533779	https://www.continente.pt/produto/paco-do-conde-alicante-bouschet-alentejano-vinho-tinto-7533779.html
 7533911	https://www.continente.pt/produto/liegeois-chocolate-nova-maestro-7533911.html
 7534167	https://www.continente.pt/produto/snack-chocolate-e-amendoim-lion-7534167.html
 7534369	https://www.continente.pt/produto/recarga-papel-a4-pautado-oxford-7534369.html
@@ -26038,7 +26037,6 @@
 7536503	https://www.continente.pt/produto/a-arca-de-monica-wood-7536503.html
 7536504	https://www.continente.pt/produto/mr.-vertigo-de-paul-auster-7536504.html
 7536506	https://www.continente.pt/produto/conta-me-como-nao-foi-de-rui-cardoso-7536506.html
-7536507	https://www.continente.pt/produto/adubo-liquido-para-orquideas-kb-7536507.html
 7536509	https://www.continente.pt/produto/wow---novas-formas-de-trabalhar-de-ines-veloso-7536509.html
 7536514	https://www.continente.pt/produto/spookyzone---o-pior-pesadelo-de-tommy-greenwald-e-elisa-ferrari-7536514.html
 7536520	https://www.continente.pt/produto/incognito-de-david-eagleman-7536520.html
@@ -27382,7 +27380,6 @@
 7612161	https://www.continente.pt/produto/stranger-things---acampamento-de-ciencias-de-jody-houser-7612161.html
 7612162	https://www.continente.pt/produto/o-coelhinho-branco-de-antonio-torrado-7612162.html
 7612163	https://www.continente.pt/produto/disney-megacolorir---filmes-7612163.html
-7612165	https://www.continente.pt/produto/minimos-2---a-ascensao-de-gru---super-livro-de-autocolantes-de-universal-7612165.html
 7612169	https://www.continente.pt/produto/a-mais-breve-historia-da-china-de-linda-jaivin-7612169.html
 7612663	https://www.continente.pt/produto/noodles-fusian-teriyaki-maggi-7612663.html
 7612734	https://www.continente.pt/produto/toalhitas-limpa-calcado-desporto-splendor-7612734.html
@@ -28152,7 +28149,6 @@
 7632451	https://www.continente.pt/produto/candeeiro-de-teto-metal-cru-o%C2%B4neill-kasa-7632451.html
 7632456	https://www.continente.pt/produto/candeeiro-de-teto-metal-preto-o%C2%B4neill-kasa-7632456.html
 7632511	https://www.continente.pt/produto/candeeiro-de-mesa-metal-cinza-florbela-kasa-7632511.html
-7632528	https://www.continente.pt/produto/bloco-6-tomadas-sem-interruptor-15-mts-branco-legrand-7632528.html
 7632601	https://www.continente.pt/produto/mala-de-cabine-2-rodas-verde-aveiro-pack-it-7632601.html
 7632621	https://www.continente.pt/produto/mascara-cabelo-biotin-repair-tresemme-7632621.html
 7632624	https://www.continente.pt/produto/bombons-de-chocolate-com-menta-colecao-after-eight-7632624.html
@@ -28630,6 +28626,7 @@
 7645799	https://www.continente.pt/produto/coffret-maquilhagem-sou-versatil-oferta-mini-pincel-maybelline-new-york-7645799.html
 7645802	https://www.continente.pt/produto/coffret-maquilhagem-sou-ousada-oferta-mini-pincel-loreal-paris-7645802.html
 7645823	https://www.continente.pt/produto/maisto---mota-moto-gp-118-varios-modelos-7645823.html
+7645824	https://www.continente.pt/produto/bburago---carro-formula-1-143-varios-modelos-7645824.html
 7645844	https://www.continente.pt/produto/corn-flakes-sem-gluten-nacional-7645844.html
 7645863	https://www.continente.pt/produto/trilogia-hussita---a-torre-dos-loucos-volume-1-de-andrzej-sapkowski-7645863.html
 7645864	https://www.continente.pt/produto/intimidades-de-katie-kitamura-7645864.html
@@ -28784,7 +28781,6 @@
 7647456	https://www.continente.pt/produto/loud-em-casa---criaturas-da-escuridao-7647456.html
 7647461	https://www.continente.pt/produto/super-easy-de-khaby-lame-7647461.html
 7647470	https://www.continente.pt/produto/ovinhos-de-chocolate-com-recheio-de-creme-e-avela-golden-ferrero-rocher-7647470.html
-7647472	https://www.continente.pt/produto/ovinhos-de-chocolate-negro-com-recheio-de-creme-e-avela-golden-ferrero-rocher-7647472.html
 7647512	https://www.continente.pt/produto/o-futuro-da-inteligencia-artificial-de-martin-ford-7647512.html
 7647514	https://www.continente.pt/produto/o-guia-completo-sobre-absolutamente-tudo*-de-adam-rutherford-e-hannah-fry-7647514.html
 7647516	https://www.continente.pt/produto/pode-o-vento-soprar%E2%80%A6-de-sasha-quinton-7647516.html
@@ -29343,7 +29339,6 @@
 7677806	https://www.continente.pt/produto/rolo-tira-pelos-scotch-brite-7677806.html
 7677845	https://www.continente.pt/produto/cv-curriculum-vitae-douro-vinho-tinto-7677845.html
 7677919	https://www.continente.pt/produto/metamorfose-necessaria-de-jose-tolentino-mendonca-7677919.html
-7678289	https://www.continente.pt/produto/vicentino-naked-pinot-noir-alentejo-vinho-rose-7678289.html
 7678490	https://www.continente.pt/produto/novilho-para-pica-pau-continente-7678490.html
 7678526	https://www.continente.pt/produto/a-minha-viagem-de-descoberta---dinossauros-7678526.html
 7678527	https://www.continente.pt/produto/a-minha-viagem-de-descoberta---atlas-mundial-7678527.html
@@ -29563,7 +29558,6 @@
 7684556	https://www.continente.pt/produto/comida-humida-para-gato-senior--aves-whiskas-7684556.html
 7684558	https://www.continente.pt/produto/comida-humida-para-gato-adulto-carne-whiskas-7684558.html
 7684559	https://www.continente.pt/produto/era-uma-vez-uma-noite-de-inverno-de-tessa-dare-7684559.html
-7684560	https://www.continente.pt/produto/comida-humida-para-gato-adulto-peixe-whiskas-7684560.html
 7684561	https://www.continente.pt/produto/tempestade-de-ragnar-jonasson-7684561.html
 7684562	https://www.continente.pt/produto/comida-humida-para-gato-junior--carne-whiskas-7684562.html
 7684563	https://www.continente.pt/produto/comida-humida-para-gato-junior--pure-delight-whiskas-7684563.html
@@ -29572,6 +29566,7 @@
 7684567	https://www.continente.pt/produto/o-mundo-de-sofia---novela-grafica-volume-1-de-vincent-zabus-e-jostein-gaarder-7684567.html
 7684607	https://www.continente.pt/produto/viagem-ao-coracao-de-uma-guerra-futura-de-paulo-moura-7684607.html
 7684620	https://www.continente.pt/produto/cozinha-funcional-de-joana-teixeira-7684620.html
+7684622	https://www.continente.pt/produto/comida-humida-para-gato-adulto-peixe-whiskas-7684622.html
 7684633	https://www.continente.pt/produto/comida-humida-para-gato-adulto-aves-whiskas-7684633.html
 7684638	https://www.continente.pt/produto/frida-kahlo---uma-biografia-de-maria-hesse-7684638.html
 7684644	https://www.continente.pt/produto/o-sol-o-mar-e-as-estrelas-de-iulia-bochis-7684644.html
@@ -29641,7 +29636,6 @@
 7692793	https://www.continente.pt/produto/masha-e-o-urso---rainha-por-um-dia-7692793.html
 7692794	https://www.continente.pt/produto/quero-ter-um-superpoder-de-emilie-vast-7692794.html
 7692795	https://www.continente.pt/produto/a-minha-malinha-de-historias-de-animais-7692795.html
-7692796	https://www.continente.pt/produto/a-minha-malinha-de-historias-para-adormecer-7692796.html
 7692797	https://www.continente.pt/produto/a-minha-fantastica-colecao-de-historias-magicas-de-stephanie-moss-7692797.html
 7692855	https://www.continente.pt/produto/mini-aspirador-sem-fios-300ml-60w-preto-bazarao-7692855.html
 7693118	https://www.continente.pt/produto/pera-manca-alentejo-vinho-tinto-7693118.html
@@ -29658,7 +29652,6 @@
 7694566	https://www.continente.pt/produto/conjunto-2-espatulas-madeira-kasa-7694566.html
 7694576	https://www.continente.pt/produto/abanador-plastico-7694576.html
 7694580	https://www.continente.pt/produto/rolo-massa-madeira-kasa-7694580.html
-7694590	https://www.continente.pt/produto/bacardi-rum-gran-reserva-8-anos-7694590.html
 7694721	https://www.continente.pt/produto/twisted-games-de-ana-huang-7694721.html
 7694731	https://www.continente.pt/produto/desengordurante-spray-vitroceramica-vitroclen-7694731.html
 7694743	https://www.continente.pt/produto/rede-antiaderente-quadrada-7694743.html
@@ -29666,6 +29659,8 @@
 7694745	https://www.continente.pt/produto/pinca-para-barbecue-45cm-7694745.html
 7694746	https://www.continente.pt/produto/pincel-de-silicone-20cm-7694746.html
 7694748	https://www.continente.pt/produto/rede-antiaderente-redonda-33cm-7694748.html
+7694749	https://www.continente.pt/produto/ventilador-barbecue-25cm-7694749.html
+7694750	https://www.continente.pt/produto/acendedor-de-carvao-7694750.html
 7694751	https://www.continente.pt/produto/escova-dupla-para-grelhas-7694751.html
 7694780	https://www.continente.pt/produto/henriot-blanc-des-blancs-champanhe-brut-branco-7694780.html
 7694781	https://www.continente.pt/produto/henriot-souverain-champanhe-brut-branco-7694781.html
@@ -29771,7 +29766,6 @@
 7695246	https://www.continente.pt/produto/conceito-douro-vinho-branco-7695246.html
 7695247	https://www.continente.pt/produto/conceito-unico-douro-vinho-branco-7695247.html
 7695249	https://www.continente.pt/produto/conceito-legitimo-douro-vinho-tinto-7695249.html
-7695250	https://www.continente.pt/produto/conceito-ontem-douro-vinho-tinto-7695250.html
 7695251	https://www.continente.pt/produto/casa-de-cadaval-tuisca-bruto-espumante-tejo-7695251.html
 7695252	https://www.continente.pt/produto/conceito-bastardo-douro-vinho-tinto-7695252.html
 7695255	https://www.continente.pt/produto/casa-de-cadaval-riesling-vinho-branco-tejo-7695255.html
@@ -29786,7 +29780,6 @@
 7695274	https://www.continente.pt/produto/soalheiro-primeiras-vinhas-alvarinho-branco-vinho-verde-7695274.html
 7695275	https://www.continente.pt/produto/soalheiro-granit-branco-vinho-verde-7695275.html
 7695276	https://www.continente.pt/produto/soalheiro-nature-branco-vinho-verde-7695276.html
-7695288	https://www.continente.pt/produto/quinta-do-mouro-touriga-nacional-alentejo-vinho-tinto-7695288.html
 7695292	https://www.continente.pt/produto/zagaluz-alentejano-vinho-tinto-7695292.html
 7695305	https://www.continente.pt/produto/arco-da-aguieira-bairrada-vinho-branco-7695305.html
 7695306	https://www.continente.pt/produto/quinta-da-aguieira-bairrada-vinho-branco-7695306.html
@@ -29831,7 +29824,6 @@
 7695396	https://www.continente.pt/produto/paco-do-conde-reserva-alentejano-vinho-tinto-7695396.html
 7695397	https://www.continente.pt/produto/paco-do-conde-winemakers-selection-alentejano-vinho-tinto-7695397.html
 7695398	https://www.continente.pt/produto/paco-do-conde-antao-vaz-verdelho-alentejano-vinho-branco-7695398.html
-7695400	https://www.continente.pt/produto/quinta-do-penedo-encruzado-dao-vinho-branco-7695400.html
 7695402	https://www.continente.pt/produto/jose-piteira-talha-alentejano-vinho-tinto-7695402.html
 7695404	https://www.continente.pt/produto/paco-do-conde-syrah-alentejano-vinho-tinto-7695404.html
 7695407	https://www.continente.pt/produto/campolargo-rol-de-coisas-antigas-bairrada-vinho-tinto-7695407.html
@@ -29921,7 +29913,6 @@
 7695668	https://www.continente.pt/produto/macanita-quanto-arinto-gosto-de-ti-douro-vinho-branco-7695668.html
 7695670	https://www.continente.pt/produto/macanita-reserva-douro-vinho-tinto-7695670.html
 7695682	https://www.continente.pt/produto/quinta-de-sanjoanne-terroir-mineral-branco-vinho-verde-7695682.html
-7695684	https://www.continente.pt/produto/quinta-de-sanjoanne-superior-branco-vinho-verde-7695684.html
 7695685	https://www.continente.pt/produto/astronauta-de-talha-alentejano-vinho-branco-7695685.html
 7695687	https://www.continente.pt/produto/macanita-reserva-douro-vinho-branco-7695687.html
 7695691	https://www.continente.pt/produto/quinta-das-marias-garrafeira-dao-vinho-tinto-7695691.html
@@ -29976,10 +29967,6 @@
 7695818	https://www.continente.pt/produto/pera-velha-grande-reserva-alentejano-vinho-tinto-7695818.html
 7695821	https://www.continente.pt/produto/titular-novo-dao-vinho-tinto-7695821.html
 7695824	https://www.continente.pt/produto/caminhos-cruzados-dao-vinho-tinto-7695824.html
-7695826	https://www.continente.pt/produto/cabo-da-roca-lisboa-syrah-reserva-lisboa-vinho-tinto-7695826.html
-7695827	https://www.continente.pt/produto/cabo-da-roca-lisboa-cabernet-sauvignon-reserva-lisboa-vinho-tinto-7695827.html
-7695834	https://www.continente.pt/produto/cabo-da-roca-lisboa-merlot-reserva-lisboa-vinho-tinto-7695834.html
-7695836	https://www.continente.pt/produto/tyto-alba-1836-grande-reserva-tejo-vinho-tinto-7695836.html
 7695842	https://www.continente.pt/produto/cadao-vinho-do-porto-vintage-2017-7695842.html
 7695844	https://www.continente.pt/produto/cadao-pm-vinhas-velhas-douro-vinho-branco-7695844.html
 7695847	https://www.continente.pt/produto/magnum-clama-reserva-douro-vinho-tinto-7695847.html
@@ -29993,7 +29980,6 @@
 7695861	https://www.continente.pt/produto/1000-curvas-chardonnay-alvarinho-oak-branco-vinho-verde-7695861.html
 7695863	https://www.continente.pt/produto/blackett-vinho-do-porto-vintage-2013-7695863.html
 7695864	https://www.continente.pt/produto/popa-touriga-franca-douro-vinho-tinto-7695864.html
-7695865	https://www.continente.pt/produto/vicentino-pinot-noir--alentejo-vinho-tinto-7695865.html
 7695866	https://www.continente.pt/produto/quinta-do-popa-black-edition-douro-vinho-branco-7695866.html
 7695868	https://www.continente.pt/produto/ninfa-vinhas-velhas-tejo-vinho-tinto-7695868.html
 7695871	https://www.continente.pt/produto/argilla-alentejano-vinho-branco-7695871.html
@@ -30024,12 +30010,10 @@
 7695931	https://www.continente.pt/produto/blackett-20-anos-vinho-do-porto-7695931.html
 7695937	https://www.continente.pt/produto/dona-francisca-vinhas-velhas-douro-vinho-tinto-7695937.html
 7695939	https://www.continente.pt/produto/herdade-do-moinho-alentejano-vinho-branco-7695939.html
-7695942	https://www.continente.pt/produto/quinta-do-fojo-douro-vinho-tinto-7695942.html
 7695945	https://www.continente.pt/produto/filipa-pato-3b-blanc-de-blancs-espumante-beiras-7695945.html
 7695946	https://www.continente.pt/produto/head-rock-selected-harvest-tras-os-montes-vinho-branco-7695946.html
 7695947	https://www.continente.pt/produto/contos-da-terra-douro-vinho-tinto-7695947.html
 7695948	https://www.continente.pt/produto/familia-hehn-espumante-beiras-7695948.html
-7695950	https://www.continente.pt/produto/vinha-do-fojo-douro-vinho-tinto-7695950.html
 7695951	https://www.continente.pt/produto/filipa-pato-dinamica-vinho-tinto-beiras-7695951.html
 7695952	https://www.continente.pt/produto/herdade-do-freixo-terroir-alentejano-vinho-branco-7695952.html
 7695953	https://www.continente.pt/produto/quinta-de-santiago-alvarinho-espumante-vinho-verde-7695953.html
@@ -30079,7 +30063,6 @@
 7696056	https://www.continente.pt/produto/regateiro-vinha-do-forno-bairrada-vinho-tinto-7696056.html
 7696057	https://www.continente.pt/produto/quinta-sao-joao-batista-alicante-bouschet-touriga-franca-vinho-tinto-tejo-7696057.html
 7696060	https://www.continente.pt/produto/horacio-simoes-tradicao-boal-peninsula-de-setubal-vinho-branco-7696060.html
-7696061	https://www.continente.pt/produto/seara-dordens-10-anos-vinho-do-porto-7696061.html
 7696063	https://www.continente.pt/produto/quinta-sao-joao-batista-chardonnay-fernao-pires-tejo-vinho-branco-7696063.html
 7696067	https://www.continente.pt/produto/seara-dordens-touriga-franca-reserva-douro-vinho-tinto-7696067.html
 7696083	https://www.continente.pt/produto/terras-do-grifo-vinhas-velhas-douro-vinho-tinto-7696083.html
@@ -30110,7 +30093,6 @@
 7696164	https://www.continente.pt/produto/monte-da-peceguina-alentejano-vinho-tinto-7696164.html
 7696165	https://www.continente.pt/produto/h.-m.-borges-reserva-5-anos-seco-vinho-da-madeira-seco-7696165.html
 7696166	https://www.continente.pt/produto/h.-m.-borges-boal-15-anos-vinho-da-madeira-meio-doce-7696166.html
-7696168	https://www.continente.pt/produto/h.-m.-borges-sercial-15-anos-vinho-da-madeira-seco-7696168.html
 7696171	https://www.continente.pt/produto/maynards-white-vinho-do-porto-colheita-1962-7696171.html
 7696172	https://www.continente.pt/produto/h.-m.-borges-verdelho-10-anos-vinho-da-madeira-meio-seco-7696172.html
 7696174	https://www.continente.pt/produto/maynards-vinho-do-porto-colheita-1974-7696174.html
@@ -30219,7 +30201,6 @@
 7706505	https://www.continente.pt/produto/pizza-fresca-presunto-serrano-continente-7706505.html
 7706614	https://www.continente.pt/produto/tomate-zero-desperdicio-continente-7706614.html
 7706616	https://www.continente.pt/produto/feijao-verde-zero-desperdicio-continente-7706616.html
-7706617	https://www.continente.pt/produto/lombo-de-porco-com-molho-cozinha-continente-7706617.html
 7706625	https://www.continente.pt/produto/bacalhau-espiritual-cozinha-continente-7706625.html
 7706646	https://www.continente.pt/produto/quinta-da-romaneira-vinho-do-porto-vintage-2019-7706646.html
 7706681	https://www.continente.pt/produto/caixa-para-proteses-dentarias-continente-7706681.html
@@ -30484,6 +30465,7 @@
 7714619	https://www.continente.pt/produto/doseador-de-cloro-flutuante-17cm-7714619.html
 7714620	https://www.continente.pt/produto/rede-de-piscina-funda-7714620.html
 7714621	https://www.continente.pt/produto/tapete-azul-para-piscina-55x55cm-7714621.html
+7714623	https://www.continente.pt/produto/cobertura-para-piscina-redonda-240cm-7714623.html
 7714625	https://www.continente.pt/produto/almanaque-de-portugal-7714625.html
 7714632	https://www.continente.pt/produto/as-quatro-amigas-de-carmen-korn-7714632.html
 7714653	https://www.continente.pt/produto/educar-na-curiosidade-2-edicao-atualizada-de-catherine-lecuyer-7714653.html
@@ -30749,6 +30731,7 @@
 7722878	https://www.continente.pt/produto/conjunto-5-facas-com-suporte-branco-kasa-7722878.html
 7723189	https://www.continente.pt/produto/chicco---roca-mrs-giraffe-7723189.html
 7723193	https://www.continente.pt/produto/chicco---bolinha-soft-7723193.html
+7723194	https://www.continente.pt/produto/chicco---bola-musical-7723194.html
 7723199	https://www.continente.pt/produto/chicco---camiao-de-reciclagem-eco-7723199.html
 7723231	https://www.continente.pt/produto/50-as-minhas-costas-e-nao-me-importo-de-tania-martinez-7723231.html
 7723232	https://www.continente.pt/produto/a-guerra-dos-mundos-de-h.-g.-wells-e-philippe-chanoinat-7723232.html
@@ -31396,6 +31379,7 @@
 7742711	https://www.continente.pt/produto/batom-infaillible-rose-eternite-302-loreal-paris-7742711.html
 7742712	https://www.continente.pt/produto/mascara-de-pestanas-falsies-surreal-a-prova-de-agua-maybelline-new-york-7742712.html
 7742719	https://www.continente.pt/produto/verniz-de-unhas-stay-longer-top-coat-essie-7742719.html
+7742722	https://www.continente.pt/produto/tratamento-de-cuticulas-oleo-roll-on-apricot-essie-7742722.html
 7742723	https://www.continente.pt/produto/tratamento-de-unhas-endurecimento-hard-to-resist-essie-7742723.html
 7742735	https://www.continente.pt/produto/conjunto-garfo-e-faca-madeira-e-guardanapo-7742735.html
 7742736	https://www.continente.pt/produto/conjunto-colher-madeira-e-guardanapo-7742736.html
@@ -32012,7 +31996,6 @@
 7760713	https://www.continente.pt/produto/lampada-led-tubo-t8-1200mm-4000k-15w-osram-7760713.html
 7760717	https://www.continente.pt/produto/lampada-led-plc-26w-4000k-9w-osram-7760717.html
 7760834	https://www.continente.pt/produto/croissant-folhado-pack-poupanca-continente-7760834.html
-7761168	https://www.continente.pt/produto/adega-mayor-espumante-bruto-branco-7761168.html
 7763732	https://www.continente.pt/produto/picanha-de-bovino-fatiada-angus-7763732.html
 7763734	https://www.continente.pt/produto/picanha-de-bovino-fatiada-continente-7763734.html
 7768243	https://www.continente.pt/produto/pao-de-deus-pack-poupanca-continente-7768243.html
@@ -32034,10 +32017,8 @@
 7768573	https://www.continente.pt/produto/portal-das-hortas-avesso-colheita-tardia-7768573.html
 7768589	https://www.continente.pt/produto/bridao-colheita-tardia-7768589.html
 7768590	https://www.continente.pt/produto/opta-colheita-tardia-7768590.html
-7768600	https://www.continente.pt/produto/molecular-abafado-tinto-7768600.html
 7768601	https://www.continente.pt/produto/tiago-cabaco-alicante-bouschet-vinho-licoroso-7768601.html
 7768603	https://www.continente.pt/produto/quinta-de-sao-francisco-vinho-licoroso-seco-20-anos-7768603.html
-7768604	https://www.continente.pt/produto/molecular-abafado-branco-7768604.html
 7768608	https://www.continente.pt/produto/mouchao-tonel-aged-vinho-licoroso-7768608.html
 7768609	https://www.continente.pt/produto/gaudio-vinho-licoroso-7768609.html
 7768610	https://www.continente.pt/produto/conjunto-maynards-vinho-do-porto-10-20-30-e-40-anos-7768610.html
@@ -32095,7 +32076,6 @@
 7768894	https://www.continente.pt/produto/sagrado-vinho-do-porto-vintage-2017-7768894.html
 7768895	https://www.continente.pt/produto/blend.pt-vinho-do-porto-tawny-7768895.html
 7768898	https://www.continente.pt/produto/maynards-50-anos-vinho-do-porto-7768898.html
-7768900	https://www.continente.pt/produto/barao-de-vilar-reserva-porto-tawny-decanter-7768900.html
 7768902	https://www.continente.pt/produto/ramos-pinto-adriano-vinho-do-porto-reserva-tawny-7768902.html
 7768903	https://www.continente.pt/produto/sao-pedro-das-aguias-vinho-do-porto-tawny-7768903.html
 7768904	https://www.continente.pt/produto/quinta-de-la-rosa-vinho-do-porto-tawny-7768904.html
@@ -32166,7 +32146,6 @@
 7769040	https://www.continente.pt/produto/sao-pedro-das-aguias-10-anos-vinho-do-porto-7769040.html
 7769043	https://www.continente.pt/produto/burmester-10-anos-vinho-do-porto-7769043.html
 7769045	https://www.continente.pt/produto/sao-pedro-das-aguias-vinho-do-porto-decanter-20-anos-7769045.html
-7769047	https://www.continente.pt/produto/pormenor-10-anos-porto-tawny-7769047.html
 7769048	https://www.continente.pt/produto/conceito-10-anos-vinho-do-porto-7769048.html
 7769049	https://www.continente.pt/produto/sao-pedro-das-aguias-20-anos-vinho-do-porto-7769049.html
 7769052	https://www.continente.pt/produto/quinta-seara-dordens-20-anos-vinho-do-porto-7769052.html
@@ -32329,7 +32308,6 @@
 7769488	https://www.continente.pt/produto/thasos-moscatel-de-setubal-7769488.html
 7769491	https://www.continente.pt/produto/girofle-tejo-vinho-rose-7769491.html
 7769492	https://www.continente.pt/produto/scalab-sauvignon-blanc-reserva-vinho-branco-tejo-7769492.html
-7769495	https://www.continente.pt/produto/tyto-alba-1836-grande-reserva-tejo-vinho-branco-7769495.html
 7769499	https://www.continente.pt/produto/casa-de-cadaval-vinha-padre-pedro-tejo-vinho-branco-7769499.html
 7769501	https://www.continente.pt/produto/h.-m.-borges-boal-10-anos-vinho-da-madeira-7769501.html
 7769503	https://www.continente.pt/produto/quinta-da-lapa-fernao-pires-tejo-vinho-branco-7769503.html
@@ -32403,7 +32381,6 @@
 7769656	https://www.continente.pt/produto/quinta-do-boicao-arinto-chardonnay-reserva-espumante-bruto-branco-7769656.html
 7769658	https://www.continente.pt/produto/fita-azul-exclusive-super-reserva-espumante-bruto-branco-7769658.html
 7769660	https://www.continente.pt/produto/casa-do-canto-reserva-espumante-bruto-branco-7769660.html
-7769661	https://www.continente.pt/produto/medronho-do-coracao-aguardente-de-medronho-7769661.html
 7769662	https://www.continente.pt/produto/dikas-pedra-cancela-espumante-bruto-branco-7769662.html
 7769665	https://www.continente.pt/produto/sao-domingos-baga-grande-reserva-espumante-bruto-branco-7769665.html
 7769669	https://www.continente.pt/produto/conde-de-cantanhede-blanc-de-noirs-espumante-bruto-branco-7769669.html
@@ -32411,7 +32388,6 @@
 7769678	https://www.continente.pt/produto/grande-aplauso-espumante-bruto-branco-7769678.html
 7769683	https://www.continente.pt/produto/leao-dourado-bagaceira-7769683.html
 7769684	https://www.continente.pt/produto/original-baga-reserva-espumante-bruto-branco-7769684.html
-7769685	https://www.continente.pt/produto/caves-sao-joao-aguardente-velha-7769685.html
 7769688	https://www.continente.pt/produto/sao-miguel-grand-cuvee-espumante-bruto-branco-7769688.html
 7769689	https://www.continente.pt/produto/chancella-aguardente-velha-7769689.html
 7769693	https://www.continente.pt/produto/murganheira-millesime-espumante-bruto-branco-7769693.html
@@ -32576,7 +32552,6 @@
 7770390	https://www.continente.pt/produto/little-odisseia-douro-vinho-tinto-7770390.html
 7770393	https://www.continente.pt/produto/rio-bom-colheita-douro-vinho-tinto-7770393.html
 7770395	https://www.continente.pt/produto/montalegre-old-vines-tras-os-montes-vinho-tinto-7770395.html
-7770397	https://www.continente.pt/produto/quinta-do-mourao-reserva-douro-vinho-tinto-7770397.html
 7770398	https://www.continente.pt/produto/solar-dos-dragos-premium-touriga-nacional-douro-vinho-tinto-7770398.html
 7770401	https://www.continente.pt/produto/bulas-reserva-douro-vinho-tinto-7770401.html
 7770406	https://www.continente.pt/produto/pessegueiro-cao-danado-cao-douro-vinho-tinto-7770406.html
@@ -32645,7 +32620,6 @@
 7770583	https://www.continente.pt/produto/dote-simplesmente-batonnage-douro-vinho-branco-7770583.html
 7770587	https://www.continente.pt/produto/odisseia-reserva-douro-vinho-douro-vinho-branco-7770587.html
 7770590	https://www.continente.pt/produto/pocas-reserva-douro-vinho-branco-7770590.html
-7770594	https://www.continente.pt/produto/quinta-do-vallado-magnum-vallado-reserva-branco-douro-7770594.html
 7770597	https://www.continente.pt/produto/little-odisseia-douro-vinho-branco-7770597.html
 7770598	https://www.continente.pt/produto/caves-de-murca-reserva-douro-vinho-branco-7770598.html
 7770605	https://www.continente.pt/produto/quinta-sa-de-baixo-reserva-douro-vinho-branco-7770605.html
@@ -32729,7 +32703,6 @@
 7770888	https://www.continente.pt/produto/caves-primavera-primavera-touriga-nacional-bairrada-vinho-tinto-7770888.html
 7770894	https://www.continente.pt/produto/quinta-de-baixo-goncalves-faria-bairrada-vinho-tinto-7770894.html
 7770896	https://www.continente.pt/produto/medusa-bairrada-vinho-tinto-7770896.html
-7770898	https://www.continente.pt/produto/sao-miguel-bairrada-vinho-branco-7770898.html
 7770899	https://www.continente.pt/produto/murganheira-beiras-vinho-branco-7770899.html
 7770901	https://www.continente.pt/produto/termeao-passaro-vermelho-bairrada-vinho-tinto-7770901.html
 7770902	https://www.continente.pt/produto/termeao-passaro-bairrada-vinho-tinto-7770902.html
@@ -32775,7 +32748,6 @@
 7770987	https://www.continente.pt/produto/herdade-do-arrepiado-amma-alentejano-vinho-tinto-7770987.html
 7770992	https://www.continente.pt/produto/arrepiado-collection-alentejano-vinho-tinto-7770992.html
 7770995	https://www.continente.pt/produto/quintas-de-borba-alentejano-vinho-tinto-7770995.html
-7770997	https://www.continente.pt/produto/monte-de-baixo-alentejo-reserva-alentejo-vinho-tinto-7770997.html
 7770998	https://www.continente.pt/produto/monte-das-servas-selection-alentejano-vinho-tinto-7770998.html
 7771000	https://www.continente.pt/produto/terras-de-xisto-old-vines-reserva-alentejano-vinho-tinto-7771000.html
 7771001	https://www.continente.pt/produto/quinta-da-esperanca-reserva-alentejano-vinho-tinto-7771001.html
@@ -32842,7 +32814,6 @@
 7771161	https://www.continente.pt/produto/santa-vitoria-reserva-alentejano-vinho-branco-7771161.html
 7771163	https://www.continente.pt/produto/fita-preta-palpite-reserva-alentejano-vinho-branco-7771163.html
 7771169	https://www.continente.pt/produto/herdade-da-rocha-reserva-alentejano-vinho-branco-7771169.html
-7771170	https://www.continente.pt/produto/herdade-da-rocha-dueto-alentejano-vinho-branco-7771170.html
 7771173	https://www.continente.pt/produto/herdade-do-pombal-alentejano-vinho-branco-7771173.html
 7771177	https://www.continente.pt/produto/herdade-do-rocim-rocim-fresh-from-amphora-alentejano-vinho-branco-7771177.html
 7771178	https://www.continente.pt/produto/monte-da-raposinha-raposinha-alentejano-vinho-branco-7771178.html
@@ -34114,7 +34085,6 @@
 7828230	https://www.continente.pt/produto/parcela-velha-by-tiago-cabaco-signature-alentejano-vinho-tinto-7828230.html
 7828231	https://www.continente.pt/produto/parcela-velha-by-tiago-cabaco-premium-alentejano-vinho-tinto-7828231.html
 7828237	https://www.continente.pt/produto/perlino-espumante-prosecco-biologico-branco-extra-dry-7828237.html
-7828268	https://www.continente.pt/produto/torre-de-vila-nova-premium-loureiro-vinhos-verdes-vinho-branco-7828268.html
 7828269	https://www.continente.pt/produto/cruz-vinho-do-porto-branco-7828269.html
 7828270	https://www.continente.pt/produto/torre-de-vila-nova-premium-loureiro-alvarinho-vinhos-verdes-vinho-branco-7828270.html
 7828271	https://www.continente.pt/produto/san-jose-silver-tequila-7828271.html
@@ -35119,6 +35089,7 @@
 7854348	https://www.continente.pt/produto/fraldas-sensitive-t3-7-11kg-dodot-7854348.html
 7854374	https://www.continente.pt/produto/coffret-pote-madeira-argan-oil-7854374.html
 7854383	https://www.continente.pt/produto/fraldas-pants-activity-extra-14-19kg-t6-dodot-7854383.html
+7854385	https://www.continente.pt/produto/fraldas-pants-activity-t5-12-17kg-dodot-7854385.html
 7854387	https://www.continente.pt/produto/fraldas-pants-activity-t4-9-15kg-dodot-7854387.html
 7854802	https://www.continente.pt/produto/colorido-n-4-7854802.html
 7854987	https://www.continente.pt/produto/o-segredo-de-espinosa-de-jose-rodrigues-dos-santos-7854987.html
@@ -35199,7 +35170,6 @@
 7855839	https://www.continente.pt/produto/tu-2---talvez-tu-de-alice-kellen-7855839.html
 7855882	https://www.continente.pt/produto/po-de-talco-johnsons-baby-7855882.html
 7855883	https://www.continente.pt/produto/os-esquecidos-de-domingo-de-valerie-perrin-7855883.html
-7855887	https://www.continente.pt/produto/bluey---hora-de-dormir-7855887.html
 7855888	https://www.continente.pt/produto/diario-de-uma-miuda-como-tu---surpresa-de-maria-ines-almeida-7855888.html
 7855912	https://www.continente.pt/produto/o-diario-de-um-banana-18---fritar-a-pipoca-de-jeff-kinney-7855912.html
 7855913	https://www.continente.pt/produto/o-bando-das-cavernas-n-42---garras-e-dentes-de-nuno-caravela-7855913.html
@@ -36365,7 +36335,6 @@
 7950417	https://www.continente.pt/produto/contos-do-bosque-da-bolota---as-meias-do-sr.-raposo-de-julia-donaldson-e-axel-scheffler-7950417.html
 7950418	https://www.continente.pt/produto/o-que-e-que-se-passa-aqui-dentro-de-mariana-torres-7950418.html
 7950419	https://www.continente.pt/produto/como-sair-do-sufoco-financeiro-de-carina-meireles-7950419.html
-7953230	https://www.continente.pt/produto/procura-vinhas-velhas-reserva-alentejano-vinho-tinto-7953230.html
 7953254	https://www.continente.pt/produto/detergente-manual-loica-classico-continente-7953254.html
 7955542	https://www.continente.pt/produto/o-legado-de-elle-kennedy-7955542.html
 7956521	https://www.continente.pt/produto/a-livraria-perdida-de-evie-woods-7956521.html
@@ -36859,8 +36828,6 @@
 7983864	https://www.continente.pt/produto/tonico-facial-beauty-of-joseon-7983864.html
 7983867	https://www.continente.pt/produto/protetor-solar-stick-fps-50-tocobo-7983867.html
 7983871	https://www.continente.pt/produto/leite-de-limpeza-ameixa-beauty-of-joseon-7983871.html
-7983876	https://www.continente.pt/produto/tonico-facial-acido-hialuronico-stay-well-7983876.html
-7983877	https://www.continente.pt/produto/serum-facial-vitamina-c-stay-well-7983877.html
 7983879	https://www.continente.pt/produto/bb-cream-bege-natural-n.23-7983879.html
 7983885	https://www.continente.pt/produto/mascara-facial-cha-verde-missha-7983885.html
 7983886	https://www.continente.pt/produto/espuma-de-limpeza-cacau-missha-7983886.html
@@ -37615,7 +37582,6 @@
 8012193	https://www.continente.pt/produto/van-zeller-co-vintage-2020-vinho-do-porto-8012193.html
 8012197	https://www.continente.pt/produto/palacio-da-anadia-vinho-conde-de-anadia-grande-reserva-branco-dao-vinho-branco-8012197.html
 8012201	https://www.continente.pt/produto/louis-latour-corton-charlemagne-branco-vinho-branco-8012201.html
-8012206	https://www.continente.pt/produto/louis-latour-meursault-branco-vinho-branco-8012206.html
 8012212	https://www.continente.pt/produto/quinta-da-alorna-vinho-fernao-pires-tejo-branco-vinho-branco-8012212.html
 8012216	https://www.continente.pt/produto/quinta-da-alorna-vinho-reserva-das-pedras-branco-tejo-branco-vinho-branco-8012216.html
 8012230	https://www.continente.pt/produto/henriques-henriques-bastardo-1927-vinho-da-madeira-8012230.html
@@ -37687,13 +37653,11 @@
 8012408	https://www.continente.pt/produto/moutard-champanhe-ice-edition-brut-8012408.html
 8012410	https://www.continente.pt/produto/velho-terra-aguardente-pera-sao-bartolomeu-8012410.html
 8012412	https://www.continente.pt/produto/aguardente-velho-terra-ginja-8012412.html
-8012416	https://www.continente.pt/produto/adega-de-borba-aguardente-vinica-reserva-8012416.html
 8012418	https://www.continente.pt/produto/borlido-espumante-baga-bruto-8012418.html
 8012422	https://www.continente.pt/produto/nonino-aperitivo-botanical-8012422.html
 8012423	https://www.continente.pt/produto/chabot-aguardente-armagnac-extra-8012423.html
 8012427	https://www.continente.pt/produto/aguardente-armagnac-chabot-napoleon-8012427.html
 8012428	https://www.continente.pt/produto/jose-sarmento-bebida-espirituosa-8012428.html
-8012432	https://www.continente.pt/produto/prince-richemont-espumante-rose-8012432.html
 8012433	https://www.continente.pt/produto/brandy-lepanto-8012433.html
 8012434	https://www.continente.pt/produto/cachaca-velho-barreiro-diamond-8012434.html
 8012437	https://www.continente.pt/produto/calvados-fine-pere-preaux-8012437.html
@@ -37744,7 +37708,6 @@
 8012527	https://www.continente.pt/produto/aultmore-whisky-foggie-moss-25-anos-malt-8012527.html
 8012533	https://www.continente.pt/produto/bowmore-whisky-25-anos-malt-8012533.html
 8012540	https://www.continente.pt/produto/cardhu-whisky-gold-reserve-malt-8012540.html
-8012543	https://www.continente.pt/produto/glenlivet-whisky-25-anos-malt-8012543.html
 8012546	https://www.continente.pt/produto/glenfiddich-whisky-25-anos-malt-8012546.html
 8012550	https://www.continente.pt/produto/glenrothes-whisky-vintage-1991-malt-8012550.html
 8012551	https://www.continente.pt/produto/glenfarclas-whisky-30-anos-malt-8012551.html
@@ -38361,7 +38324,6 @@
 8025034	https://www.continente.pt/produto/piano-17-reserva-douro-vinho-tinto-8025034.html
 8025053	https://www.continente.pt/produto/prometo-falhar-edicao-comemorativa-10-anos-de-pedro-chagas-freitas-8025053.html
 8025068	https://www.continente.pt/produto/gelado-after-dinner-magnum-8025068.html
-8025535	https://www.continente.pt/produto/coffret-gel-de-banho-desodorizante-e-creme-de-maos-dove-8025535.html
 8025629	https://www.continente.pt/produto/frigideira-i-premium-stone-tescoma-8025629.html
 8025630	https://www.continente.pt/produto/conjunto-de-3-cacarolas-pega-removivel-vario-tescoma-8025630.html
 8025631	https://www.continente.pt/produto/lava-tudo-limao-ajax-8025631.html
@@ -38478,7 +38440,7 @@
 8030111	https://www.continente.pt/produto/pao-de-forma-especial-torradas-rusticas-continente-8030111.html
 8030112	https://www.continente.pt/produto/picos-sem-gluten-continente-8030112.html
 8030114	https://www.continente.pt/produto/leite-uht-meio-gordo-selecionado-sem-lactose-livre-matinal-8030114.html
-8030128	https://www.continente.pt/produto/leite-aromatizado-baunilha-mimosa-8030128.html
+8030128	https://www.continente.pt/produto/leite-aromatizado-baunilha-lanchinho-booom-mimosa-8030128.html
 8030142	https://www.continente.pt/produto/chama-de-ferro-de-rebecca-yarros-8030142.html
 8030147	https://www.continente.pt/produto/esferografica-com-4-cores-pastel-varias-cores-8030147.html
 8030149	https://www.continente.pt/produto/lapis-evolution-pastel-hb-bic-8030149.html
@@ -38733,7 +38695,6 @@
 8034851	https://www.continente.pt/produto/quinta-do-mondego-dao-vinho-rose-8034851.html
 8034856	https://www.continente.pt/produto/ajuda-alentejano-vinho-rose-8034856.html
 8034857	https://www.continente.pt/produto/lento-douro-vinho-branco-8034857.html
-8034862	https://www.continente.pt/produto/herdade-da-rocha-alentejo-vinho-tinto-8034862.html
 8034864	https://www.continente.pt/produto/h.-m.-borges-sercial-10-anos-vinho-da-madeira-8034864.html
 8034865	https://www.continente.pt/produto/herdade-aldeia-de-cima-myndru-alentejano-vinho-tinto-8034865.html
 8034867	https://www.continente.pt/produto/portas-da-herdade-alicante-bouschet-alentejano-vinho-tinto-8034867.html
@@ -39004,6 +38965,7 @@
 8037319	https://www.continente.pt/produto/porta-talheres-rattan-kasa-8037319.html
 8037320	https://www.continente.pt/produto/cesto-para-pao-rattan-kasa-8037320.html
 8037329	https://www.continente.pt/produto/tigela-caldo-verde-sem-pintura-8037329.html
+8037337	https://www.continente.pt/produto/bolo-da-avo-de-chocolate-sem-gluten-museu-do-pao-8037337.html
 8037340	https://www.continente.pt/produto/bolo-da-avo-de-marmore-sem-gluten-museu-do-pao-8037340.html
 8037346	https://www.continente.pt/produto/biscoitos-de-canela-sem-gluten-museu-do-pao-8037346.html
 8037347	https://www.continente.pt/produto/biscoitos-de-laranja-sem-gluten-museu-do-pao-8037347.html
@@ -39175,7 +39137,6 @@
 8041601	https://www.continente.pt/produto/insignia-fine-tawny-vinho-do-porto-8041601.html
 8041602	https://www.continente.pt/produto/astronauta-blanc-de-noir-bruto-espumante-branco-bairrada-8041602.html
 8041608	https://www.continente.pt/produto/altaneiro-bruto-espumante-branco-bairrada-8041608.html
-8041609	https://www.continente.pt/produto/casa-do-canto-espumante-branco-bruto-branco-bairrada-8041609.html
 8041610	https://www.continente.pt/produto/m-m-turquoise-bruto-espumante-branco-bairrada-8041610.html
 8041613	https://www.continente.pt/produto/casa-do-canto-baga-bairrada-bruto-espumante-branco-8041613.html
 8041616	https://www.continente.pt/produto/m-m-turquoise-meio-seco-espumante-branco-bairrada-8041616.html
@@ -39340,7 +39301,6 @@
 8045048	https://www.continente.pt/produto/organizador-de-cabos-kasa-8045048.html
 8045049	https://www.continente.pt/produto/conjunto-3-organizadores-kasa-8045049.html
 8045063	https://www.continente.pt/produto/chamucas-de-carne-cozinha-continente-8045063.html
-8045110	https://www.continente.pt/produto/bicicleta-de-crianca-12-3-5-anos-barbie-8045110.html
 8045111	https://www.continente.pt/produto/bicicleta-de-crianca-16-5-7-anos-barbie-8045111.html
 8045112	https://www.continente.pt/produto/toalhitas-desmaquilhantes-micelares-mylabel-8045112.html
 8045113	https://www.continente.pt/produto/rissois-de-camarao-cozinha-continente-8045113.html
@@ -39671,7 +39631,6 @@
 8062571	https://www.continente.pt/produto/broas-de-coco-chabom-8062571.html
 8062572	https://www.continente.pt/produto/broas-de-laranja-chabom-8062572.html
 8062573	https://www.continente.pt/produto/broas-de-manteiga-chabom-8062573.html
-8062574	https://www.continente.pt/produto/pipocas-doces-micro-ondas-continente-8062574.html
 8062577	https://www.continente.pt/produto/bolo-de-mel-chabom-8062577.html
 8062586	https://www.continente.pt/produto/tampa-com-abertura-para-caixa-295l-43l-e-67l-inbox-kasa-8062586.html
 8062597	https://www.continente.pt/produto/bolo-de-mel-receita-caseira-chabom-8062597.html
@@ -39692,7 +39651,6 @@
 8062974	https://www.continente.pt/produto/portal-da-calcada-patusco-vinho-branco-vinho-verde-8062974.html
 8063079	https://www.continente.pt/produto/a-tribo-de-kai-n-1---a-danca-do-conta-comigo-de-raquel-diaz-reguera-8063079.html
 8063080	https://www.continente.pt/produto/na-quinta----com-autocolantes-balao-de-mala-de-atividades-8063080.html
-8063081	https://www.continente.pt/produto/pequenas-grandes-mentiras-de-tom-percival-8063081.html
 8063087	https://www.continente.pt/produto/elefante-na-sala-de-joana-marques-8063087.html
 8063090	https://www.continente.pt/produto/a-tribo-de-kai-n-2---um-novo-mundo-de-raquel-diaz-reguera-8063090.html
 8063106	https://www.continente.pt/produto/mini-aspirador-de-mao-65w-kuppler-8063106.html
@@ -39768,12 +39726,12 @@
 8066841	https://www.continente.pt/produto/jogos-de-poder-de-jules-boykoff-8066841.html
 8066846	https://www.continente.pt/produto/o-comboio-das-emocoes-de-nuno-pinto-martins-8066846.html
 8066848	https://www.continente.pt/produto/as-20-horas-no-lugar-de-sempre-de-diana-tavares-8066848.html
-8066868	https://www.continente.pt/produto/peluche-com-guizos-rosa-interbaby-8066868.html
 8066869	https://www.continente.pt/produto/powerful-de-lauren-roberts-8066869.html
 8066890	https://www.continente.pt/produto/os-vencedores-de-frederick-backman-8066890.html
 8066891	https://www.continente.pt/produto/clarividencia-e-poderes-ocultos-de-william-walker-atkinson-8066891.html
 8066892	https://www.continente.pt/produto/pensar-depressa-dizer-o-que-interessa-de-matt-abrahams-8066892.html
 8066897	https://www.continente.pt/produto/apaixona-te-pelo-problema-nao-pela-solucao-de-uri-levine-8066897.html
+8066906	https://www.continente.pt/produto/peluche-cinza-guizos-interbaby-8066906.html
 8066908	https://www.continente.pt/produto/peluche-musical-rosa-interbaby-8066908.html
 8066916	https://www.continente.pt/produto/as-sete-peles-de-esther-wilding-de-holly-ringland-8066916.html
 8066926	https://www.continente.pt/produto/manifesto-pelas-identidades-e-familias---portugal-plural-de-joao-costa-8066926.html
@@ -39947,7 +39905,7 @@
 8069721	https://www.continente.pt/produto/toalha-banho-rosa-twinko-8069721.html
 8069725	https://www.continente.pt/produto/toalha-banho-koala-twinko-8069725.html
 8069727	https://www.continente.pt/produto/saco-de-dormir-retro-rosa-twinko-8069727.html
-8069730	https://www.continente.pt/produto/manta-bebe-algodao-cinza-twinko-8069730.html
+8069728	https://www.continente.pt/produto/manta-bebe-algodao-bege-twinko-8069728.html
 8069733	https://www.continente.pt/produto/saco-de-dormir-com-pernas-savana-s-twinko-8069733.html
 8069737	https://www.continente.pt/produto/saco-de-dormir-leve-cinza-twinko-8069737.html
 8069739	https://www.continente.pt/produto/muda-fraldas-portatil-mouse-twinko-8069739.html
@@ -40018,7 +39976,6 @@
 8074959	https://www.continente.pt/produto/quinta-do-noval-reserva-douro-vinho-branco-8074959.html
 8075951	https://www.continente.pt/produto/havana-club-anejo-3-anos-rum-8075951.html
 8075977	https://www.continente.pt/produto/outeiro-dos-pinheiros-alentejano-vinho-rose-8075977.html
-8076046	https://www.continente.pt/produto/havana-club-anejo-especial-rum-8076046.html
 8076280	https://www.continente.pt/produto/cola-contacto-em-spray-400ml-pattex-8076280.html
 8076526	https://www.continente.pt/produto/grelhador-hamburguer-com-utensilio-cross-kasa-8076526.html
 8076568	https://www.continente.pt/produto/cadeira-auto-i-size-40-150cm-preta-scout-eagle-play-8076568.html
@@ -40746,6 +40703,7 @@
 8110402	https://www.continente.pt/produto/o-ursinho-do-coracao-de-frances-stickley-8110402.html
 8110409	https://www.continente.pt/produto/uma-ultima-oportunidade-de-betty-cayouette-8110409.html
 8110417	https://www.continente.pt/produto/peppa-pig---a-festa-surpresa-da-peppa-8110417.html
+8110424	https://www.continente.pt/produto/beijinhos-e-abracos-8110424.html
 8110452	https://www.continente.pt/produto/a-sombra-de-adeline-de-h.d.-carlton-8110452.html
 8110476	https://www.continente.pt/produto/corpo-e-mente-de-osho-8110476.html
 8110477	https://www.continente.pt/produto/mini-pepino-biologico-continente-bio-8110477.html
@@ -41029,7 +40987,6 @@
 8118060	https://www.continente.pt/produto/sortido-de-fruta-cristalizada-continente-8118060.html
 8118067	https://www.continente.pt/produto/conjunto-4-fitas-tecido-embrulho-note-8118067.html
 8118068	https://www.continente.pt/produto/lacos-para-presentes-m-varias-cores-note-8118068.html
-8118071	https://www.continente.pt/produto/lacos-para-presentes-s-kraft-15cm-varias-cores-note-8118071.html
 8118072	https://www.continente.pt/produto/rolo-rafia-25m-note-8118072.html
 8118073	https://www.continente.pt/produto/conjunto-cordao-6-unidades-note-8118073.html
 8118075	https://www.continente.pt/produto/stickers-100-unidades-note-8118075.html
@@ -41266,7 +41223,6 @@
 8122238	https://www.continente.pt/produto/acorda-de-camarao-cozinha-continente-8122238.html
 8122320	https://www.continente.pt/produto/coloracao-permanente-louro-claro-perola-8.18-koleston-8122320.html
 8122681	https://www.continente.pt/produto/ambientador-vela-peonia-e-cereja-glade-8122681.html
-8122735	https://www.continente.pt/produto/bombons-de-tres-chocolates-coracoes-lacasa-8122735.html
 8122756	https://www.continente.pt/produto/ambientador-vela-baunilha-glade-8122756.html
 8122759	https://www.continente.pt/produto/ambientador-vela-mel-e-chocolate-glade-8122759.html
 8122786	https://www.continente.pt/produto/mandolina-2-em-1-kasa-8122786.html
@@ -41287,6 +41243,7 @@
 8122941	https://www.continente.pt/produto/corretor-accord-parfait-serum-acido-hialuronico-e-cafeina-1n-loreal-paris-8122941.html
 8122942	https://www.continente.pt/produto/corretor-accord-parfait-serum-acido-hialuronico-e-cafeina-1r-loreal-paris-8122942.html
 8122944	https://www.continente.pt/produto/corretor-accord-parfait-serum-acido-hialuronico-e-cafeina-4n-loreal-paris-8122944.html
+8122945	https://www.continente.pt/produto/corretor-accord-parfait-serum-acido-hialuronico-e-cafeina-5d-loreal-paris-8122945.html
 8122946	https://www.continente.pt/produto/creme-iluminador-lumi-glotion-light-loreal-paris-8122946.html
 8122947	https://www.continente.pt/produto/mascara-de-pestanas-false-lash-oversized-black-loreal-paris-8122947.html
 8122948	https://www.continente.pt/produto/creme-iluminador-lumi-glotion-medium-loreal-paris-8122948.html
@@ -42189,7 +42146,6 @@
 8161475	https://www.continente.pt/produto/intensificador-perfume-elixir-flores-de-primavera-comfort-8161475.html
 8161486	https://www.continente.pt/produto/vermelho-delicado-de-teresa-veiga-8161486.html
 8161656	https://www.continente.pt/produto/psico-cibernetica-de-maxwell-maltz-8161656.html
-8161657	https://www.continente.pt/produto/noodles-frango-piri-piri-knorr-8161657.html
 8161676	https://www.continente.pt/produto/queijo-fresco-trufa-boursin-8161676.html
 8161686	https://www.continente.pt/produto/queijo-chevre-soignon-8161686.html
 8162267	https://www.continente.pt/produto/conjunto-10-tacas-250ml-papel-soft-amarelo-kasa-8162267.html
@@ -42514,7 +42470,6 @@
 8169986	https://www.continente.pt/produto/o-super-guia-das-pequenas-feiticeiras-de-aurore-meyer-8169986.html
 8169996	https://www.continente.pt/produto/queijo-fundido-curado-light-porcoes-a-vaca-que-ri-8169996.html
 8170006	https://www.continente.pt/produto/bluey---12-dias-para-o-natal-8170006.html
-8170116	https://www.continente.pt/produto/massajador-de-pes-bazarao-8170116.html
 8170159	https://www.continente.pt/produto/mataras-um-culpado-e-dois-inocentes-de-rodrigo-guedes-de-carvalho-8170159.html
 8170208	https://www.continente.pt/produto/os-100-mantras-de-jesus-de-alexandra-solnado-8170208.html
 8170318	https://www.continente.pt/produto/o-vale-da-paixao-de-lidia-jorge-8170318.html
@@ -42576,7 +42531,6 @@
 8171272	https://www.continente.pt/produto/ponte-da-barca-reserva-dos-socios-aguardente-xo-com-copo-8171272.html
 8171273	https://www.continente.pt/produto/marques-de-marialva-reserva-aguardente-velha-8171273.html
 8171276	https://www.continente.pt/produto/as-mais-belas-cancoes-de-natal-de-katie-cotton-e-amy-adele-8171276.html
-8171286	https://www.continente.pt/produto/historias-hilariantes-da-historia-de-portugal-de-mafalda-cordeiro-8171286.html
 8171287	https://www.continente.pt/produto/vamos-resolver-problemas---corresponder-e-agrupar-de-toni-stemp-8171287.html
 8171288	https://www.continente.pt/produto/vamos-resolver-problemas---formas-e-padroes-de-toni-stemp-8171288.html
 8171289	https://www.continente.pt/produto/cartas-felizes-de-susanna-isern-8171289.html
@@ -42931,9 +42885,9 @@
 8188503	https://www.continente.pt/produto/fraldas-sensitive-t5-12-17kg-dodot-8188503.html
 8188538	https://www.continente.pt/produto/detergente-maquina-roupa-po-lavanda-continente-8188538.html
 8188566	https://www.continente.pt/produto/cabeca-de-toiro-reserva-tejo-conjunto-vinho-branco-e-tinto-8188566.html
+8189895	https://www.continente.pt/produto/manta-estrela-75x100cm-perola-happy-bear-8189895.html
 8189896	https://www.continente.pt/produto/historias-sobre-empatia-de-susanna-isern-e-rocio-bonilla-8189896.html
 8189906	https://www.continente.pt/produto/liquido-radiador-anticongelante-verde-boost-8189906.html
-8189907	https://www.continente.pt/produto/manta-estrela-75x100cm-rosa-happy-bear-8189907.html
 8189911	https://www.continente.pt/produto/ambientador-auto-pendurar-frasco-baunilha-boost-8189911.html
 8189916	https://www.continente.pt/produto/spary-jantes-descontaminante-boost-8189916.html
 8189917	https://www.continente.pt/produto/sao-domingos-millesime-espumante-bairrada-bruto-rose-8189917.html
@@ -44481,7 +44435,6 @@
 8290964	https://www.continente.pt/produto/o-ladrao-de-cadernos-de-gianni-solla-8290964.html
 8290979	https://www.continente.pt/produto/breakup-artists-de-adriana-mather-8290979.html
 8290988	https://www.continente.pt/produto/canja-de-galinha-knorr-8290988.html
-8290989	https://www.continente.pt/produto/sopa-de-alho-frances-knorr-8290989.html
 8290991	https://www.continente.pt/produto/sopa-de-espargos-knorr-8290991.html
 8290993	https://www.continente.pt/produto/sopa-de-legumes-knorr-8290993.html
 8290996	https://www.continente.pt/produto/sopa-de-letras-knorr-8290996.html
@@ -44990,8 +44943,6 @@
 8370734	https://www.continente.pt/produto/detergente-manual-loica-ultra-jasmim-rosa-fairy-8370734.html
 8370738	https://www.continente.pt/produto/detergente-manual-loica-limpeza-e-cuidado-aloe-vera-e-cetim-fairy-8370738.html
 8370744	https://www.continente.pt/produto/detergente-manual-loica-limpeza-e-cuidado-aloe-vera-e-cetim-fairy-8370744.html
-8370846	https://www.continente.pt/produto/cheesecake-de-frutos-silvestres-cozinha-continente-8370846.html
-8370884	https://www.continente.pt/produto/pudim-de-ovos-cozinha-continente-8370884.html
 8370993	https://www.continente.pt/produto/lego-minecraft---o-ataque-a-aldeia-do-balao-ghast---21273-8370993.html
 8370995	https://www.continente.pt/produto/lego-ideas---a-evolucao-do-stem---21355-8370995.html
 8370996	https://www.continente.pt/produto/lego-disney---vestidos-da-malefica-e-da-cruella-de-vil---43262-8370996.html
@@ -45078,6 +45029,7 @@
 8375657	https://www.continente.pt/produto/kaiju-n.-8-volume-4-de-naoya-matsumoto-8375657.html
 8375658	https://www.continente.pt/produto/kaiju-n.-8-volume-6-de-naoya-matsumoto-8375658.html
 8375666	https://www.continente.pt/produto/kaiju-n.-8-volume-7-de-naoya-matsumoto-8375666.html
+8375729	https://www.continente.pt/produto/manta-polar-com-bolinhas-perola-liliposas-8375729.html
 8375731	https://www.continente.pt/produto/doudou-ursinho-perola-interbaby-8375731.html
 8375734	https://www.continente.pt/produto/peluche-musical-leao-interbaby-8375734.html
 8375735	https://www.continente.pt/produto/peluche-musical-polvo-interbaby-8375735.html
@@ -46794,7 +46746,6 @@
 8452486	https://www.continente.pt/produto/zoko---jogo-rummy-8452486.html
 8453641	https://www.continente.pt/produto/sabonete-liquido-recarga-coco-e-mel-mylabel-8453641.html
 8453642	https://www.continente.pt/produto/sabonete-liquido-recarga-cremoso-mylabel-8453642.html
-8453643	https://www.continente.pt/produto/sabonete-liquido-recarga-leite-e-mel-mylabel-8453643.html
 8453754	https://www.continente.pt/produto/as-servicais-livro-de-bolso-de-kathryn-stockett-8453754.html
 8453755	https://www.continente.pt/produto/sonata-em-auschwitz-livro-de-bolso-de-luize-valente-8453755.html
 8453756	https://www.continente.pt/produto/negro-como-o-mar-livro-de-bolso-de-mary-higgins-clark-8453756.html
@@ -49212,7 +49163,6 @@
 8532564	https://www.continente.pt/produto/wicked---boneca-glinda-cantora-8532564.html
 8532786	https://www.continente.pt/produto/prato-185cm-limao-kasa-8532786.html
 8532789	https://www.continente.pt/produto/taca-350ml-rabanete-kasa-8532789.html
-8532791	https://www.continente.pt/produto/prato-255cm-branco-com-centro-azul-kasa-8532791.html
 8532792	https://www.continente.pt/produto/prato-redondo-255cm-rosa-com-centro-amarelo-kasa-8532792.html
 8532796	https://www.continente.pt/produto/taca-alcachofra-kasa-8532796.html
 8532797	https://www.continente.pt/produto/taca-350ml-nabo-kasa-8532797.html
@@ -49515,6 +49465,7 @@
 8546854	https://www.continente.pt/produto/jarra-garrafa-com-cerejas-rosa-kasa-8546854.html
 8546858	https://www.continente.pt/produto/jarra-garrafa-de-chili-laranja-kasa-8546858.html
 8546878	https://www.continente.pt/produto/almofada-45x45cm-all-over-mini-cerejas-kasa-8546878.html
+8546880	https://www.continente.pt/produto/almofada-36cm-redonda-all-over-cerejas-kasa-8546880.html
 8546888	https://www.continente.pt/produto/almofada-a-melhor-mae-45x45x10cm-rosa-kasa-8546888.html
 8546889	https://www.continente.pt/produto/coxim-40x40cm-cerejas-kasa-8546889.html
 8546952	https://www.continente.pt/produto/queijo-branco-para-saladas-omiros-8546952.html
@@ -49716,7 +49667,6 @@
 8576401	https://www.continente.pt/produto/carrinho-de-passeio-cinza-uvea-8576401.html
 8576680	https://www.continente.pt/produto/mochila-rosa-com-peluche-unicornio-uvea-8576680.html
 8577104	https://www.continente.pt/produto/isqueiro-multiusos-flexivel-continente-8577104.html
-8577132	https://www.continente.pt/produto/bombons-de-chocolate-de-leite-com-avela-sporting-candycat-8577132.html
 8577168	https://www.continente.pt/produto/bombons-de-chocolate-de-leite-com-avela-candycat-8577168.html
 8577169	https://www.continente.pt/produto/bombons-de-chocolate-de-leite-com-caramelo-salgado-candycat-8577169.html
 8577264	https://www.continente.pt/produto/bombons-de-chocolate-caixa-ouro-candycat-8577264.html
@@ -50351,7 +50301,6 @@
 8591785	https://www.continente.pt/produto/noodles-de-vegetais-x-press-wai-wai-8591785.html
 8591788	https://www.continente.pt/produto/consola-ps5-1-tb-playstation-8591788.html
 8591791	https://www.continente.pt/produto/noodles-de-galinha-x-press-wai-wai-8591791.html
-8591815	https://www.continente.pt/produto/noodles-de-galinha-x-press-wai-wai-8591815.html
 8591836	https://www.continente.pt/produto/noodles-de-carne-de-vaca-x-press-wai-wai-8591836.html
 8591856	https://www.continente.pt/produto/consola-ps5-edicao-digital-825-gb-playstation-8591856.html
 8593112	https://www.continente.pt/produto/acendalhas-ecologicas-80-cubos-quinas-8593112.html
@@ -50403,6 +50352,7 @@
 8595387	https://www.continente.pt/produto/conjunto-de-refeicao-mesa-e-2-cadeiras-verde-acores-kasa-8595387.html
 8595489	https://www.continente.pt/produto/taming-7-de-chloe-walsh-8595489.html
 8595599	https://www.continente.pt/produto/conjunto-10-pratos-kasa-8595599.html
+8595600	https://www.continente.pt/produto/conjunto-10-tacas-kasa-8595600.html
 8595601	https://www.continente.pt/produto/conjunto-10-pratos-de-sobremesa-kasa-8595601.html
 8595740	https://www.continente.pt/produto/caderno-a5-80-folhas-positive-8595740.html
 8595741	https://www.continente.pt/produto/lancheira-positive-8595741.html
@@ -50907,7 +50857,6 @@
 8610029	https://www.continente.pt/produto/pequena-biblioteca-de-contos-classicos-8610029.html
 8610030	https://www.continente.pt/produto/arco-iris-magicos---livro-para-colorir-8610030.html
 8610102	https://www.continente.pt/produto/sublinhadores-fun-food-8610102.html
-8610105	https://www.continente.pt/produto/caderno-espiral-a5-pautado-com-squichy-60-folhas-fun-food-8610105.html
 8610106	https://www.continente.pt/produto/esferografica-preta-com-topo-rotativo-capivara-8610106.html
 8610108	https://www.continente.pt/produto/esferograficas-topo-pipocas-fun-food-8610108.html
 8610112	https://www.continente.pt/produto/copo-termico-inox-280ml-fun-food-8610112.html
@@ -51863,7 +51812,6 @@
 8640539	https://www.continente.pt/produto/trela-para-cao-cheesy-m-dashi-8640539.html
 8640540	https://www.continente.pt/produto/trela-para-cao-cheesy-l-dashi-8640540.html
 8640541	https://www.continente.pt/produto/peitoral-para-cao-e-gato-cheesy-xs-dashi-8640541.html
-8640542	https://www.continente.pt/produto/peitoral-para-cao-e-gato-cheesy-s-dashi-8640542.html
 8640543	https://www.continente.pt/produto/peitoral-para-cao-e-gato-cheesy-m-dashi-8640543.html
 8640544	https://www.continente.pt/produto/peitoral-para-cao-cheesy-l-dashi-8640544.html
 8640545	https://www.continente.pt/produto/peitoral-para-cao-cheesy-xl-dashi-8640545.html
@@ -52007,9 +51955,13 @@
 8644539	https://www.continente.pt/produto/barbecue-carvao-2-grelhas-95x48x83cm-preto-miramar-bbq-collection-8644539.html
 8644540	https://www.continente.pt/produto/barbecue-carvao-92x56x885cm-preto-portimao-bbq-collection-8644540.html
 8644541	https://www.continente.pt/produto/barbecue-carvao-45x42x71cm-preto-alfama-bbq-collection-8644541.html
+8644542	https://www.continente.pt/produto/barbecue-carvao-54x535x100cm-preto-ericeira-bbq-collection-8644542.html
+8644543	https://www.continente.pt/produto/barbecue-carvao-2-grelhas-94x45x97cm-preto-peniche-bbq-collection-8644543.html
 8644545	https://www.continente.pt/produto/barbecue-carvao-63x42x32cm-preto-funchal-bbq-collection-8644545.html
 8644547	https://www.continente.pt/produto/barbecue-eletrico-1800w-leca-grelha-bbq-collection-8644547.html
+8644548	https://www.continente.pt/produto/barbecue-eletrico-2200w-50x25x110cm-preto-lagos-bbq-collection-8644548.html
 8644549	https://www.continente.pt/produto/barbecue-eletrico-1000w-76x385x78cm-preto-comporta-bbq-collection-8644549.html
+8644555	https://www.continente.pt/produto/barbecue-gas-97x55x100cm-preto-troia-bbq-collection-8644555.html
 8644564	https://www.continente.pt/produto/detergente-manual-loica-recarga-poder-3-em-1-fairy-8644564.html
 8644574	https://www.continente.pt/produto/moet-chandon-champanhe-edicao-natal-brut-branco-8644574.html
 8644575	https://www.continente.pt/produto/trinca-bolotas-reserva-alentejano-vinho-tinto-8644575.html
@@ -52034,6 +51986,7 @@
 8645076	https://www.continente.pt/produto/flawless-edicao-especial-de-elsie-silver-8645076.html
 8645096	https://www.continente.pt/produto/2030-de-mauro-f.-guillen-8645096.html
 8645156	https://www.continente.pt/produto/25-de-novembro-de-paulo-moura-8645156.html
+8645213	https://www.continente.pt/produto/saco-compras-turismo-bege-kasa-8645213.html
 8645297	https://www.continente.pt/produto/copo-3d-malmequer-500ml-kasa-8645297.html
 8645298	https://www.continente.pt/produto/jarro-cato-15l-kasa-8645298.html
 8645299	https://www.continente.pt/produto/jarro-trevo-15l-kasa-8645299.html
@@ -52120,7 +52073,6 @@
 8647022	https://www.continente.pt/produto/extensao-europlug-basci-preto-boost-8647022.html
 8647023	https://www.continente.pt/produto/extensao-schuko-preto-boost-8647023.html
 8647039	https://www.continente.pt/produto/ficha-dupla-basica-10a-preta-boost-8647039.html
-8647040	https://www.continente.pt/produto/ficha-dupla-schuko-16a-preta-boost-8647040.html
 8647059	https://www.continente.pt/produto/national-geographic-kids---animais-incriveis-8647059.html
 8647070	https://www.continente.pt/produto/fita-metrica-digital-boost-8647070.html
 8647078	https://www.continente.pt/produto/toy-story-5---vamos-brincar-8647078.html
@@ -52260,7 +52212,6 @@
 8649628	https://www.continente.pt/produto/piacaba-renda-poliresina-bege-kasa-8649628.html
 8649630	https://www.continente.pt/produto/conjunto-3-cestos-retangulares-bambu-branco-kasa-8649630.html
 8649632	https://www.continente.pt/produto/conjunto-3-cestos-retangulares-bambu-preto-kasa-8649632.html
-8649633	https://www.continente.pt/produto/cesto-com-pega-madeira-preto-kasa-8649633.html
 8649634	https://www.continente.pt/produto/saboneteira-renda-poliresina-bege-kasa-8649634.html
 8649635	https://www.continente.pt/produto/cesto-com-pega-madeira-branco-kasa-8649635.html
 8649636	https://www.continente.pt/produto/conjunto-3-cestos-redondos-bambu-branco-kasa-8649636.html
@@ -52473,7 +52424,6 @@
 8653668	https://www.continente.pt/produto/conjunto-3-toalhas-suave-branco-kasa-8653668.html
 8653669	https://www.continente.pt/produto/conjunto-3-toalhas-suave-bege-kasa-8653669.html
 8653670	https://www.continente.pt/produto/toalha-banho-suave-verde-kasa-8653670.html
-8653671	https://www.continente.pt/produto/toalha-banho-bege-kasa-8653671.html
 8653672	https://www.continente.pt/produto/toalha-maos-suave-bege-kasa-8653672.html
 8653673	https://www.continente.pt/produto/toalha-banho-suave-branco-kasa-8653673.html
 8653674	https://www.continente.pt/produto/toalha-banho-suave-bege-kasa-8653674.html
@@ -53471,7 +53421,6 @@
 8701465	https://www.continente.pt/produto/o-comboio-da-linha-hankyu-de-hiro-arikawa-8701465.html
 8701466	https://www.continente.pt/produto/kokoro---o-coracao-da-alma-japonesa-de-beth-kempton-8701466.html
 8701475	https://www.continente.pt/produto/classificador-a4-com-mola-varias-cores-note-8701475.html
-8701477	https://www.continente.pt/produto/classificador-envelope-com-mola-a6-varias-cores-note-8701477.html
 8701480	https://www.continente.pt/produto/classificador-a4-com-ferragem-varias-cores-note-8701480.html
 8701770	https://www.continente.pt/produto/tampao-sem-aplicador-super-mylabel-8701770.html
 8701785	https://www.continente.pt/produto/conjunto-3-malas-de-viagem-move-cabinemediagrande-berg-8701785.html
@@ -54148,6 +54097,7 @@
 8719254	https://www.continente.pt/produto/bitzee---mascote-digital-doghouse-8719254.html
 8719257	https://www.continente.pt/produto/maisto---carro-old-legend-136-varios-modelos-8719257.html
 8719268	https://www.continente.pt/produto/mopa-pink-edicao-limitada-com-8-panos-secos-e-3-humidos-swiffer-8719268.html
+8719277	https://www.continente.pt/produto/bburago---carro-formula-1-164-varios-modelos-8719277.html
 8719278	https://www.continente.pt/produto/molho-big-crispy-calve-8719278.html
 8719279	https://www.continente.pt/produto/molho-pickles-calve-8719279.html
 8719289	https://www.continente.pt/produto/recarga-mopa-pink-edicao-limitada-swiffer-8719289.html
@@ -54324,6 +54274,7 @@
 8721966	https://www.continente.pt/produto/lego-duplo---a-casa-do-mickey-mouse-com-a-minnie-e-o-pluto---10465-8721966.html
 8721973	https://www.continente.pt/produto/lego---o-batmobile-do-batman---76332-8721973.html
 8721975	https://www.continente.pt/produto/colcha-soft-240x220cm-cinza-kasa-8721975.html
+8721976	https://www.continente.pt/produto/colcha-soft-260x240cm-cinza-kasa-8721976.html
 8721978	https://www.continente.pt/produto/colcha-soft-240x220cm-bege-kasa-8721978.html
 8721979	https://www.continente.pt/produto/colcha-soft-26x240cm-bege-kasa-8721979.html
 8721984	https://www.continente.pt/produto/lego-duplo---dinossauro-spidey-rex-contra-green-goblin---10463-8721984.html
@@ -55201,6 +55152,7 @@
 8756804	https://www.continente.pt/produto/locao-corporal-essential-healing-vaseline-8756804.html
 8756805	https://www.continente.pt/produto/serum-corporal-gluta-hya-flawless-tone-vaseline-8756805.html
 8756813	https://www.continente.pt/produto/porcoes-de-pescada-do-cabo-sem-pele-pescanova-8756813.html
+8756866	https://www.continente.pt/produto/funko---figura-disney-princess---moana-8756866.html
 8756869	https://www.continente.pt/produto/filetes-de-dourada-com-molho-bulhao-pato-continente-8756869.html
 8756878	https://www.continente.pt/produto/filetes-de-robalo-continente-8756878.html
 8756896	https://www.continente.pt/produto/funko---figura-one-piece---tony-tony-chopper-8756896.html
@@ -55271,6 +55223,8 @@
 8757423	https://www.continente.pt/produto/caderno-smart-espiral-a4-pautado-varias-cores-marshmallow-8757423.html
 8757424	https://www.continente.pt/produto/caderno-smart-espiral-a4-pautado-varias-cores-marshmallow-8757424.html
 8757425	https://www.continente.pt/produto/recarga-papel-a4-pautado-para-caderno-smart-8757425.html
+8757426	https://www.continente.pt/produto/bloco-de-esbocos-a5-100-folhas-note-8757426.html
+8757427	https://www.continente.pt/produto/bloco-de-esbocos-a4-100-folhas-note-8757427.html
 8757428	https://www.continente.pt/produto/bloco-de-esbocos-a3-100-folhas-note-8757428.html
 8757429	https://www.continente.pt/produto/bloco-papel-manteigueiro-45x335cm-10-folhas-note-8757429.html
 8757430	https://www.continente.pt/produto/stitch-viaja-no-tempo%E2%80%A6-no-antigo-egito-8757430.html
@@ -55285,12 +55239,16 @@
 8757457	https://www.continente.pt/produto/caderno-agrafado-a5-capa-soft-pautado-note-8757457.html
 8757458	https://www.continente.pt/produto/caderno-a5-capa-dura-liso-note-8757458.html
 8757459	https://www.continente.pt/produto/caderno-agrafado-a5-capa-dura-pautado-varias-cores-note-8757459.html
+8757460	https://www.continente.pt/produto/caderno-agrafado-com-elastico-a5-classic-liso-varias-cores-note-8757460.html
 8757461	https://www.continente.pt/produto/conjunto-de-3-cadernos-a7-preto-note-8757461.html
 8757462	https://www.continente.pt/produto/conjunto-3-cadernos-30-folhas-9x14cm-pautados-note-8757462.html
 8757463	https://www.continente.pt/produto/ciencia-e-jogo---kit-laboratorio-de-mecanica-carro-supersonico-8757463.html
 8757464	https://www.continente.pt/produto/caderno-de-aguarela-a3-20-folhas-note-8757464.html
+8757465	https://www.continente.pt/produto/caderno-de-aguarela-a4-20-folhas-note-8757465.html
+8757466	https://www.continente.pt/produto/caderno-de-desenho-a5-100-folhas-note-8757466.html
 8757467	https://www.continente.pt/produto/caderno-de-desenho-a4-100-folhas-note-8757467.html
 8757468	https://www.continente.pt/produto/capa-com-elastico-a4-varias-cores-note-8757468.html
+8757469	https://www.continente.pt/produto/capa-com-elastico-a3-varias-cores-note-8757469.html
 8757498	https://www.continente.pt/produto/bebida-energetica-em-lata-gaseificada-manga-e-limao-sem-acucar-celsius-8757498.html
 8757501	https://www.continente.pt/produto/gelo-instantaneo-sport-continente-8757501.html
 8757539	https://www.continente.pt/produto/pasta-de-dentes-manchas-colgate-max-white-8757539.html
@@ -55513,7 +55471,6 @@
 8762494	https://www.continente.pt/produto/letra-love-branca-coracao-kasa-8762494.html
 8762495	https://www.continente.pt/produto/letra-home-com-casa-branca-kasa-8762495.html
 8762496	https://www.continente.pt/produto/moldura-10x15cm-branca-centro-madeira-kasa-8762496.html
-8762497	https://www.continente.pt/produto/moldura-10x15cm-estrutura-dourada-kasa-8762497.html
 8762498	https://www.continente.pt/produto/moldura-ondulada-10x15cm-dourada-kasa-8762498.html
 8762499	https://www.continente.pt/produto/moldura-10x15cm-dourada-petalas-kasa-8762499.html
 8762500	https://www.continente.pt/produto/moldura-10x15cm-dourada-flores-kasa-8762500.html
@@ -55619,7 +55576,6 @@
 8762617	https://www.continente.pt/produto/prato-aperitivo-em-forma-de-arvore-kasa-8762617.html
 8762618	https://www.continente.pt/produto/bule-650ml-pai-natal-kasa-8762618.html
 8762619	https://www.continente.pt/produto/prato-bolo-pai-natal-e-gingerbread-kasa-8762619.html
-8762620	https://www.continente.pt/produto/prato-aperitivo-com-3-tacas-natal-kasa-8762620.html
 8762621	https://www.continente.pt/produto/manteigueira-rena-kasa-8762621.html
 8762622	https://www.continente.pt/produto/prato-bolo-figuras-de-natal-kasa-8762622.html
 8762623	https://www.continente.pt/produto/taca-150ml-gingerbread-kasa-8762623.html
@@ -56248,7 +56204,6 @@
 8772112	https://www.continente.pt/produto/ice-tea-lima-e-menta-fuze-tea-8772112.html
 8772113	https://www.continente.pt/produto/ice-tea-pessego-e-hibiscus-fuze-tea-8772113.html
 8772114	https://www.continente.pt/produto/ice-tea-pessego-continente-8772114.html
-8772115	https://www.continente.pt/produto/ice-tea-pessego-continente-8772115.html
 8772116	https://www.continente.pt/produto/iced-tea-de-manga-continente-8772116.html
 8772117	https://www.continente.pt/produto/ice-tea-limao-continente-8772117.html
 8772118	https://www.continente.pt/produto/ice-tea-manga-continente-8772118.html
@@ -56593,6 +56548,8 @@
 8773888	https://www.continente.pt/produto/uma-vindicacao-dos-direitos-da-mulher-de-mary-wollstonecraft-8773888.html
 8773889	https://www.continente.pt/produto/o-estranho-caso-do-dr.-jekyll-e-do-sr.-hyde-e-outros-contos-de-robert-louis-stevenson-8773889.html
 8773899	https://www.continente.pt/produto/azeite-virgem-extra-frutado-rossio-8773899.html
+8774007	https://www.continente.pt/produto/contemporal-vinho-do-porto-ruby-8774007.html
+8774008	https://www.continente.pt/produto/contemporal-vinho-do-porto-tawny-8774008.html
 8774009	https://www.continente.pt/produto/amaciador-roupa-concentrado-hammam-tesori-doriente-8774009.html
 8774010	https://www.continente.pt/produto/amaciador-roupa-concentrado-ikigai-tesori-doriente-8774010.html
 8774017	https://www.continente.pt/produto/amaciador-roupa-concentrado-ayurveda-tesori-doriente-8774017.html
@@ -56627,6 +56584,7 @@
 8775752	https://www.continente.pt/produto/caderno-de-desenho-a4-note-8775752.html
 8775753	https://www.continente.pt/produto/caderno-agrafado-a4-flex-preto-note-8775753.html
 8775754	https://www.continente.pt/produto/caderno-agrafado-quadriculado-a4-flex-note-8775754.html
+8775755	https://www.continente.pt/produto/caderno-agrafado-pautado-flex-a4-verde-escuro-note-8775755.html
 8775757	https://www.continente.pt/produto/caderno-agrafado-quadriculado-a4-flex-varias-cores-note-8775757.html
 8775758	https://www.continente.pt/produto/caderno-agrafado-a4-quadriculado-pastel-varias-cores-note-8775758.html
 8775759	https://www.continente.pt/produto/caderno-agrafado-a4-pautado-pastel-varias-cores-note-8775759.html
@@ -56655,7 +56613,6 @@
 8775786	https://www.continente.pt/produto/recarga-a4-100-folhas-pautado-note-8775786.html
 8775787	https://www.continente.pt/produto/sebenta-a5-40-folhas-note-8775787.html
 8775801	https://www.continente.pt/produto/tablete-de-chocolate-branco-com-pistacio-dubai-style-lindt-8775801.html
-8776322	https://www.continente.pt/produto/ambientador-200ml-revive-cinza-kasa-8776322.html
 8776327	https://www.continente.pt/produto/vela-copo-com-tampa-280g-icre-cream-vermelha-kasa-8776327.html
 8776328	https://www.continente.pt/produto/vela-copo-com-tampa-280g-icre-cream-amarela-kasa-8776328.html
 8776329	https://www.continente.pt/produto/vela-copo-150g-malagueta-amarela-kasa-8776329.html
@@ -57569,7 +57526,6 @@
 8787451	https://www.continente.pt/produto/ambientador-recarga-one--muguet-glade-8787451.html
 8787452	https://www.continente.pt/produto/protetor-solar-roll-on-kids-sensitive-fps-50-mylabel-8787452.html
 8787453	https://www.continente.pt/produto/ambientador-recarga-one-relaxing-zen-glade-8787453.html
-8787454	https://www.continente.pt/produto/protetor-solar-creme-fps-30-mylabel-8787454.html
 8787456	https://www.continente.pt/produto/protetor-solar-rosto-creme-anti-age-fps-50-mylabel-8787456.html
 8787482	https://www.continente.pt/produto/ambientador-difusor-sense-spray-one-relaxing-zen-glade-8787482.html
 8787483	https://www.continente.pt/produto/ambientador-recarga-one-lavanda-glade-8787483.html
@@ -58743,7 +58699,6 @@
 8831547	https://www.continente.pt/produto/difusor-para-cabelo-encaracolado-cobre-marshmallow-8831547.html
 8831548	https://www.continente.pt/produto/escova-portatil-2-em-1-castanho-marshmallow-8831548.html
 8831549	https://www.continente.pt/produto/mascara-led-marshmallow-8831549.html
-8831550	https://www.continente.pt/produto/mascara-led-silicone-marshmallow-8831550.html
 8831644	https://www.continente.pt/produto/casa-relvas-sauvignon-blanc-alentejano-vinho-branco-8831644.html
 8831645	https://www.continente.pt/produto/ciconia-tete-de-cuvee-alentejano-vinho-rose-8831645.html
 8831654	https://www.continente.pt/produto/porta-da-ravessa-premium-alentejo-vinho-branco-8831654.html
@@ -58939,7 +58894,6 @@
 8835675	https://www.continente.pt/produto/reborn---bebe-castanho-choco-8835675.html
 8835676	https://www.continente.pt/produto/reborn---bebe-castanho-8835676.html
 8835677	https://www.continente.pt/produto/reborn---bebe-bege-8835677.html
-8835685	https://www.continente.pt/produto/perolas-de-vinagre-balsamico-spherika-8835685.html
 8835907	https://www.continente.pt/produto/funko---figura-pokemon---magmar-8835907.html
 8835979	https://www.continente.pt/produto/funko---figura-hello-kitty-8835979.html
 8835981	https://www.continente.pt/produto/funko---figura-star-wars---the-mandalorian-com-grogu-8835981.html
@@ -59550,9 +59504,6 @@
 8847178	https://www.continente.pt/produto/pasta-de-dentes-reparacao-ativa-parodontax-8847178.html
 8847181	https://www.continente.pt/produto/tortellini-sabor-a-pizza-rana-8847181.html
 8847188	https://www.continente.pt/produto/box-toalhitas-bebe-hidratacao-continente-do-bebe-8847188.html
-8847190	https://www.continente.pt/produto/clara-aguardente-de-medronho-8847190.html
-8847192	https://www.continente.pt/produto/ervideira-aguardente-de-medronho-8847192.html
-8847194	https://www.continente.pt/produto/sulista-aguardente-de-medronho-8847194.html
 8847196	https://www.continente.pt/produto/rossio-licor-de-ginja-com-fruta-8847196.html
 8847197	https://www.continente.pt/produto/caves-montanha-dinastia-licor-de-cafe-8847197.html
 8847199	https://www.continente.pt/produto/oppidum-licor-de-ginja-sem-fruta-8847199.html
@@ -60029,7 +59980,6 @@
 8848058	https://www.continente.pt/produto/quinta-dos-quatro-ventos-grande-reserva-douro-vinho-tinto-8848058.html
 8848059	https://www.continente.pt/produto/caminhos-cruzados-reserva-dao-vinho-tinto-8848059.html
 8848060	https://www.continente.pt/produto/ataide-semedo-baga-reserva-especial-bairrada-vinho-tinto-8848060.html
-8848061	https://www.continente.pt/produto/piano-old-vines-douro-vinho-tinto-8848061.html
 8848065	https://www.continente.pt/produto/porco-espinho-dao-vinho-tinto-8848065.html
 8848066	https://www.continente.pt/produto/aguia-moura-17-barricas-douro-vinho-tinto-8848066.html
 8848067	https://www.continente.pt/produto/beija-flor-a-harmonia-douro-vinho-tinto-8848067.html
@@ -60247,7 +60197,6 @@
 8848373	https://www.continente.pt/produto/adega-marel-tonico-alentejano-vinho-branco-8848373.html
 8848374	https://www.continente.pt/produto/100-hectares-filigrana-grande-reserva-douro-vinho-branco-8848374.html
 8848375	https://www.continente.pt/produto/herdade-da-pimenta-alentejano-vinho-branco-8848375.html
-8848376	https://www.continente.pt/produto/dona-graca-bastardo-douro-vinho-rose-8848376.html
 8848377	https://www.continente.pt/produto/d.-daganel-grande-reserva-dao-vinho-branco-8848377.html
 8848378	https://www.continente.pt/produto/vale-do-chafariz-reserva-alentejano-vinho-branco-8848378.html
 8848379	https://www.continente.pt/produto/adega-de-colares-arenae-malvasia-de-colares-lisboa-vinho-branco-8848379.html
@@ -61301,7 +61250,6 @@
 8865094	https://www.continente.pt/produto/o-peso-dos-outros-de-fabio-ventura-8865094.html
 8865095	https://www.continente.pt/produto/elementar---a-tabela-periodica-explicada-de-james-m.-russell-8865095.html
 8865096	https://www.continente.pt/produto/diz-me-que-e-para-sempre-de-a.-l.-jackson-8865096.html
-8865103	https://www.continente.pt/produto/perdeu-se-relogio-de-senhora-de-alice-brito-8865103.html
 8865104	https://www.continente.pt/produto/escrito-com-sangue-na-agua-de-maria-grazia-calandrone-8865104.html
 8865105	https://www.continente.pt/produto/terra-fria-de-ferreira-de-castro-8865105.html
 8865110	https://www.continente.pt/produto/engrenagens-em-movimento-de-ryunosuke-akutagawa-8865110.html
@@ -61390,6 +61338,7 @@
 8869029	https://www.continente.pt/produto/zoko---baliza-de-futebol-dobravel--90x60cm-8869029.html
 8869039	https://www.continente.pt/produto/cadeira-de-repouso-swingee-bege-kinderkraft-8869039.html
 8869040	https://www.continente.pt/produto/cama-de-viagem-2-em-1-joy-2-cinza-kinderkraft-8869040.html
+8869041	https://www.continente.pt/produto/berco-co-sleeping-cinza-nestee-up2-kinderkraft-8869041.html
 8869042	https://www.continente.pt/produto/tapete-de-atividades-cozyplay-kinderkraft-8869042.html
 8869043	https://www.continente.pt/produto/cadeira-de-refeicao-yummy-kinderkraft-8869043.html
 8869599	https://www.continente.pt/produto/balde-do-lixo-12l-areia-8869599.html
@@ -61994,6 +61943,7 @@
 8897590	https://www.continente.pt/produto/barbie---boneca-signature-basics-modelo-07-8897590.html
 8897595	https://www.continente.pt/produto/barbie---boneca-signature-basics-modelo-06-8897595.html
 8897598	https://www.continente.pt/produto/33-razoes-para-te-voltar-a-ver-de-alice-kellen-8897598.html
+8897600	https://www.continente.pt/produto/picanha-de-borrego-8897600.html
 8897605	https://www.continente.pt/produto/barbie---boneca-signature-basics-modelo-08-8897605.html
 8897606	https://www.continente.pt/produto/barbie---boneca-signature-basics-modelo-09-8897606.html
 8897635	https://www.continente.pt/produto/quinta-de-pancas-chardonnay-lisboa-vinho-branco-8897635.html
@@ -62416,6 +62366,7 @@
 8904940	https://www.continente.pt/produto/faca-de-sobremesa-aco-inoxidavel-prateada-mikado-vintage-guy-degrenne-8904940.html
 8904941	https://www.continente.pt/produto/garfo-de-mesa-aco-inoxidavel-prateada-mikado-vintage-guy-degrenne-8904941.html
 8904942	https://www.continente.pt/produto/garfo-de-sobremesa-aco-inoxidavel-prateada-mikado-vintage-guy-degrenne-8904942.html
+8904943	https://www.continente.pt/produto/balde-de-gelo-aco-inoxidavel-cinza-newport-bar-guy-degrenne-8904943.html
 8904945	https://www.continente.pt/produto/balde-de-champagne-aco-inoxidavel-2-garrafas-cinza-newport-bar-guy-degrenne-8904945.html
 8904946	https://www.continente.pt/produto/bule-de-cha-de-porcelana-branco-salam-classique-guy-degrenne-8904946.html
 8904948	https://www.continente.pt/produto/bule-de-cha-de-porcelana-branco-salam-minerale-guy-degrenne-8904948.html
@@ -62769,6 +62720,7 @@
 8912782	https://www.continente.pt/produto/quinta-da-mimosa-peninsula-de-setubal-vinho-branco-8912782.html
 8912784	https://www.continente.pt/produto/mix-de-amendiom-crocante-continente-8912784.html
 8912838	https://www.continente.pt/produto/casa-ermelinda-freitas-peninsula-de-setubal-vinho-branco-8912838.html
+8912888	https://www.continente.pt/produto/berco-comporta-happy-bear-8912888.html
 8912893	https://www.continente.pt/produto/leite-magro-acores-com-tampa-rosca-continente-8912893.html
 8912894	https://www.continente.pt/produto/tablete-de-chocolate-de-leite-com-confetti-biscoff-milka-8912894.html
 8912963	https://www.continente.pt/produto/cadeira-de-refeicao-tavira-happy-bear-8912963.html
@@ -63373,6 +63325,7 @@
 8933312	https://www.continente.pt/produto/preparacao-para-o-exame-final-nacional-2027---biologia-e-geologia---11.-ano-8933312.html
 8933324	https://www.continente.pt/produto/preparar-o-exame-nacional-2027---biologia-e-geologia-11---11.-ano-8933324.html
 8933330	https://www.continente.pt/produto/lego-architecture---tower-bridge---21067-8933330.html
+8933331	https://www.continente.pt/produto/lego---capacete-de-ayrton-senna-formula-1---43024-8933331.html
 8933332	https://www.continente.pt/produto/comida-humida-para-gato-adulto-delicatessen-atum-advance-8933332.html
 8933333	https://www.continente.pt/produto/preparacao-para-a-prova-final-2027---portugues---9.-ano-8933333.html
 8933334	https://www.continente.pt/produto/preparacao-para-o-exame-final-nacional-2027---portugues---12.-ano-8933334.html
@@ -64077,6 +64030,9 @@
 8966231	https://www.continente.pt/produto/cera-cabelo-mate-mylabel-8966231.html
 8966236	https://www.continente.pt/produto/detergente-maquina-roupa-liquido-desinfetante-sanytol-8966236.html
 8966322	https://www.continente.pt/produto/serum-cabelo-noite-moon-wonder-technician-mylabel-8966322.html
+8966326	https://www.continente.pt/produto/arranhador-para-gato-bege-140cm-lupi-linx-8966326.html
+8966327	https://www.continente.pt/produto/arranhador-para-gato-verde-140cm-lupi-linx-8966327.html
+8966331	https://www.continente.pt/produto/arranhador-para-gato-castanho-27cm-lupi-linx-8966331.html
 8966405	https://www.continente.pt/produto/comida-humida-para-gato-adulto-salmao-e-atum-brekkies-8966405.html
 8966421	https://www.continente.pt/produto/comida-humida-para-gato-adulto-frango-e-peru-brekkies-8966421.html
 8966544	https://www.continente.pt/produto/iogurte-grego-mythos-natural-continente-8966544.html
@@ -64382,6 +64338,7 @@
 8973636	https://www.continente.pt/produto/anna-kadabra-n.-11---a-feira-das-sombras-de-pedro-manas-8973636.html
 8973637	https://www.continente.pt/produto/rolo-de-cozinha-extra-resistente-continente-8973637.html
 8973638	https://www.continente.pt/produto/rolo-de-cozinha-2-folhas-continente-8973638.html
+8973640	https://www.continente.pt/produto/metades-de-cabrito-8973640.html
 8973642	https://www.continente.pt/produto/desodorizante-spray-toque-seco-lactovit-8973642.html
 8973644	https://www.continente.pt/produto/bombons-de-chocolate-de-leite-com-pistacio-dubai-style-candycat-8973644.html
 8973647	https://www.continente.pt/produto/cappuccino-soluvel-gingerbread-latte-nescafe-8973647.html
@@ -64463,6 +64420,7 @@
 8976895	https://www.continente.pt/produto/academia-unicornio---o-templo-oculto-e-outras-historias-8976895.html
 8976898	https://www.continente.pt/produto/ursito-tito---escavadora-de-benji-davies-8976898.html
 8976900	https://www.continente.pt/produto/ursito-tito---trator-de-benji-davies-8976900.html
+8976903	https://www.continente.pt/produto/lillet-berry-cocktail-8976903.html
 8976969	https://www.continente.pt/produto/clementoni---marker-creator-studio-8976969.html
 8976970	https://www.continente.pt/produto/idea---kit-velas-8976970.html
 8976974	https://www.continente.pt/produto/clementoni---jogo-tombola-deluxe-8976974.html
@@ -65204,7 +65162,6 @@
 8996033	https://www.continente.pt/produto/ravensburger---kit-pinta-o-teu-unicornio-brilhante-8996033.html
 8996039	https://www.continente.pt/produto/canal-toys---decora-o-teu-unicornio-de-luz-magica-8996039.html
 8996109	https://www.continente.pt/produto/jujutsu-kaisen-n.-3---peixe-jovem-e-punicao-divina-de-gege-akutami-8996109.html
-8996146	https://www.continente.pt/produto/empada-de-peru-e-castanhas-cozinha-continente-8996146.html
 8996147	https://www.continente.pt/produto/onde-esta-o-wally-sarilhos-a-dobrar-de-martin-handford-8996147.html
 8996155	https://www.continente.pt/produto/mereces-um-abraco-de-saeko-inui-8996155.html
 8996160	https://www.continente.pt/produto/grand-prix-de-christian-hewgill-8996160.html
@@ -66360,6 +66317,7 @@
 9028685	https://www.continente.pt/produto/adega-de-vila-real-reserva-especial-douro-vinho-tinto-9028685.html
 9028686	https://www.continente.pt/produto/sidra-com-alcool-maca-brut.a-bandida-9028686.html
 9028837	https://www.continente.pt/produto/queijo-de-vaca-amanteigado-sem-lactose-continente-9028837.html
+9028906	https://www.continente.pt/produto/queijo-arvore-de-natal-old-amsterdam-9028906.html
 9028916	https://www.continente.pt/produto/queijo-brie-com-trufa-latelier-dherve-9028916.html
 9029297	https://www.continente.pt/produto/desodorizante-roll-on-maximum-protection-fresh-96h-rexona-9029297.html
 9029301	https://www.continente.pt/produto/queijo-charcennay-9029301.html
@@ -66498,6 +66456,7 @@
 9037478	https://www.continente.pt/produto/sonetos-de-florbela-espanca-9037478.html
 9037480	https://www.continente.pt/produto/meditacoes-para-a-vida-de-jiddu-krishnamurti-9037480.html
 9037489	https://www.continente.pt/produto/filetes-de-bacalhau-sem-espinhas-sublime-riberalves-9037489.html
+9037490	https://www.continente.pt/produto/recarga-de-laminas-match3-mylabel-9037490.html
 9037495	https://www.continente.pt/produto/zigzoku-de-carlos-martins-9037495.html
 9037498	https://www.continente.pt/produto/quando-perdemos-alguem-de-colin-campbell-9037498.html
 9037499	https://www.continente.pt/produto/jesus-antes-dos-evangelhos-de-bart-d.-ehrman-9037499.html
@@ -66803,6 +66762,9 @@
 9044132	https://www.continente.pt/produto/o-elogio-da-batata-de-joao-paulo-andre-9044132.html
 9044133	https://www.continente.pt/produto/tudo-se-desmorona-e-tu-sorris-de-antonio-oliveira-e-castro-9044133.html
 9044134	https://www.continente.pt/produto/os-lusiadas-e-a-visao-heretica-9044134.html
+9044136	https://www.continente.pt/produto/coffret-eau-the-parfum-woman-the-goddess-mylabel-9044136.html
+9044137	https://www.continente.pt/produto/coffret-eau-the-parfum-men-the-voyager-mylabel-9044137.html
+9044139	https://www.continente.pt/produto/coffret-eau-the-parfum-woman-the-mysterious-mylabel-9044139.html
 9044140	https://www.continente.pt/produto/as-grandes-questoes-da-ciencia-de-antonino-del-popolo-9044140.html
 9044141	https://www.continente.pt/produto/na-praia-de-chesil-de-ian-mcewan-9044141.html
 9044142	https://www.continente.pt/produto/albert-londres-tem-de-desaparecer-de-frederic-kinder-9044142.html
@@ -66829,6 +66791,7 @@
 9046239	https://www.continente.pt/produto/lembra-me-um-ceu-aberto-de-bernardo-mendonca-9046239.html
 9046240	https://www.continente.pt/produto/astrologia-2027-de-paulo-cardoso-9046240.html
 9046308	https://www.continente.pt/produto/salmao-fumado-da-noruega-continente-selecao-9046308.html
+9047415	https://www.continente.pt/produto/pack-de-queijos-curados-montiqueijo-9047415.html
 9047566	https://www.continente.pt/produto/a-serpente-e-as-asas-da-noite-de-carissa-broadbent-9047566.html
 9047570	https://www.continente.pt/produto/solo-leveling-volume-21-de-jin-9047570.html
 9047572	https://www.continente.pt/produto/a-magia-de-tom-percival-9047572.html
@@ -66870,6 +66833,7 @@
 9054087	https://www.continente.pt/produto/pao-aldeia-com-graos-germinados-continente-9054087.html
 9054088	https://www.continente.pt/produto/pao-de-abobora-continente-9054088.html
 9054089	https://www.continente.pt/produto/broa-de-centeio-escura-com-graos-continente-9054089.html
+9054104	https://www.continente.pt/produto/batatas-temperadas-com-alho-e-ervas-vitacress-9054104.html
 9055887	https://www.continente.pt/produto/menina-alzira-versao-infantil-9055887.html
 9055894	https://www.continente.pt/produto/a-arca-de-noemia-de-alvaro-laborinho-lucio-9055894.html
 9055912	https://www.continente.pt/produto/ser-mulher-da-cabeca-ao-sexo-de-tania-graca-9055912.html
@@ -66975,5 +66939,16 @@
 9065431	https://www.continente.pt/produto/gelado-moovie-night-munching-ben-jerrys-9065431.html
 9065589	https://www.continente.pt/produto/barra-de-cereais-proteicas-cacau-corny-9065589.html
 9065673	https://www.continente.pt/produto/sortido-de-bolachas-selecao-mokate-9065673.html
+9065968	https://www.continente.pt/produto/active-run-100-cinzento-bodytone-9065968.html
+9065969	https://www.continente.pt/produto/active-run-200-connect-cinzento-bodytone-9065969.html
+9066030	https://www.continente.pt/produto/passadeira-curva-dobravel-home-bodytone-9066030.html
+9066031	https://www.continente.pt/produto/bicicleta-magnetica-com-18-kg-plus-bodytone-9066031.html
+9066032	https://www.continente.pt/produto/smart-bike-v3-bodytone-9066032.html
+9066033	https://www.continente.pt/produto/airbike-v1-bodytone-9066033.html
+9066145	https://www.continente.pt/produto/passadeira-de-corrida-14-km-h-plus-bodytone-9066145.html
+9066146	https://www.continente.pt/produto/passadeira-de-corrida-16-km-h-plus-bodytone-9066146.html
+9066147	https://www.continente.pt/produto/passadeira-de-corrida-ecra-tft-22-km-h-bodytone-9066147.html
+9066148	https://www.continente.pt/produto/active-bike-200-connect-cinzento-bodytone-9066148.html
+9066150	https://www.continente.pt/produto/banco-dobravel-bodytone-9066150.html
 9066270	https://www.continente.pt/produto/minemurder---99-casos-de-logica-e-misterio-de-e.-r.-bucket-9066270.html
 9067633	https://www.continente.pt/produto/requeijao-tradicional-plantury-9067633.html
