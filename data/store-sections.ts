@@ -20,7 +20,8 @@ import type { Store } from "../src/lib/stores";
  *   mixed     promotions, seasonal and own-brand aisles holding food and
  *             non-food alike, where the section cannot tell them apart. A
  *             product is kept only when its NAME is recognised as a known kind
- *             of food (src/lib/food-types.ts).
+ *             of food (src/lib/food-types.ts), or begins with a word that only
+ *             food begins with (FOOD_NAME, data/classifier-words.ts).
  *
  * Why the mixed rule is "recognised as food" rather than a list of non-food
  * words: measured on 17 October 2026 over Pingo Doce's 814 mixed-aisle
@@ -227,6 +228,14 @@ export const STORE_SECTIONS: Record<Store, StoreSectionDecisions> = {
       // 2 products
       { path: "Congelados/Gelo", why: "ice" },
     ],
+    // Every product ever seen on these, read on 18 December 2026, is food; the
+    // counts are all seen / those the name rule refused that night.
+    food: [
+      { path: "Páscoa/Amendoas", why: "Easter sugared almonds" }, // 59 / 36
+      { path: "Páscoa/Chocolates e Bombons", why: "Easter chocolates and sweets" }, // 74 / 4
+      { path: "Santos Populares/Bebidas", why: "drinks" }, // 5 / 3
+      { path: "Santos Populares/Entradas e Aperitivos", why: "snacks and cheese boards" }, // 2 / 2
+    ],
   },
 
   AUCHAN: {
@@ -289,6 +298,11 @@ export const STORE_SECTIONS: Record<Store, StoreSectionDecisions> = {
       // 3 + 1 products
       { path: "congelados/gelo", why: "ice" },
       { path: "congelados/sacos-térmicos", why: "cool bags" },
+    ],
+    food: [
+      // 2 / 1: a whole rooster and an orange roll, 18 December 2026. Toys and
+      // decorations are under "natal/tudo-para-o-seu-natal" and others.
+      { path: "natal/ceia-de-natal", why: "Christmas dinner" },
     ],
   },
 };

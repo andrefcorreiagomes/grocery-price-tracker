@@ -101,3 +101,34 @@ export const OPEN_SHELF_UNLESS_CHOCOLATES = /\b(tropica(?:l|is)|aromatizad[oa]s?
  * products), so "snacks" beside "bombons" is not open.
  */
 export const CHOCOLATES_SHELF = /\bbombo/;
+
+/**
+ * Names that are food although they name no kind we compare: on a mixed shelf
+ * (data/store-sections.ts) a product whose name BEGINS like this is kept. Only
+ * the beginning counts, so "Champô Criança 2 em 1 Maçã", "Sementes Salsa" (for
+ * the garden) and "Garrafa Molho" (an empty bottle) stay out. Read without
+ * accents, in lower case. It never gives a product a kind.
+ *
+ * Written on 18 December 2026 from the 462 products refused on mixed shelves
+ * that night, read one by one. It matters only there: on a food shelf every
+ * product is kept anyway.
+ */
+export const FOOD_NAME = new RegExp(
+  "^(?:" +
+    [
+      "acafrao", "alecrim", "cebolinho", "cravinho", "pimentao", "tomilho",
+      "batatas? fritas?", "snacks?\\b(?! box)", "frutos secos", "mix (?:de )?(?:frutos secos|vegetais)", "pis[ct]+achios?",
+      "sultanas?", "tamaras?", "bolsas? (?:de fruta|maca|multifrutos)", "muesli", "smoothies?\\b", "shot botanic",
+      "canelones", "cannelonn?i", "crepes", "crocantes? de (?!creme)", "guacamole", "chicken wings", "fingers de",
+      "burgers? de", "tiras marinadas", "vuna", "lombinho", "noodles", "saqueta noodles", "pasta cogumelos",
+      "claras? de ovo", "ovos? (?:de codorniz|de chocolate|moles)", "molho\\b(?! de (?:\\d|flores))",
+      "amendoas?", "drageias?", "bombons?", "caramelos", "pastilhas de chocolate", "fantasias de natal de chocolate",
+      "(?:mini )?kit de natal com sortido de chocolates?", "calendario (?:de|do) advento (?:de )?chocolate", "panettone", "mil folhas",
+      "iced? tea", "sangria", "moscatel", "cerv ", "v\\.alent", "esp\\.t\\.",
+    ].join("|") +
+    ")"
+);
+
+/** ... unless it is for an animal, the garden or the body: "Snacks para Cão". */
+export const NOT_FOOD_NAME =
+  /\b(cao|caes|gatos?|gatinhos?|cachorros?|animais|passaros|roedores|dentais|corpo|corporal|banho|rosto|maos|labial|labios|cabelo|capilar|champo|sabonete|vela|perfume|brinquedo|peluche)\b/;

@@ -2091,6 +2091,14 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   { batch: 17, store: "AUCHAN", id: "2229920", name: "MOLHO PALADIN SACANA ALHO E LOURO 75ML", kind: "piri-piri", why: "Paladin's \"Sacana\" is a piri-piri sauce with garlic and bay leaf (Open Food Facts, barcode 5601517310320: \"Piri-piri com alho e louro\"); its name does not say piri-piri, so it was a garlic sauce." },
   { batch: 17, store: "PINGO_DOCE", id: "977177", name: "Hambúrguer Angus com Cheddar", kind: "sande", why: "An Angus burger with cheddar from the same take-away sandwich shelf (Comida Fresca), as the one above." },
   { batch: 16, store: "PINGO_DOCE", id: "975666", name: "Salada Toscana", kind: "salada-pronta", why: "Minerva's tinned tuna salad, 160 g: lentils, carrot, pepper, sweetcorn, tuna 25%, barley and spelt (its page, opened 29 November 2026). Its name has no \"atum\", so it was filed as a bagged leaf salad; Continente's \"Salada de Atum Toscana Minerva\" and Auchan's \"SALADA DE ATUM MINERVA TOSCANA 160G\" are ready-made salads." },
+  // 18 December 2026 (the owner's yes): Auchan moved 49 products to other shelves in
+  // two nights and 6 changed kind; the first four failed the check of verified kinds.
+  { batch: 19, store: "AUCHAN", id: "2803341", name: "PANADO DE PERU KG", kind: "refeicao", why: "Auchan moved it on 17 December 2026 from its ready-meals shelf to its snacks and pastries shelf, which names no kind; breaded meat by the kilo, still a ready meal." },
+  { batch: 19, store: "AUCHAN", id: "2969464", name: "PANADO DE FRANGO KG", kind: "refeicao", why: "Auchan moved it on 17 December 2026 from its ready-meals shelf to its snacks and pastries shelf, which names no kind; breaded meat by the kilo, still a ready meal." },
+  { batch: 19, store: "AUCHAN", id: "3046147", name: "LOMBOS ORIGENS DE SALMÃO BIO 2X100G", kind: "salmao", why: "Plain frozen salmon loins; Auchan moved them on 16 December 2026 from its frozen-fish shelf to its organic frozen \"refeições\" shelf, which made them a ready meal." },
+  { batch: 19, store: "AUCHAN", id: "4046560", name: "FILETES BACALHAU FOLLOWFOOD BIO 3-5 UNID 320G", kind: "bacalhau", why: "Plain frozen cod fillets; moved as the salmon loins above." },
+  { batch: 19, store: "AUCHAN", id: "3695183", name: "ROLO CARNE DE FRANGO COM CHEDDAR E FIAMBRE KG", kind: null, why: "A chicken roll stuffed with cheddar and ham; moved from Auchan's prepared-meat shelf (elaborados) to its plain chicken shelf, where it was compared with raw chicken." },
+  { batch: 19, store: "AUCHAN", id: "3934383", name: "MIOLO PEVIDE AUCHAN TORRADA COM SAL 200 G", kind: "semente-abobora", why: "Shelled pumpkin seeds; moved from Auchan's nuts and seeds shelf to its snacks shelf, which names no kind." },
 ];
 
 /**

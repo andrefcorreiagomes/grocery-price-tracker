@@ -357,6 +357,20 @@ export class ConnectionUnsureError extends Error {
 }
 
 /**
+ * The connection calls the product available but gives no price a shopper
+ * could pay. On the night of 18 December 2026 this happened to 11 products,
+ * and all 11 had a normal price when asked again that afternoon: the answer was
+ * incomplete, not the product out of stock (assumption 8.108). Read as "could
+ * not tell" (failedPageVerdict): everything stored is kept.
+ */
+export class ConnectionNoPriceError extends Error {
+  constructor(sku: string) {
+    super(`Continente's AI connection: product ${sku} available but without a price - could not tell`);
+    this.name = "ConnectionNoPriceError";
+  }
+}
+
+/**
  * A product record, the same shape the website reader gives, from the
  * connection's answers. Pure, for the checks.
  *
@@ -375,22 +389,28 @@ export function productFromConnection(p: ConnectionProduct, hit: ConnectionHit |
 
   if (p.available === true) {
     price = sellablePrice(p.priceEur);
-    availability = price === null ? "not_for_sale" : "for_sale";
+    if (price === null) throw new ConnectionNoPriceError(p.sku);
+    availability = "for_sale";
     availabilitySign = "connection: available";
-    promotion = price === null ? { onPromotion: false, regularPrice: null } : promotionFor(price, discount, held);
+    promotion = promotionFor(price, discount, held);
   } else if (hit) {
     // get_product's "unavailable" is not the shop's stock; the search's is,
     // and so is its price (the promotion price, as on the website).
     price = sellablePrice(hit.priceEur);
-    availability = price === null ? "not_for_sale" : hit.available ? "for_sale" : "not_for_sale";
+    if (price === null && hit.available) throw new ConnectionNoPriceError(p.sku);
+    availability = hit.available ? "for_sale" : "not_for_sale";
     availabilitySign = `connection: search says ${hit.available ? "available" : "unavailable"}`;
     // For these, get_product shows sometimes the price before the promotion
     // (Knorr puré 1.99 €, the search 1.29 €) and sometimes the promotion price
     // itself (Koka noodles 1.19 € at "25%", the website 1.19 € from 1.67 €;
     // both 14 December 2026). A higher price is the old one; an equal one
     // leaves the promotion to our record, as for an available product.
-    if (price === null) promotion = { onPromotion: false, regularPrice: null };
-    else if (p.priceEur > price + 0.005) promotion = { onPromotion: true, regularPrice: cents(p.priceEur) };
+    if (price === null) {
+      // Out of stock and no price shown tonight: the price we held stays.
+      price = held?.price ?? null;
+      const goesOn = held?.onPromotion === true && held.regularPrice !== null;
+      promotion = { onPromotion: goesOn, regularPrice: goesOn ? held.regularPrice : null };
+    } else if (p.priceEur > price + 0.005) promotion = { onPromotion: true, regularPrice: cents(p.priceEur) };
     else promotion = promotionFor(price, discount, held);
   } else {
     throw new ConnectionUnsureError(p.sku);
@@ -599,13 +619,20 @@ export interface ConnectionTarget {
  * Unavailable and not listed by its search: out of stock, keeping the price
  * we held (outOfStockFromConnection), whether or not the sitemap lists it.
  *
+ * Available but without a price: asked once more, and if the price is still
+ * missing, "could not tell" (ConnectionNoPriceError).
+ *
  * For a product we hold no shelf for, the shelf is then looked for
  * (shelfViaConnection).
  */
 export async function scrapeViaConnection(target: ConnectionTarget): Promise<ScrapeResult> {
   const answer = (await callTool("get_product", { productId: target.storeProductId })) as { found?: boolean; product?: ConnectionProduct };
   if (!answer?.found || !answer.product) throw new PageReadError(`Continente's AI connection does not know product ${target.storeProductId}`);
-  const p = answer.product;
+  let p = answer.product;
+  if (p.available === true && sellablePrice(p.priceEur) === null) {
+    const again = (await callTool("get_product", { productId: target.storeProductId })) as { found?: boolean; product?: ConnectionProduct };
+    if (again?.found && again.product) p = again.product;
+  }
   let hit: ConnectionHit | null | undefined = undefined;
   if (p.available !== true) {
     const query = (p.name || target.name || "").trim().slice(0, 80);

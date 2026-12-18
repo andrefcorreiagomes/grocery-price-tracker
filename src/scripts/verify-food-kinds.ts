@@ -944,6 +944,24 @@ function verifyStoreSections(): number {
     "a recognised food in the same aisle is kept",
     keepInCatalogue("PINGO_DOCE", "Promoções/Poupe Esta Semana", "Queijo Flamengo Fatiado").keep
   );
+  // Foods that name no kind, on shelves mixing food and other things (18 December 2026, assumption 8.106).
+  const own = "As Nossas Marcas/Pingo Doce";
+  const week = "Promoções/Poupe Esta Semana";
+  const foods: [string, string][] = [
+    [own, "Açafrão das Índias em Frasco"], [own, "Ovos de Codorniz"], [own, "Batatas Fritas Rústica"], [own, "Bolsa Multifrutos"],
+    [week, "Panettone Clássico"], [week, "Pisctáchios Tostados no Forno"], [week, "V.ALENT.CAIADO TTO 75CL"], [week, "Molho Teriyaki"],
+    ["As Nossas Marcas/Go Active", "Clara de Ovo"], ["Páscoa/Amendoas", "Confeitos de Pinhão"], ["Santos Populares/Bebidas", "CERV C/ALC SUPER BOCK 35X20CL"],
+  ];
+  const lost = foods.filter(([shelf, name]) => !keepInCatalogue("PINGO_DOCE", shelf, name).keep);
+  check("foods that name no kind are kept on mixed shelves", lost.length === 0, lost.map((l) => l[1]).join(", "));
+  check("a rooster on Auchan's Christmas-dinner shelf is kept", keepInCatalogue("AUCHAN", "natal/ceia-de-natal/natal-gourmet", "GALO CAMPESTRE INTEIRO COM MIUDOS UN").keep);
+  const others: [string, string][] = [
+    [own, "Champô Criança 2 em 1 Maçã"], [own, "Pasta de Dentes Herbal"], [own, "Vela Aniversário Nº0"], [week, "Garrafa Molho"],
+    [week, "Sementes Coentros"], [week, "Lava Tudo PH Neutro Leite de Amêndoas"], [week, "Pastilhas Loiça All in One Limão"], [week, "Snacks Dentais para Cão"],
+    [week, "Ambientador Eléctrico Baunilha e Magnólia Asiática com Recarga"], [week, "Calendário de Advento"], [week, "Molho de 10 Margaridas Brancas"], [week, "Snack Box Retangular Verde"],
+  ];
+  const wrong = others.filter(([shelf, name]) => keepInCatalogue("PINGO_DOCE", shelf, name).keep);
+  check("shampoo, toothpaste, candles, garden seeds and dog snacks there are still left out", wrong.length === 0, wrong.map((l) => l[1]).join(", "));
   const whey = keepInCatalogue("AUCHAN", "biológicos-e-alternativas/nutrição-desportiva/proteína", "PROTEÍNA WHEY 900G");
   check("a protein powder is left out, with the sub-section named", !whey.keep && whey.reason === "skipped sub-section" && /protein powders/.test(whey.detail ?? ""));
   const shampoo = keepInCatalogue("AUCHAN", "beleza-e-higiene/cabelo", "CHAMPÔ");

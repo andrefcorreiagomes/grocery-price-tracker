@@ -20,7 +20,7 @@ import { ASSUMED_FOR_SALE, PageReadError, type Availability } from "../scrapers/
 import { recordPrices } from "../scrapers/crawl/price-history";
 import { STAYED_ON_PRODUCT_PAGE } from "../scrapers/continente";
 import { fetchProducts } from "../scrapers/crawl/continente-products";
-import { asPackLine, chooseSize, ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { asPackLine, chooseSize, ConnectionNoPriceError, ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
 import { listAgeDays, parsePublishedList } from "../scrapers/crawl/continente-published-list";
 import { enrichment } from "../scrapers/crawl/persist";
 import { fetchPingoDoceProducts } from "../scrapers/crawl/pingodoce-products";
@@ -799,6 +799,18 @@ async function verifyConnectionReader() {
   let unsure: unknown = null;
   try { productFromConnection(knorr, null, null); } catch (e) { unsure = e; }
   check("unavailable and not found by the search: could not tell, never a guessed price", unsure instanceof ConnectionUnsureError && failedPageVerdict(unsure) === "unreachable");
+  const pasta11 = { sku: "5060932", name: "Tortellini Fresco de Ricotta e Espinafres Rana", unitPrice: "", packageDetails: "emb. 250 gr", unitOfMeasure: "un" };
+  const pastaHeld = { price: 2.99, regularPrice: 3.99, onPromotion: true, packageSize: 0.25, unit: "kg" };
+  let noPrice: unknown = null;
+  try { productFromConnection({ ...pasta11, priceEur: 0, available: true }, undefined, pastaHeld); } catch (e) { noPrice = e; }
+  check("available but without a price (11 products, 18 December 2026): could not tell, nothing stored is changed",
+    noPrice instanceof ConnectionNoPriceError && failedPageVerdict(noPrice) === "unreachable");
+  let noPriceHit: unknown = null;
+  try { productFromConnection({ ...pasta11, priceEur: 2.99, available: false }, { sku: "5060932", name: pasta11.name, priceEur: 0, available: true }, pastaHeld); } catch (e) { noPriceHit = e; }
+  check("the same when it is the search that says available without a price", noPriceHit instanceof ConnectionNoPriceError);
+  const outNoPrice = productFromConnection({ ...pasta11, priceEur: 0, available: false }, { sku: "5060932", name: pasta11.name, priceEur: 0, available: false }, pastaHeld);
+  check("out of stock without a price tonight: the price and promotion held stay",
+    outNoPrice.availability === "not_for_sale" && outNoPrice.price === 2.99 && outNoPrice.onPromotion && outNoPrice.regularPrice === 3.99);
   const madeira = outOfStockFromConnection({ sku: "7695056", name: "Blandy's Malmsey Colheita Vinho da Madeira Doce 2016", priceEur: 31.99, unitPrice: "42,65€/lt",
     packageDetails: "garrafa 75 cl", available: false, unitOfMeasure: "un" }, { price: 29.99, regularPrice: null, onPromotion: false });
   check("unavailable, not in the search nor in the sitemap: out of stock, keeping the price we held",
