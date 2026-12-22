@@ -2,6 +2,7 @@ import { prisma } from "../lib/db";
 import { STORE_ORDER } from "../lib/stores";
 import { isFoodSection } from "../lib/food-types";
 import { decideKind, reviewedTreePlace } from "../lib/kind-decisions";
+import { onKindShelf, shelfMoveReport, shelfMoves } from "../lib/kind-shelf";
 import { FOOD_TYPES } from "../../data/food-types";
 import { SUB_KINDS } from "../../data/food-tree";
 import { labelsOf, subKindOf } from "../lib/food-tree";
@@ -45,8 +46,15 @@ export interface ClassifyRow {
   shownUnitPriceUnit?: string | null;
 }
 
-/** Every product to classify - those no longer sold included - with what it holds now. */
+/**
+ * Every product to classify - those no longer sold included - with what it
+ * holds now, each on the shelf that decides its kind (src/lib/kind-shelf.ts).
+ */
 export async function rowsToClassify() {
+  return onKindShelf(await storedRows(), await shelfMoves());
+}
+
+function storedRows() {
   return prisma.catalogueProduct.findMany({
     select: {
       id: true, store: true, storeProductId: true, name: true, categoryPath: true,
@@ -127,7 +135,9 @@ async function main() {
   const dry = process.argv.includes("--dry");
   const only = process.argv.find((a) => a.startsWith("--type="))?.split("=")[1];
 
-  const all = await rowsToClassify();
+  const stored = await storedRows();
+  const moves = await shelfMoves();
+  const all = onKindShelf(stored, moves);
   // What is written covers every product; what is reported, only those on sale.
   const toWrite = kindAssignments(all);
   const rows = all.filter((r) => r.delistedAt === null);
@@ -263,6 +273,14 @@ async function main() {
     }
     if (thin.length > 0) console.log(`  below two chains today: ${thin.join(", ")}`);
     console.log(`labels: ${[...labelCount].map(([l, n]) => `${l} ${n}`).join(", ")}`);
+  }
+
+  // --- products their store moved to another shelf (src/lib/kind-shelf.ts) ----
+  if (!only) {
+    const { kept, gained } = shelfMoveReport(stored.filter((r) => r.delistedAt === null), moves);
+    console.log(`\nmoved to another shelf since 22 December 2026: ${kept.length} kept the kind they had, ${gained.length} got a first kind`);
+    for (const line of kept) console.log(`  shelf move, kind kept | ${line}`);
+    for (const line of gained) console.log(`  shelf move, first kind | ${line}`);
   }
 
   // --- write ----------------------------------------------------------------

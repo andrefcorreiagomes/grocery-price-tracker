@@ -2099,6 +2099,24 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   { batch: 19, store: "AUCHAN", id: "4046560", name: "FILETES BACALHAU FOLLOWFOOD BIO 3-5 UNID 320G", kind: "bacalhau", why: "Plain frozen cod fillets; moved as the salmon loins above." },
   { batch: 19, store: "AUCHAN", id: "3695183", name: "ROLO CARNE DE FRANGO COM CHEDDAR E FIAMBRE KG", kind: null, why: "A chicken roll stuffed with cheddar and ham; moved from Auchan's prepared-meat shelf (elaborados) to its plain chicken shelf, where it was compared with raw chicken." },
   { batch: 19, store: "AUCHAN", id: "3934383", name: "MIOLO PEVIDE AUCHAN TORRADA COM SAL 200 G", kind: "semente-abobora", why: "Shelled pumpkin seeds; moved from Auchan's nuts and seeds shelf to its snacks shelf, which names no kind." },
+  // 22 December 2026 (the owner's yes): Auchan moved 108 products in one night and
+  // these 15 changed kind; each keeps the kind it had. Later moves are handled by
+  // rule (src/lib/kind-shelf.ts).
+  { batch: 20, store: "AUCHAN", id: "2204765", name: "TARTELETES AUCHAN DE MORANGO 8UN 150G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3010804", name: "CREMOSO ANDROS LEITE DE COCO FERMENTADO NATURAL 4X100G", kind: "vegurte", why: "Fermented coconut milk, plant-based; Auchan moved it from its soy and vegetable yogurts to its creamy and Greek yogurts." },
+  { batch: 20, store: "AUCHAN", id: "2204767", name: "TARTELETES AUCHAN REDONDAS CHOCOLATE E AVELÃ 8UN 150G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3010803", name: "CREMOSO ANDROS LEITE DE CÔCO FERMENTADO COM MORANGOS 4X100G", kind: "vegurte", why: "Fermented coconut milk, plant-based; Auchan moved it from its soy and vegetable yogurts to its creamy and Greek yogurts." },
+  { batch: 20, store: "AUCHAN", id: "3693676", name: "MINI COOKIES AUCHAN COM PEPITAS DE CHOCOLATE 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3613186", name: "MINI TARTELETTES AUCHAN COM RECHEIO DE LEITE E COBERTURA DE CHOCOLATE 6UN X6SAQ 225G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3417622", name: "TARTELETES RECHEADAS AUCHAN MORANGO SEM GLÚTEN 130G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3030485", name: "PALITOS AUCHAN CHOCOLATE LEITE SEM GLÚTEN 130G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3417617", name: "TARTELETE AUCHAN SEM GLÚTEN FRAMBOESA 130 G 6 UN", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3801858", name: "TARTELETES MCVITIE'S CHOCOLATE RECHEIO LEITE 100 G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3613188", name: "PALITOS BOLACHA AUCHAN COB CHOC BRANCO 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "1018181", name: "TARTELETTES AUCHAN QUADRADAS MORANGO 127G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "1018207", name: "TARTELETTES AUCHAN QUADRADAS CHOCOLATE E AVELÃ 127G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3709736", name: "TARTELETTES AUCHAN REDONDAS DE FRAMBOESA 8UN 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  { batch: 20, store: "AUCHAN", id: "3613187", name: "PALITOS DE BOLACHA AUCHAN COM COBERTURA DE CHOCOLATE LEITE 24UN (APROX) 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
 ];
 
 /**

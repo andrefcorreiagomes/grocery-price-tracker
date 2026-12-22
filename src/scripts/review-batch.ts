@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { prisma } from "../lib/db";
 import { barcodeIndex, certaintyOf } from "../lib/kind-certainty";
 import { shelfKey } from "../lib/kind-decisions";
+import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 import { FOOD_TYPE_BY_ID } from "../lib/food-types";
 
 /**
@@ -84,10 +85,11 @@ function checkDecisions(groups: Group[], d: Decisions) {
 }
 
 async function list(out: string, n: number) {
-  const rows = await prisma.catalogueProduct.findMany({
+  const stored = await prisma.catalogueProduct.findMany({
     where: { delistedAt: null },
     select: { store: true, storeProductId: true, name: true, categoryPath: true, eanNormalized: true },
   });
+  const rows = onKindShelf(stored, await shelfMoves());
   const index = barcodeIndex(rows);
   const groups = new Map<string, { id: string; name: string }[]>();
   for (const r of rows) {

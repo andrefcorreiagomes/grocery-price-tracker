@@ -41,6 +41,7 @@ import {
 import { isContinenteFood } from "../scrapers/crawl/continente-backlog";
 import { shelfOf } from "../scrapers/crawl/continente-products";
 import { parseBarcodeFile } from "./continente-barcodes";
+import { KIND_SHELF_SINCE, shelfMoves } from "../lib/kind-shelf";
 import { kindAssignments, kindChanges, rowsToClassify, writeKindChanges } from "./classify-food-types";
 import { buildGroups, shownOnSite } from "../lib/grouping";
 import { auchanBarcodeFromHtml } from "../scrapers/auchan";
@@ -688,6 +689,25 @@ async function verifySitemapDates() {
   const kept = await prisma.pageChange.findMany({ where: { storeProductId: a } });
   check("a page read tonight with a new price leaves one change, the price", Object.keys(counts).join() === "price" && counts.price === 1 && kept.some((k) => k.field === "price" && k.before === "1.99" && k.after === "2.19"),
     JSON.stringify(counts));
+
+  // Auchan's nightly keeps names and shelves only, and a new name ends the
+  // moves before it (src/lib/kind-shelf.ts, 22 December 2026).
+  const beforeMove = await pageFieldsBefore(STORE);
+  await prisma.catalogueProduct.updateMany({ where: { storeProductId: a }, data: { categoryPath: "Mercearia/Outros", price: 9.99 } });
+  const moveCounts = await recordPageChanges(STORE, beforeMove, writer.seenAt, ["name", "shelf"]);
+  check("only the fields asked for are recorded", JSON.stringify(moveCounts) === JSON.stringify({ shelf: 1 }), JSON.stringify(moveCounts));
+  const night2 = new Date(KIND_SHELF_SINCE.getTime() + 86_400_000);
+  const night3 = new Date(night2.getTime() + 86_400_000);
+  const shelfRow = (id: string, field: string, from: string, to: string, seenAt: Date) => ({ store: STORE, storeProductId: `${PREFIX}${id}`, field, before: from, after: to, seenAt });
+  await prisma.pageChange.createMany({ data: [
+    shelfRow("mv-old", "shelf", "A", "B", new Date(KIND_SHELF_SINCE.getTime() - 86_400_000)),
+    shelfRow("mv-new", "shelf", "A", "B", night2), shelfRow("mv-new", "shelf", "B", "C", night3),
+    shelfRow("mv-named", "shelf", "A", "B", night2), shelfRow("mv-named", "name", "x", "y", night3),
+  ] });
+  const read = await shelfMoves();
+  const movesOf = (id: string) => (read.get(`${STORE}\t${PREFIX}${id}`) ?? []).map((m) => `${m.before}>${m.after}`).join();
+  check("shelf moves are read in order, not those before the rule nor before a new name",
+    movesOf("mv-old") === "" && movesOf("mv-new") === "A>B,B>C" && movesOf("mv-named") === "", `${movesOf("mv-old")}|${movesOf("mv-new")}|${movesOf("mv-named")}`);
 
   // A count of eggs or capsules, filled in after the crawl, survives a page
   // that shows no size - and so leaves no false "size change" (2.22, 3.8).

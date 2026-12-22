@@ -162,18 +162,22 @@ export function changedFields(before: PageFields, after: PageFields): { field: s
  * Record what changed on every page this run read (lastSeenAt = seenAt),
  * against the fields before the run. A product new tonight has nothing to
  * compare with and is skipped. Returns the count per field.
+ *
+ * `fields`: only these (Auchan's nightly keeps "shelf" and "name", which decide
+ * a moved product's kind, src/lib/kind-shelf.ts; its sitemap is not tested).
  */
 export async function recordPageChanges(
   store: Store,
   before: Map<string, PageFields>,
-  seenAt: Date
+  seenAt: Date,
+  fields?: (keyof PageFields)[]
 ): Promise<Record<string, number>> {
   const read = await prisma.catalogueProduct.findMany({ where: { store, lastSeenAt: seenAt }, select: SELECT });
   const rows: { store: string; storeProductId: string; field: string; before: string | null; after: string | null; seenAt: Date }[] = [];
   for (const r of read) {
     const was = before.get(r.storeProductId);
     if (!was) continue;
-    for (const c of changedFields(was, fieldsOf(r))) rows.push({ store, storeProductId: r.storeProductId, ...c, seenAt });
+    for (const c of changedFields(was, fieldsOf(r))) if (!fields || (fields as string[]).includes(c.field)) rows.push({ store, storeProductId: r.storeProductId, ...c, seenAt });
   }
   await inSlices(rows, (slice) => prisma.pageChange.createMany({ data: slice }));
   const counts: Record<string, number> = {};

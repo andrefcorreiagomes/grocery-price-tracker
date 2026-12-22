@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { prisma } from "../lib/db";
 import { decideKind } from "../lib/kind-decisions";
+import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 import { isFoodSection } from "../lib/food-types";
 
 /**
@@ -30,10 +31,11 @@ interface Gold {
 }
 
 async function rows() {
-  return prisma.catalogueProduct.findMany({
+  const stored = await prisma.catalogueProduct.findMany({
     where: { delistedAt: null },
     select: { store: true, storeProductId: true, name: true, categoryPath: true },
   });
+  return onKindShelf(stored, await shelfMoves());
 }
 
 export async function writeGold(): Promise<number> {

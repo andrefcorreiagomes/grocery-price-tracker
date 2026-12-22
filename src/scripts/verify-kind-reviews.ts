@@ -2,6 +2,7 @@ import { REVIEWED_GROUPS, REVIEWED_PRODUCTS } from "../../data/kind-reviews";
 import { FOOD_TYPE_BY_ID, classifyFoodType } from "../lib/food-types";
 import { decideKind, shelfKey } from "../lib/kind-decisions";
 import { certaintyOf } from "../lib/kind-certainty";
+import { kindShelf, onKindShelf, shelfMoveReport, type ShelfMove } from "../lib/kind-shelf";
 
 /**
  * The review decisions (data/kind-reviews.ts) are well-formed, and the stored
@@ -67,6 +68,30 @@ export function verifyKindReviews(): number {
   const index = new Map();
   check("anything reviewed counts as certain",
     certaintyOf({ store: "CONTINENTE", storeProductId: "test-2", name: "Bifanas de Porco Continente", categoryPath: "Talho/Porco", eanNormalized: null }, index).level === "high");
+
+  // --- a product its store moves to another shelf (src/lib/kind-shelf.ts, 22 December 2026) ---
+  const cakes = "alimentação/mercearia/bolachas-e-bolos/bolos-recheados";
+  const crackers = "alimentação/mercearia/bolachas-e-bolos/bolachas-água-sal-e-cream-crackers";
+  const move = (before: string | null, after: string | null, day = 23): ShelfMove => ({ before, after, seenAt: new Date(Date.UTC(2026, 11, day)) });
+  const at = (store: string, name: string, categoryPath: string | null) => ({ store, storeProductId: "test-move", name, categoryPath });
+  const kindAfter = (p: ReturnType<typeof at>, moves: ShelfMove[]) => decideKind({ ...p, categoryPath: kindShelf(p, moves) }).id;
+  const tart = at("AUCHAN", "TARTELETES AUCHAN DE MORANGO 8UN 150G", crackers);
+  check("a move does not take a kind away (tartlets put with the cream crackers)",
+    decideKind(tart).id === null && kindAfter(tart, [move(cakes, crackers)]) === "bolo", String(kindAfter(tart, [move(cakes, crackers)])));
+  const coconut = at("AUCHAN", "CREMOSO LEITE DE COCO FERMENTADO NATURAL 4X100G", "alimentação/produtos-lácteos/iogurtes/cremosos-gregos");
+  check("nor replace it by another (coconut yogurts put with the Greek ones)",
+    decideKind(coconut).id === "iogurte" && kindAfter(coconut, [move("alimentação/produtos-lácteos/iogurtes/soja-e-vegetais", coconut.categoryPath)]) === "vegurte");
+  const vodka = at("CONTINENTE", "Eristoff Black Bebida Espirituosa", "Bebidas e Garrafeira/Bebidas Espirituosas/Vodka");
+  check("a move may give a first kind (a spirit reaching the vodka shelf)", kindAfter(vodka, [move("Bebidas e Garrafeira/Garrafeira", vodka.categoryPath)]) === "vodka");
+  check("and keeps it when the store moves it back",
+    kindAfter({ ...vodka, categoryPath: "Bebidas e Garrafeira/Garrafeira" }, [move("Bebidas e Garrafeira/Garrafeira", vodka.categoryPath), move(vodka.categoryPath, "Bebidas e Garrafeira/Garrafeira", 24)]) === "vodka");
+  check("two moves away still keep the kind", kindAfter(tart, [move(cakes, "alimentação/mercearia/conservas/conservas-especialidades"), move("alimentação/mercearia/conservas/conservas-especialidades", crackers, 24)]) === "bolo");
+  check("a product that did not move is decided on its own shelf", kindShelf(tart, []) === crackers);
+  check("a product moved out of the food shelves gets no kind back", kindShelf({ ...tart, categoryPath: "brinquedos/jogos" }, [move(cakes, "brinquedos/jogos")]) === "brinquedos/jogos");
+  const moved = new Map([["AUCHAN\ttest-move", [move(cakes, crackers)]]]);
+  const report = shelfMoveReport([tart], moved);
+  check("a kept kind is listed for a person to check", report.kept.length === 1 && report.gained.length === 0 && /kept bolo, the new shelf says no kind/.test(report.kept[0]), report.kept[0]);
+  check("only moved products get another shelf", onKindShelf([tart, { ...tart, storeProductId: "still" }], moved).map((r) => r.categoryPath).join() === `${cakes},${crackers}`);
 
   // --- the rules that came with batch 1 -------------------------------------------
   const is = (name: string, store: string, path: string, want: string | null) =>

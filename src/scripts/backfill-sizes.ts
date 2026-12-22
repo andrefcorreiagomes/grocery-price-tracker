@@ -1,6 +1,7 @@
 import { prisma } from "../lib/db";
 import { parseSize, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
 import { classifyFoodType, isFoodSection } from "../lib/food-types";
+import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 import { packCount, teaFormKind } from "../lib/egg-count";
 import { FOOD_TYPES } from "../../data/food-types";
 import { implausiblePodSize } from "../scrapers/page-size";
@@ -36,13 +37,14 @@ const PER_ITEM = new Set(FOOD_TYPES.filter((t) => t.unit === "un").map((t) => t.
 async function main() {
   const dry = process.argv.includes("--dry");
 
-  const rows = await prisma.catalogueProduct.findMany({
+  const stored = await prisma.catalogueProduct.findMany({
     where: { delistedAt: null },
     select: {
-      id: true, store: true, name: true, categoryPath: true, packageSize: true, unit: true, sizeSource: true,
+      id: true, store: true, storeProductId: true, name: true, categoryPath: true, packageSize: true, unit: true, sizeSource: true,
       enrichedAt: true, foodType: true, price: true, shownUnitPrice: true, shownUnitPriceUnit: true, pageCount: true,
     },
   });
+  const rows = onKindShelf(stored, await shelfMoves());
   const food = rows.filter((r) => isFoodSection(r.store, r.categoryPath));
 
   // Eggs, coffee capsules and tea sachets are COUNTED, not weighed (src/lib/egg-count.ts):

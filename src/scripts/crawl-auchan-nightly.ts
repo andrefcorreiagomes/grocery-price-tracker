@@ -4,6 +4,7 @@ import { isFoodSegment } from "../scrapers/crawl/auchan-categories";
 import { topSectionKind } from "../lib/store-sections";
 import { classifyAuchanPage } from "../scrapers/auchan";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
+import { pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
 import { recordSections, sectionLines, sectionProblems } from "../scrapers/crawl/section-watch";
 import { buildRotationReport } from "../scrapers/crawl/rotation-report";
 import { promotionLine, promotionWarning, tallyPromotions } from "../scrapers/crawl/promo-watch";
@@ -161,6 +162,9 @@ async function main() {
     )
   );
 
+  // Names and shelves too: a product Auchan moves keeps its kind (src/lib/kind-shelf.ts).
+  const fieldsBefore = await pageFieldsBefore(STORE);
+
   const writer = await openCatalogueWriter(STORE);
   const seenAt = writer.seenAt;
   const newFood: ProductNote[] = [];
@@ -187,6 +191,8 @@ async function main() {
     `  ${walk.crawled.toLocaleString()} products walked, ${foodTotal.toLocaleString()} food saved` +
       `, ${walk.tilesKept.toLocaleString()} of ${walk.tilesSeen.toLocaleString()} tiles parsed`
   );
+  const moved = await recordPageChanges(STORE, fieldsBefore, seenAt, ["name", "shelf"]);
+  console.log(`  page changes recorded: shelf ${moved.shelf ?? 0}, name ${moved.name ?? 0}`);
 
   // Products the walk SAW but data/store-sections.ts left out stop being
   // tracked now. Before the missing set is read, so they are not mistaken for

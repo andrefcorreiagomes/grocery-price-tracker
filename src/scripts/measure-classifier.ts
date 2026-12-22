@@ -3,6 +3,7 @@ import path from "node:path";
 import { prisma } from "../lib/db";
 import { explainFoodType, nameTokensForType, FOOD_TYPE_BY_ID } from "../lib/food-types";
 import { decideKind } from "../lib/kind-decisions";
+import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 
 /**
  * How well does the kind-of-food classifier do? Read-only: it changes nothing.
@@ -33,10 +34,11 @@ const SAMPLE_PER_CELL = 34;
 
 async function main() {
   mkdirSync(outDir, { recursive: true });
-  const rows = await prisma.catalogueProduct.findMany({
+  const stored = await prisma.catalogueProduct.findMany({
     where: { delistedAt: null },
     select: { store: true, storeProductId: true, name: true, categoryPath: true, foodType: true, eanNormalized: true },
   });
+  const rows = onKindShelf(stored, await shelfMoves());
   const all = rows.map((r) => ({ ...r, e: explainFoodType(r.name, r.store, r.categoryPath) }));
   const why = (x: (typeof all)[number]) => ("why" in x.e ? x.e.why : null);
   const lines: string[] = [];

@@ -3,6 +3,7 @@ import path from "node:path";
 import { prisma } from "../lib/db";
 import { barcodeIndex, certaintyOf } from "../lib/kind-certainty";
 import { shelfKey } from "../lib/kind-decisions";
+import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 import { FOOD_TYPE_BY_ID } from "../lib/food-types";
 
 /**
@@ -21,10 +22,11 @@ const outDir = process.argv[2] ?? path.join("reports", `kind-review-${new Date()
 
 async function main() {
   mkdirSync(outDir, { recursive: true });
-  const rows = await prisma.catalogueProduct.findMany({
+  const stored = await prisma.catalogueProduct.findMany({
     where: { delistedAt: null },
     select: { store: true, storeProductId: true, name: true, categoryPath: true, eanNormalized: true },
   });
+  const rows = onKindShelf(stored, await shelfMoves());
   const index = barcodeIndex(rows);
   const judged = rows.map((r) => ({ ...r, c: certaintyOf(r, index) }));
 
