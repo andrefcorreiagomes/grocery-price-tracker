@@ -183,7 +183,7 @@ export async function staleChecks(
   store: Store,
   limit: number,
   now: Date
-): Promise<{ storeProductId: string; url: string; checkedShelf: string | null }[]> {
+): Promise<{ storeProductId: string; url: string; checkedShelf: string | null; knownShelf: string | null }[]> {
   const cutoff = new Date(now.getTime() - RECHECK_AFTER_DAYS * 86_400_000);
   const rows = await prisma.productCheck.findMany({
     where: { store, checkedAt: { lt: cutoff } },
@@ -191,7 +191,7 @@ export async function staleChecks(
     orderBy: { checkedAt: "asc" },
     take: limit,
   });
-  return rows.map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath }));
+  return rows.map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath, knownShelf: r.categoryPath }));
 }
 
 /**
@@ -250,7 +250,7 @@ export async function staleDelisted(
   store: Store,
   limit: number,
   now: Date
-): Promise<{ storeProductId: string; url: string }[]> {
+): Promise<{ storeProductId: string; url: string; knownShelf: string | null }[]> {
   // Read in full and decided here: the rule compares two dates of one row,
   // which a database filter cannot. A few thousand rows at most.
   // Never a product set aside as "replaced": its address belongs to its product
@@ -261,13 +261,13 @@ export async function staleDelisted(
   const rows = await prisma.catalogueProduct.findMany({
     // (an explicit null: "not replaced" alone would also drop rows with no reason)
     where: { store, delistedAt: { not: null }, OR: [{ delistReason: null }, { delistReason: { not: "replaced" } }] },
-    select: { storeProductId: true, url: true, delistedAt: true, lastCheckedAt: true },
+    select: { storeProductId: true, url: true, categoryPath: true, delistedAt: true, lastCheckedAt: true },
   });
   return rows
     .filter((r) => delistedRecheckDue(r.delistedAt as Date, r.lastCheckedAt, now))
     .sort((a, b) => (a.lastCheckedAt?.getTime() ?? 0) - (b.lastCheckedAt?.getTime() ?? 0))
     .slice(0, limit)
-    .map((r) => ({ storeProductId: r.storeProductId, url: r.url }));
+    .map((r) => ({ storeProductId: r.storeProductId, url: r.url, knownShelf: r.categoryPath }));
 }
 
 /** Days after delisting on which a product is looked at again, before the RECHECK_AFTER_DAYS rhythm. */
@@ -359,6 +359,12 @@ export async function recordDead(
  * A product we hold that is still live but has left the food sections. It stops
  * being tracked immediately rather than after three nights: the page answered,
  * so there is nothing uncertain about it.
+ *
+ * One already delisted, looked at again and still not food, keeps the date it
+ * left: the 7, 30 and 90 days are counted from it (delistedRecheckDue). Until
+ * 22 December 2026 each look wrote tonight's date over it, so such a product
+ * was due again a week later, every week for ever, and the date was lost (121
+ * supplements of 10 December had 17 December).
  */
 export async function recordRecategorised(
   store: Store,
@@ -367,8 +373,12 @@ export async function recordRecategorised(
 ): Promise<void> {
   await forEachBatch(storeProductIds, async (slice) => {
     await prisma.catalogueProduct.updateMany({
-      where: { store, storeProductId: { in: slice } },
+      where: { store, delistedAt: null, storeProductId: { in: slice } },
       data: { delistedAt: checkedAt, delistReason: "not-food", lastCheckedAt: checkedAt },
+    });
+    await prisma.catalogueProduct.updateMany({
+      where: { store, delistedAt: { lt: checkedAt }, storeProductId: { in: slice } },
+      data: { delistReason: "not-food", lastCheckedAt: checkedAt },
     });
   });
 }

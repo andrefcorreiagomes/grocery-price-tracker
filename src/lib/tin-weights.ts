@@ -150,7 +150,11 @@ export function impossibleDrained(r: { packageSize: number | null; drainedWeight
   return d !== null && r.packageSize !== null && r.packageSize > 0 && d >= 5 * r.packageSize;
 }
 
-export function tinRow<T extends TinFields>(given: T[]): { basis: Basis | null; rows: (T & { weightNote?: string | null; tinSitsOut?: Basis })[] } {
+/**
+ * `by`: the weight to compare by, instead of the one these rows would choose -
+ * the price history shows past tins by the weight today's page uses.
+ */
+export function tinRow<T extends TinFields>(given: T[], by?: Basis): { basis: Basis | null; rows: (T & { weightNote?: string | null; tinSitsOut?: Basis })[] } {
   const rows = given.map((r) => (impossibleDrained(r) ? { ...r, drainedWeight: null, drainedWeightSource: null } : r));
   // A tin by its name or shelf, or by the weights the nightly gave it from a tin
   // with the same barcode at another chain (src/scripts/tin-weights.ts; the
@@ -163,7 +167,7 @@ export function tinRow<T extends TinFields>(given: T[]): { basis: Basis | null; 
   const hasFull = (r: T) => (r.fullWeight ?? null) !== null || unplaced(r);
   const drained = tins.filter(hasDrained).length;
   const full = tins.filter(hasFull).length;
-  const basis: Basis = drained === tins.length ? "drained" : full === tins.length ? "full" : drained >= full ? "drained" : "full";
+  const basis: Basis = by ?? (drained === tins.length ? "drained" : full === tins.length ? "full" : drained >= full ? "drained" : "full");
   const tinSet = new Set<T>(tins);
   const out: (T & { weightNote?: string | null; tinSitsOut?: Basis })[] = [];
   for (const r of rows) {

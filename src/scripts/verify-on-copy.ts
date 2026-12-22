@@ -16,6 +16,11 @@ import { databaseFile, prisma } from "../lib/db";
  * DATABASE_URL pointing there, and the copy is deleted.
  *
  *   npm run verify:nightly          on a copy (this)
+ *   npm run verify:nightly -- --code-only
+ *                                   without the verified kinds, which depend on
+ *                                   where the stores put their products tonight:
+ *                                   deploy/update-before-nightly.sh compares
+ *                                   those before and after the update instead
  *   npm run verify:nightly:here     on the database itself, as before
  */
 async function main() {
@@ -37,7 +42,7 @@ async function main() {
       env: { ...process.env, DATABASE_URL: `file:${copy}` },
     });
     if (classify.status !== 0) console.log("classifying the copy failed; the checks run on it as it is");
-    const run = spawnSync("npx tsx --expose-gc src/scripts/verify-nightly.ts", {
+    const run = spawnSync(`npx tsx --expose-gc src/scripts/verify-nightly.ts${process.argv.includes("--code-only") ? " --code-only" : ""}`, {
       shell: true,
       stdio: "inherit",
       env: { ...process.env, DATABASE_URL: `file:${copy}` },

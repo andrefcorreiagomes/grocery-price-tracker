@@ -58,6 +58,12 @@ export interface ProductTarget {
    * current shelf.
    */
   checkedShelf?: string | null;
+  /**
+   * The shelf to search first when looking for its current one, for a product
+   * asked about again (continente-connection.ts, shelfViaConnection). Only
+   * where to look: unlike checkedShelf it never decides unsearched.
+   */
+  knownShelf?: string | null;
   /** The name we hold, for the AI connection's search (continente-connection.ts). */
   name?: string | null;
   /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */

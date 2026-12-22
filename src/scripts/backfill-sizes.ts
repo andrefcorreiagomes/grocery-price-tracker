@@ -1,5 +1,5 @@
 import { prisma } from "../lib/db";
-import { parseSize, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
+import { parseSize, pricedPerKilo, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
 import { classifyFoodType, isFoodSection } from "../lib/food-types";
 import { onKindShelf, shelfMoves } from "../lib/kind-shelf";
 import { packCount, teaFormKind } from "../lib/egg-count";
@@ -100,6 +100,12 @@ async function main() {
   const repairs: { id: string; packageSize: number | null; unit: string | null; was: number; sizeSource?: string | null }[] = [];
   for (const r of food) {
     if (r.packageSize === null || eggIds.has(r.id)) continue;
+    // A price per piece beside a different price: the price is per kilo, so the
+    // weight in the name is the piece's, not a pack's (src/lib/sizes.ts).
+    if (r.store === "AUCHAN" && pricedPerKilo(r.price, r.shownUnitPrice, r.shownUnitPriceUnit, r.name)) {
+      if (r.packageSize !== 1 || r.unit !== "kg") repairs.push({ id: r.id, packageSize: 1, unit: "kg", was: r.packageSize, sizeSource: "listing" });
+      continue;
+    }
     // Auchan's own per-unit figure, read off its listing tile: the store's word,
     // like a product page, and never second-guessed from the name. The name rule
     // is exactly what it corrected - "LINGUIÇA ... KG" is a 150 g pack.
@@ -184,7 +190,7 @@ async function main() {
     // back exactly the error the figure caught.
     if (r.sizeSource === "listing") continue;
 
-    const parsed = parseSize(r.name);
+    const parsed = r.store === "AUCHAN" && pricedPerKilo(r.price, r.shownUnitPrice, r.shownUnitPriceUnit, r.name) ? null : parseSize(r.name);
     if (parsed) {
       updates.push({ id: r.id, packageSize: parsed.total, unit: parsed.unit, via: "name" });
       continue;

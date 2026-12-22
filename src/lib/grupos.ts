@@ -355,12 +355,13 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
 
   const sameLabels = (stored: string | null) =>
     (stored ?? "").split(",").filter(Boolean).sort().join(",") === labelText.split(".").filter(Boolean).sort().join(",");
-  const rows = (
+  const listed = (
     await prisma.catalogueProduct.findMany({
       where: { foodType: kindId, subKind: sub === "" ? null : sub },
       select: {
         storeProductId: true, store: true, name: true, brand: true, packageSize: true, unit: true, labels: true,
         price: true, shownUnitPrice: true, shownUnitPriceUnit: true,
+        fullWeight: true, fullWeightSource: true, drainedWeight: true, drainedWeightSource: true,
         prices: { select: { price: true, availability: true, firstSeenAt: true, lastSeenAt: true }, orderBy: { firstSeenAt: "asc" } },
       },
     })
@@ -369,6 +370,11 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
     // A confirmed size is judged on what the store shows now, and then holds
     // for the product's past prices too: the same product, the same size.
     .map((r) => withConfirmedSize(r));
+  // Tins by the weight the food page compares them by, drained or full. Until
+  // 22 December 2026 the history used the one stored size, and about 20
+  // comparisons of tins showed another price here than on their page
+  // (Continente's organic tuna: 21.83 there, 33.59 here).
+  const rows = group.tinBasis === null ? listed : tinRow(listed, group.tinBasis).rows;
 
   // Each product's prices as stretches of days: [from, to) while a later price
   // follows, [from, to] for the last one.

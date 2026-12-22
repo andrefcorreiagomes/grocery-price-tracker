@@ -148,8 +148,11 @@ The history starts on 19 August 2026.
   contact address, so a store can reach whoever is running the crawler. The address is not written
   in the code: whoever runs the crawlers puts their own in a private settings
   file (`.env`), and the crawlers refuse to start without one.
-- **Public pages only.** No logins and no accounts. The prices are the public
-  online prices, which can differ from in-store and loyalty-card prices.
+- **Public pages, and one official connection.** Pingo Doce and Auchan are read
+  from their public pages, with no login. Continente is read through the
+  connection it offers to AI assistants, signed in with an ordinary customer
+  account (see the update at the top). The prices are online prices, which can
+  differ from in-store and loyalty-card prices.
 - **Facts only.** Names, brands, prices, sizes, barcodes and the store's own
   category. No photographs, product descriptions or customer reviews are
   collected or shown, and the chains appear by name only, without logos.
@@ -250,13 +253,12 @@ advice.
 
 ## Current limitations
 
-- **The crawls are started by hand.** One command, `npm run nightly`, runs all
-  three overnight, but it does not yet start by itself every night.
 - **Pingo Doce shows no online price** for 2,380 of its 9,594 products: its
   site marks them unavailable ("Indisponível").
 - **Some kinds of food are too broad to rank fairly.** *Queijo* (cheese) covers
   everything from a children's fromage frais to a cured Serra da Estrela.
-- **Not online yet.** The site runs on my computer; it is not public.
+- **Not online yet.** The crawls run by themselves every night on a rented
+  server, but the site runs on my computer; it is not public.
 
 ## Technical overview
 
@@ -297,7 +299,7 @@ npm run discover -- carapau      # find a product in the catalogue (no network)
 ```
 
 Filling the database means crawling the stores: `npm run nightly` runs the
-three crawls one after another, then classification, the checks and a backup
+three crawls (at the same time with `--together`, as the server does), then classification, the checks and a backup
 (details in [`docs/operations.md`](docs/operations.md)). Each crawl saves as it
 goes, so a run that stops early keeps what it had already collected. These make
 real requests to the chains' websites and take about ten hours, so please do

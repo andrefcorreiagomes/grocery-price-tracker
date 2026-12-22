@@ -20,7 +20,7 @@ import { ASSUMED_FOR_SALE, PageReadError, type Availability } from "../scrapers/
 import { recordPrices } from "../scrapers/crawl/price-history";
 import { STAYED_ON_PRODUCT_PAGE } from "../scrapers/continente";
 import { fetchProducts } from "../scrapers/crawl/continente-products";
-import { asPackLine, chooseSize, ConnectionNoPriceError, ConnectionUnsureError, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
+import { asPackLine, chooseSize, ConnectionNoPriceError, ConnectionUnsureError, findShelf, outOfStockFromConnection, parseShelfTree, productFromConnection, promotionFor, replyOf } from "../scrapers/continente-connection";
 import { listAgeDays, parsePublishedList } from "../scrapers/crawl/continente-published-list";
 import { enrichment } from "../scrapers/crawl/persist";
 import { fetchPingoDoceProducts } from "../scrapers/crawl/pingodoce-products";
@@ -703,9 +703,11 @@ async function verifySitemapDates() {
     shelfRow("mv-old", "shelf", "A", "B", new Date(KIND_SHELF_SINCE.getTime() - 86_400_000)),
     shelfRow("mv-new", "shelf", "A", "B", night2), shelfRow("mv-new", "shelf", "B", "C", night3),
     shelfRow("mv-named", "shelf", "A", "B", night2), shelfRow("mv-named", "name", "x", "y", night3),
+    shelfRow("mv-accent", "shelf", "A", "B", night2), shelfRow("mv-accent", "name", "Pera Rocha", "PÊRA  Rocha", night3),
   ] });
   const read = await shelfMoves();
   const movesOf = (id: string) => (read.get(`${STORE}\t${PREFIX}${id}`) ?? []).map((m) => `${m.before}>${m.after}`).join();
+  check("a new spelling of the same name (accents, capitals, spaces) does not end the moves before it", movesOf("mv-accent") === "A>B", movesOf("mv-accent"));
   check("shelf moves are read in order, not those before the rule nor before a new name",
     movesOf("mv-old") === "" && movesOf("mv-new") === "A>B,B>C" && movesOf("mv-named") === "", `${movesOf("mv-old")}|${movesOf("mv-new")}|${movesOf("mv-named")}`);
 
@@ -745,6 +747,11 @@ async function verifyDelistReason() {
   check("three dead nights: delisted as gone", gone?.delistedAt !== null && gone?.delistReason === "gone", String(gone?.delistReason));
   await recordRecategorised(STORE, [ids[1]], new Date());
   check("moved to a non-food shelf: delisted as not food", (await why(ids[1]))?.delistReason === "not-food");
+  const left = (await why(ids[1]))?.delistedAt?.getTime();
+  await recordRecategorised(STORE, [ids[1]], new Date(Date.now() + 7 * 86_400_000));
+  const again = await prisma.catalogueProduct.findUnique({ where: { store_storeProductId: { store: STORE, storeProductId: ids[1] } }, select: { delistedAt: true, lastCheckedAt: true } });
+  check("looked at again and still not food: the date it left stays, the date of the look moves",
+    again?.delistedAt?.getTime() === left && (again?.lastCheckedAt?.getTime() ?? 0) > (left ?? 0));
   const writer = await openCatalogueWriter(STORE);
   await writer.save([{ id: ids[2], name: "Atum", price: 1.5, brand: "Bom Petisco", category: "Mercearia/Conservas", url: "https://example.invalid/w" }], "Mercearia");
   const back = await why(ids[2]);
@@ -897,6 +904,20 @@ async function verifyConnectionReader() {
   const shelves = parseShelfTree("# Continente categories\n\n- Supermercado (id: supermercado)\n  - Mercearia (id: mercearias)\n    - Conservas (id: mercearias-conservas)\n      - Atum (id: mercearias-conservas-atum)\n  - Talho (id: peixaria-e-talho-talho)\n- Animais (id: animais)\n");
   check("the connection's shelf tree, level by level",
     shelves.length === 2 && shelves[0].children.map((c) => c.name).join() === "Mercearia,Talho" && shelves[0].children[0].children[0].children[0].id === "mercearias-conservas-atum" && shelves[1].name === "Animais");
+  // A product asked about again: its recorded shelf first (22 December 2026).
+  const search = async (known: string | null, ...on: string[]) => {
+    const asked: string[] = [];
+    const shelf = await findShelf(shelves, async (id) => (asked.push(id), on.includes(id)), known);
+    return `${shelf} in ${asked.length}`;
+  };
+  const tuna = ["supermercado", "mercearias", "mercearias-conservas", "mercearias-conservas-atum"];
+  check("a new product's shelf is searched from the top", (await search(null, ...tuna)) === "Mercearia/Conservas/Atum in 4", await search(null, ...tuna));
+  check("a known product still on its shelf takes one search", (await search("Mercearia/Conservas/Atum", ...tuna)) === "Mercearia/Conservas/Atum in 1");
+  check("a shelf whose lowest level is gone is followed from where it still exists", (await search("Mercearia/Conservas/Cavala", ...tuna)) === "Mercearia/Conservas/Atum in 2");
+  check("still on its non-food shelf: one search, the recorded shelf kept", (await search("Animais/Gatos/Areia", "animais")) === "Animais/Gatos/Areia in 1");
+  check("moved from a non-food shelf to a food one: found", (await search("Animais/Gatos/Areia", "supermercado", "peixaria-e-talho-talho")) === "Talho in 4", await search("Animais/Gatos/Areia", "supermercado", "peixaria-e-talho-talho"));
+  check("a recorded shelf the tree does not know: searched from the top", (await search("Oportunidades/Vinhos", ...tuna)) === "Mercearia/Conservas/Atum in 4");
+  check("listed nowhere: could not tell", (await search("Mercearia/Conservas/Atum")).startsWith("null"));
   check("unknown to the connection counts toward delisting; could-not-tell does not",
     verdicts.dead.map((d) => d.storeProductId).join() === "1" && verdicts.unreachable.map((u) => u.storeProductId).join() === "2");
 }

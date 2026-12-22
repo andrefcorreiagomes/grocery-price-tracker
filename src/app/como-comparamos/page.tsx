@@ -23,9 +23,11 @@ export default function ComoComparamos() {
       <section>
         <h2>De onde vêm os preços</h2>
         <p>
-          Todas as noites lemos os preços nos sites do Continente, do Pingo Doce e do Auchan. São os preços que
-          cada site mostra a qualquer visitante, sem sessão iniciada. A data em que os preços foram recolhidos
-          aparece no fundo de cada página.
+          Todas as noites recolhemos os preços que o Continente, o Pingo Doce e o Auchan publicam online. No Pingo
+          Doce e no Auchan, são os preços que o site mostra a qualquer visitante, sem sessão iniciada. No
+          Continente, usamos a ligação oficial que a loja oferece a assistentes de inteligência artificial, com uma
+          conta de cliente; os produtos disponíveis são os de uma loja da zona de Lisboa. A data em que os preços
+          foram recolhidos aparece no fundo das páginas com preços.
         </p>
         <p>
           Os preços nas lojas físicas podem ser diferentes dos preços nos sites. Descontos de cartão de cliente,

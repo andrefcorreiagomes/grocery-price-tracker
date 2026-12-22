@@ -717,6 +717,10 @@ model SitemapDate {
 /// per field that changed, with its value before and after, as text. For the
 /// sitemap-date test (see SitemapDate); also a record of renames, new sizes
 /// and the like, which the catalogue otherwise overwrites.
+///
+/// NEVER DELETE its "shelf" and "name" rows from 22 December 2026 on: the kind
+/// of food of a product its store moved is worked out from them each night
+/// (src/lib/kind-shelf.ts), and without them it would silently change.
 model PageChange {
   id             String   @id @default(cuid())
   store          String

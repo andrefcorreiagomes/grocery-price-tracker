@@ -1,6 +1,7 @@
 import { prisma } from "./db";
 import { isFoodSection } from "./food-types";
 import { decideKind } from "./kind-decisions";
+import { sameName } from "./same-name";
 import { sectionOf } from "./store-sections";
 
 /**
@@ -66,7 +67,9 @@ export function kindShelf(p: Product, moves: ShelfMove[]): string | null {
 
 /**
  * Each product's moves since KIND_SHELF_SINCE, by "STORE\tid". A new name is a
- * new description of the product, so the moves up to it no longer count.
+ * new description of the product, so the moves up to it no longer count - but
+ * not the same name with other accents, capitals or spacing ("Pera" to "Pêra"):
+ * 43 of the 767 renames recorded by 22 December 2026 were only that.
  */
 export async function shelfMoves(): Promise<Map<string, ShelfMove[]>> {
   const rows = await prisma.pageChange.findMany({
@@ -74,7 +77,7 @@ export async function shelfMoves(): Promise<Map<string, ShelfMove[]>> {
     orderBy: { seenAt: "asc" },
   });
   const renamed = new Map<string, number>();
-  for (const r of rows) if (r.field === "name") renamed.set(`${r.store}\t${r.storeProductId}`, r.seenAt.getTime());
+  for (const r of rows) if (r.field === "name" && !sameName(r.before ?? undefined, r.after ?? "")) renamed.set(`${r.store}\t${r.storeProductId}`, r.seenAt.getTime());
   const moves = new Map<string, ShelfMove[]>();
   for (const r of rows) {
     const key = `${r.store}\t${r.storeProductId}`;

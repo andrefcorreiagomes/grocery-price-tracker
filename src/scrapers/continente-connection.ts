@@ -533,19 +533,29 @@ const SHELF_DEPTH = 3;
  *      deep, as the website's paths were. About 10 to 20 searches.
  *
  * Null when no search lists it: could not tell, asked again another night.
+ *
+ * `known`: the shelf an earlier look recorded, for a product asked about again
+ * (a "not food" or "gone" one, after 7, 30 or 90 days). It is searched first,
+ * and one search settles a product that is still there. Without it every
+ * re-check paid the whole search again, about 15 requests each (17 December
+ * 2026: about 3,370 extra requests for 219 products), and some 80,000 verdicts
+ * come due in January 2027.
  */
-export async function shelfViaConnection(sku: string, name: string): Promise<string | null> {
+async function shelfViaConnection(sku: string, name: string, known?: string | null): Promise<string | null> {
   const query = name.trim().slice(0, 80);
   if (query.length < 2) return null;
-  const roots = await shelfTree();
+  return findShelf(await shelfTree(), (shelf) => listedIn(sku, query, shelf), known);
+}
+
+/** The search of shelfViaConnection; `listed` asks whether one shelf lists the product. */
+export async function findShelf(roots: Shelf[], listed: (shelfId: string) => Promise<boolean>, known?: string | null): Promise<string | null> {
   const market = roots.find((r) => r.id === "supermercado");
-  if (market && (await listedIn(sku, query, market.id))) {
-    const path: string[] = [];
-    let level = market.children;
+  /** From `path`, down through `level`, as deep as a search lists it. */
+  const descend = async (path: string[], level: Shelf[]): Promise<string> => {
     while (level.length > 0 && path.length < SHELF_DEPTH) {
       let found: Shelf | null = null;
       for (const shelf of level) {
-        if (await listedIn(sku, query, shelf.id)) {
+        if (await listed(shelf.id)) {
           found = shelf;
           break;
         }
@@ -554,10 +564,33 @@ export async function shelfViaConnection(sku: string, name: string): Promise<str
       path.push(found.name);
       level = found.children;
     }
-    return path.length > 0 ? path.join("/") : null;
+    return path.join("/");
+  };
+
+  if (known) {
+    const names = known.split("/");
+    // Outside "Supermercado" the top shelf decides ("Cultura e Lazer/Livros"):
+    // still there, the recorded shelf stands, finer than the search would give.
+    const root = roots.find((r) => r !== market && r.name === names[0]);
+    if (root) {
+      if (await listed(root.id)) return known;
+    } else if (market) {
+      const path: string[] = [];
+      let at: Shelf | undefined;
+      for (const name of names) {
+        const next: Shelf | undefined = (at ?? market).children.find((c) => c.name === name);
+        if (!next) break;
+        at = next;
+        path.push(name);
+      }
+      // The tree may no longer hold the lowest levels: go on down from where it does.
+      if (at && (await listed(at.id))) return descend(path, at.children);
+    }
   }
+
+  if (market && (await listed(market.id))) return (await descend([], market.children)) || null;
   for (const root of roots) {
-    if (root !== market && (await listedIn(sku, query, root.id))) return root.name;
+    if (root !== market && (await listed(root.id))) return root.name;
   }
   return null;
 }
@@ -601,6 +634,8 @@ export interface ConnectionTarget {
   held?: HeldPrice | null;
   /** the shelf we hold; none means a new product, whose shelf is looked for */
   categoryPath?: string | null;
+  /** the shelf an earlier look recorded, searched first (shelfViaConnection); never used as the answer unsearched */
+  knownShelf?: string | null;
   /**
    * Whether tonight's published sitemap list names it; undefined when there
    * is no list we trust tonight.
@@ -651,7 +686,7 @@ export async function scrapeViaConnection(target: ConnectionTarget): Promise<Scr
   // Its shelf is looked for by searching its name, which can only work for a
   // product the search lists: an available one, or one it found above.
   if (!target.categoryPath && (p.available === true || hit)) {
-    product = { ...product, categoryPath: await shelfViaConnection(target.storeProductId, p.name) };
+    product = { ...product, categoryPath: await shelfViaConnection(target.storeProductId, p.name, target.knownShelf) };
   }
   return product;
 }

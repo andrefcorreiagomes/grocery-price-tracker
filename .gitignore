@@ -73,3 +73,9 @@ reports/
 # The published Continente sitemap list, cloned here by deploy/read-continente-sitemap.ps1 (its own branch)
 /deploy/continente-sitemap-data/
 /deploy/continente-barcodes-source/
+
+# The key to Continente's AI connection (src/scripts/continente-login.ts): an account's, never uploaded
+/.continente-auth.json*
+
+# The packages in use, set aside while an update installs new ones (deploy/update-before-nightly.sh)
+/node_modules.before/

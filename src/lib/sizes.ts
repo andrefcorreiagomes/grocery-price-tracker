@@ -119,11 +119,25 @@ export function auchanTileSize(price: number, figureText: string, name: string):
 
   // "€/un" only means something for a name that claims to be sold by the kilo.
   if (!SOLD_PER_KG.test(stripAccents(name))) return undefined;
-  if (Math.abs(figure - price) > 0.005) return { packageSize: 1, unit: "kg", sizeSource: "listing" };
+  if (pricedPerKilo(price, figure, "un", name)) return { packageSize: 1, unit: "kg", sizeSource: "listing" };
   // Equal: the tile cannot tell per-item from a one-kilo piece. A size written
   // in the name still beats nothing; otherwise unknown, deliberately.
   if (parseSize(name)) return undefined;
   return { packageSize: null, unit: null, sizeSource: "listing" };
+}
+
+/**
+ * Auchan shows a price per PIECE that differs from the price, for a name sold
+ * by the kilo: the price is per kilo, whatever weight the name also gives. A
+ * weight there is the piece's - "BACALHAU SORTIDO NORUEGA +3KG  KG" at 22.99
+ * with 80.46 €/un is a cod of about 3.5 kg at 22.99 a kilo. backfill:sizes read
+ * the 3 kg as the pack every night and showed it at 7.66, the cheapest whole
+ * cod in the country (found 22 December 2026, with two suckling pigs, a hake
+ * and a crab). Pure.
+ */
+export function pricedPerKilo(price: number | null, figure: number | null, figureUnit: string | null, name: string): boolean {
+  if (figureUnit !== "un" || price === null || figure === null || !(price > 0) || !(figure > 0)) return false;
+  return SOLD_PER_KG.test(stripAccents(name)) && Math.abs(figure - price) > 0.005;
 }
 
 /**
@@ -278,6 +292,11 @@ export function parseSize(name: string): ParsedSize | null {
   const sauce = /^\s*(tomate frito|molho|polpa|passata|ketchup)\b/.test(flat);
   const smaller = (a: string, b: string) => (Number(a.replace(",", ".")) <= Number(b.replace(",", ".")) ? a : b);
   const tin = flat
+    // The unit only inside the bracket, "3X200(115G)": three tubs of 200 g, 115 g
+    // of fruit each. The bracket used to be read alone, as one tub.
+    .replace(/(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*\(\s*(\d+(?:[.,]\d+)?)\s*(gr?s?|g)\s*\)(?!\s*(?:kg|gr?s?|g)\b)/g,
+      (_, count: string, full: string, net: string, u: string) => `${count}x${sauce ? full : smaller(full, net)} ${u} `
+    )
     .replace(
       /(\d+(?:[.,]\d+)?)\s*\(\s*(\d+(?:[.,]\d+)?)\s*(?:kg|gr?s?|g)?\s*\)\s*(?=(?:kg|gr?s?|g)\b)/g,
       (_, full: string, net: string) => `${sauce ? full : smaller(full, net)} `
@@ -299,7 +318,7 @@ export function parseSize(name: string): ParsedSize | null {
           : `${net} ${u2}`
     );
 
-  const m = tin.match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|gr?s?|g|lt?|ml|cl)\b/);
+  const m = tin.match(/(?:(\d+)\s*[x×*]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|gr?s?|g|lt?|ml|cl)\b/);
   if (!m) return null;
 
   const packCount = m[1] ? Number(m[1]) : 1;

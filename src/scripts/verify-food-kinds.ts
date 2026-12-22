@@ -6,7 +6,7 @@ import { categoryOf, labelsOf, laterCategoryOf, subKindOf, treeProblems } from "
 import { FOOD_TYPES } from "../../data/food-types";
 import { LeftOutTally, SectionTally, compareSections, sectionProblems } from "../scrapers/crawl/section-watch";
 import { parseCategoryPaths } from "../scrapers/crawl/continente-categories";
-import { auchanTileSize, isTinnedFish, isTinnedFood, parseSize, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
+import { auchanTileSize, isTinnedFish, isTinnedFood, parseSize, pricedPerKilo, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
 import { nameTinWeights, placeFrom, tinRow } from "../lib/tin-weights";
 import { REVIEWED_TIN_WEIGHTS, reviewedTinWeight } from "../../data/tin-weights";
 import { classifyCandidate, qualifierMismatch, type Candidate } from "../lib/matching";
@@ -544,6 +544,19 @@ function verifyFoodTypes(): number {
   check("any other disagreement leaves the name in charge",
     rec(0.1, "kg", "RÚCULA SELVAGEM VITACRESS 75 G") === undefined);
   check("kilos against litres leaves the name in charge", rec(0.4, "l", "MOLHO BARILLA BASILICO 400G") === undefined);
+
+  // A price per piece beside a different price: priced per kilo (22 December 2026).
+  check("a cod of over 3 kg priced per kilo is sold by the kilo, not in 3 kg packs",
+    pricedPerKilo(22.99, 80.46, "un", "BACALHAU SORTIDO NORUEGA +3KG  KG"));
+  check("and so are a half suckling pig and a hake graded 1.2 to 1.8 kg",
+    pricedPerKilo(17.99, 62.96, "un", "LEITÃO ASSADO À BAIRRADA MÉDIO METADE (3.5KG) / INTEIRO (7KG) KG") &&
+      pricedPerKilo(8.49, 10.19, "un", "PESCADA CABO ULTRACONGELADA SEM CABEÇA 1.200KG A 1.8KG"));
+  check("but not when the two prices are equal, nor a pack, nor a figure per kilo",
+    !pricedPerKilo(1.25, 1.25, "un", "CODORNIZ KG") && !pricedPerKilo(2.49, 0.21, "un", "OVOS CLASSE M 12UN") &&
+      !pricedPerKilo(1.29, 8.6, "kg", "LINGUIÇA CORRENTE KG") && !pricedPerKilo(null, 8.6, "un", "PATO KG"));
+  check("three tubs of 200 g, 115 g drained each, are 345 g; '4*22G' is four of 22 g",
+    near(size("PÊSSEGO AUCHAN METADES EM CALDA 3X200(115G)")?.total, 0.345) && near(size("PATÉ DE SARDINHA AUCHAN 4*22G")?.total, 0.088));
+  check("a count beside a bracket is not a weight", near(size("SALSICHAS PACK 4 (500G)")?.total, 0.5));
 
   // `npm run discover` searches our own catalogue by these rules.
   console.log("\n  discovery: searching the catalogue by words");
@@ -1307,6 +1320,9 @@ function verifyFoodTree(): number {
   const toFull = tinRow([tin("A", 0.48, { full: 0.84, drained: 0.48 }), tin("B", 0.82, { full: 0.82 }), tin("C", 0.6, {})]);
   check("tins: one tin with only its full weight - the row goes by the full one, the unplaced tin stays at its own number",
     toFull.basis === "full" && toFull.rows.map((r) => r.packageSize).join() === "0.84,0.82,0.6");
+  const asked = tinRow([tin("A", 0.48, { full: 0.84, drained: 0.48 }), tin("B", 0.82, { full: 0.82 }), tin("C", 0.6, {})], "drained");
+  check("tins: the price history compares by the weight its page uses, whatever its own rows would choose",
+    asked.basis === "drained" && asked.rows.map((r) => r.packageSize).join() === "0.48,,0.6");
   const mixed = tinRow([tin("A", 0.48, { full: 0.84 }), tin("B", 0.82, { full: 0.82 }), tin("C", 0.3, { drained: 0.3 })]);
   check("tins: some only full, some only drained - the row goes by what more tins have, and a tin proven of the other kind sits out",
     mixed.basis === "full" && mixed.rows.map((r) => `${r.name}:${r.packageSize}`).join() === "A:0.84,B:0.82,C:null" && mixed.rows[2].tinSitsOut === "drained");

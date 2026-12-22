@@ -365,8 +365,14 @@ async function main() {
   // Reads the real catalogue: products whose kind was verified, by review or
   // by hand, must keep it whatever rule changes (data/kind-gold*.json).
   console.log("\n18. verified kinds are kept");
-  const gold = await checkGold();
-  check(`${gold.checked} verified products keep their kind`, gold.broken.length === 0, gold.broken.slice(0, 5).join(" | "));
+  // Not with --code-only (verify-on-copy.ts): a store moving one product must not
+  // stop new code (it could have on 18 of the 59 nights to 22 December 2026).
+  if (process.argv.includes("--code-only")) {
+    console.log("  left out (--code-only): the update compares them before and after instead");
+  } else {
+    const gold = await checkGold();
+    check(`${gold.checked} verified products keep their kind`, gold.broken.length === 0, gold.broken.slice(0, 5).join(" | "));
+  }
 
   // The fixes of the code review's first group (docs/code-review-2026-10.md).
   console.log("\n19. failed pages, long lists, and kinds of products no longer sold");

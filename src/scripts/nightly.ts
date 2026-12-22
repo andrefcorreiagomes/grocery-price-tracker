@@ -284,7 +284,7 @@ async function main() {
     if (a.script === "verify:nightly") {
       const text = readFileSync(r.log, "utf8");
       const failed = text.match(/(\d+) CHECK\(S\) FAILED/)?.[1];
-      note = failed ? `${failed} checks FAILED${failedChecks(text)}` : "all checks passed";
+      note = failed ? `${failed} checks FAILED${failedChecks(text)}` : r.code === 0 ? "all checks passed" : `stopped before its verdict: see ${r.log}`;
     }
     if (a.script === "validate:comparisons") {
       // Not failures: kinds whose prices look odd, for Claude to check (the AI review stage).
@@ -297,7 +297,11 @@ async function main() {
     }
     if (a.script === "check:saves") {
       const problems = readFileSync(r.log, "utf8").match(/(\d+) PROBLEM\(S\)/)?.[1];
-      note = problems ? `${problems} problem(s): see ${r.log}` : "every product seen was saved; every product on sale accounted for";
+      note = problems
+        ? `${problems} problem(s): see ${r.log}`
+        : r.code === 0
+          ? "every product seen was saved; every product on sale accounted for"
+          : `stopped before its verdict: see ${r.log}`;
     }
     steps.push({ name: a.script, ok: r.code === 0, minutes: r.minutes, note, log: r.log });
   }
