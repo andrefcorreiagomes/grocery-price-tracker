@@ -541,10 +541,10 @@ const SHELF_DEPTH = 3;
  * 2026: about 3,370 extra requests for 219 products), and some 80,000 verdicts
  * come due in January 2027.
  */
-async function shelfViaConnection(sku: string, name: string, known?: string | null): Promise<string | null> {
+async function shelfViaConnection(sku: string, name: string, known?: string | null, guess?: string | null): Promise<string | null> {
   const query = name.trim().slice(0, 80);
   if (query.length < 2) return null;
-  return findShelf(await shelfTree(), (shelf) => listedIn(sku, query, shelf), known);
+  return findShelf(await shelfTree(), (shelf) => listedIn(sku, query, shelf), known, guess);
 }
 
 /**
@@ -576,8 +576,27 @@ export function shelvesNamedLike(roots: Shelf[], names: string[]): Shelf[][] {
   return found.slice(0, 3);
 }
 
-/** The search of shelfViaConnection; `listed` asks whether one shelf lists the product. */
-export async function findShelf(roots: Shelf[], listed: (shelfId: string) => Promise<boolean>, known?: string | null): Promise<string | null> {
+/**
+ * The search of shelfViaConnection; `ask` says whether one shelf lists the
+ * product. `guess`: with no recorded shelf, where similar products sit
+ * (crawl/likely-shelf.ts), tried first. Unlike a recorded shelf it is never
+ * returned beyond what a search listed.
+ */
+export async function findShelf(
+  roots: Shelf[],
+  ask: (shelfId: string) => Promise<boolean>,
+  known?: string | null,
+  guess?: string | null
+): Promise<string | null> {
+  // Each shelf is asked about once.
+  const answers = new Map<string, boolean>();
+  const listed = async (id: string): Promise<boolean> => {
+    const before = answers.get(id);
+    if (before !== undefined) return before;
+    const now = await ask(id);
+    answers.set(id, now);
+    return now;
+  };
   const market = roots.find((r) => r.id === "supermercado");
   /** From `path`, down through `level`, as deep as a search lists it. */
   const descend = async (path: string[], level: Shelf[]): Promise<string> => {
@@ -623,6 +642,26 @@ export async function findShelf(roots: Shelf[], listed: (shelfId: string) => Pro
           const kept = trail.map((s) => s.name);
           return trail[0] === market ? descend(kept.slice(1), last.children) : kept.join("/");
         }
+      }
+    }
+  }
+
+  if (!known && guess) {
+    const names = guess.split("/");
+    const root = roots.find((r) => r !== market && r.name === names[0]);
+    if (root) {
+      if (await listed(root.id)) return root.name;
+    } else if (market) {
+      const trail: Shelf[] = [];
+      for (const name of names) {
+        const next: Shelf | undefined = (trail[trail.length - 1] ?? market).children.find((c) => c.name === name);
+        if (!next) break;
+        trail.push(next);
+      }
+      // The guessed shelf, then the ones above it: similar products are often a shelf apart.
+      for (; trail.length > 0; trail.pop()) {
+        const at = trail[trail.length - 1];
+        if (await listed(at.id)) return descend(trail.map((s) => s.name), at.children);
       }
     }
   }
@@ -675,6 +714,8 @@ export interface ConnectionTarget {
   categoryPath?: string | null;
   /** the shelf an earlier look recorded, searched first (shelfViaConnection); never used as the answer unsearched */
   knownShelf?: string | null;
+  /** with no recorded shelf, where similar products sit, tried first (crawl/likely-shelf.ts) */
+  guessedShelf?: string | null;
   /**
    * Whether tonight's published sitemap list names it; undefined when there
    * is no list we trust tonight.
@@ -725,7 +766,7 @@ export async function scrapeViaConnection(target: ConnectionTarget): Promise<Scr
   // Its shelf is looked for by searching its name, which can only work for a
   // product the search lists: an available one, or one it found above.
   if (!target.categoryPath && (p.available === true || hit)) {
-    product = { ...product, categoryPath: await shelfViaConnection(target.storeProductId, p.name, target.knownShelf) };
+    product = { ...product, categoryPath: await shelfViaConnection(target.storeProductId, p.name, target.knownShelf, target.guessedShelf) };
   }
   return product;
 }

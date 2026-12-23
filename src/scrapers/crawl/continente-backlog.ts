@@ -1,6 +1,7 @@
-import { keepInCatalogue } from "../../lib/catalogue-filter";
+import { keepInCatalogue, namesFood } from "../../lib/catalogue-filter";
 import { kindFromName } from "../../lib/food-types";
 import { topSection } from "../../lib/store-sections";
+import { stripAccents } from "../../lib/text";
 import type { SearchHit } from "../search/types";
 import type { openCatalogueWriter } from "./persist";
 import type { ProductTarget } from "./continente-products";
@@ -47,10 +48,24 @@ export function nameFromProductUrl(url: string): string | null {
   }
 }
 
+/**
+ * Foods and drinks we compare by no kind, or whose shelf says the kind and not
+ * the name: wine, spirits, chocolates. Without these words, of 2,075 numbers to
+ * ask about again on 23 December 2026 the guess found 104 of some 800 foods.
+ */
+const FOOD_WORD =
+  /\b(vinhos?|espumante|champanhe|prosecco|cava|sangria|whisk(?:e)?y|licor|aguardente|gin|vodka|rum|cachaca|tequila|brandy|cognac|medronho|vermute|aperitivo|cocktail|cidra|cervejas?|bombons|bombos|chocolates?|trufas|gomas|rebucados|caramelos|torrao|turron|pralines?|panettone|pandoro|amendoas|bacalhau)\b/;
+/** The same words on what is not food: "champô de chocolate", "copo de vinho Kasa", a cat's meal. */
+const NOT_FOOD_WORD =
+  /\b(kasa|bazarao|comida|racao|snack para|cao|gato|champo|condicionador|mascara|creme (?:de )?(?:rosto|corpo|maos|cabelo)|gel de|sabonete|batom|perfume|coffret|eau de|peluche|figura (?!.*chocolate)|puzzle|jogo|boneca|lego|playmobil|livro|abridor|saca rolhas|decanter|moldes?|vela)\b/;
+
 /** Whether the name in the address suggests food (a guess, used only for the order). */
 export function looksLikeFood(url: string): boolean {
   const name = nameFromProductUrl(url);
-  return name !== null && kindFromName(name, "CONTINENTE") !== null;
+  if (name === null) return false;
+  if (kindFromName(name, "CONTINENTE") !== null || namesFood(name)) return true;
+  const plain = stripAccents(name).toLowerCase();
+  return FOOD_WORD.test(plain) && !NOT_FOOD_WORD.test(plain);
 }
 
 /**

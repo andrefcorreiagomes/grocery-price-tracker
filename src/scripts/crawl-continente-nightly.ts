@@ -20,6 +20,8 @@ import {
   recordChecks,
   recordDead,
   recordRecategorised,
+  firstOfEach,
+  goneButListed,
   staleChecks,
   staleDelisted,
   touchChecked,
@@ -29,7 +31,8 @@ import {
 } from "../scrapers/crawl/product-checks";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
 import { countPromotionTurnover, pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
-import { backlogOrder, isContinenteFood, saveGrouped } from "../scrapers/crawl/continente-backlog";
+import { backlogOrder, isContinenteFood, looksLikeFood, nameFromProductUrl, saveGrouped } from "../scrapers/crawl/continente-backlog";
+import { shelfGuesser } from "../scrapers/crawl/likely-shelf";
 import { buildDailyReport, mergeResultsByLabel, snapshotBefore, type DailyReport, type ProductNote } from "../scrapers/crawl/daily-report";
 import { buildRotationReport } from "../scrapers/crawl/rotation-report";
 import { promotionLine, promotionWarning, tallyPromotions } from "../scrapers/crawl/promo-watch";
@@ -96,6 +99,14 @@ function stayedPut(dead: { reason: string }[]): string {
 
 /** Verdicts re-checked per night, on top of the backlog budget. */
 const RECHECK_PER_NIGHT = 300;
+
+/**
+ * Of those, at most this many "gone" numbers that Continente's list names
+ * (goneButListed; the owner's yes, 23 December 2026). About 4 requests each,
+ * one for the product and the rest for its shelf (likely-shelf.ts): some 400 a
+ * night, about 10 minutes.
+ */
+const GONE_LISTED_PER_NIGHT = 100;
 
 // Shared with the catch-up command (continente-backlog.ts).
 const isFood = isContinenteFood;
@@ -429,20 +440,37 @@ async function main() {
   // A --limit test slice re-checks no more than its own size: uncapped, a
   // "20-product" test also re-checked up to 600 verdicts, ten minutes of requests.
   const recheckCount = limit === undefined ? RECHECK_PER_NIGHT : Math.min(RECHECK_PER_NIGHT, limit);
-  const recheckDelisted = nonFoodCatastrophe ? [] : await staleDelisted(STORE, recheckCount, seenAt);
+  const recheckDelisted = nonFoodCatastrophe ? [] : await staleDelisted(STORE, recheckCount, seenAt, sitemapTrusted ? published : undefined);
   // Verdicts today's rules would call food come first (verdictsNowFood), then
-  // the oldest; one product is never asked twice in a night.
+  // "gone" numbers Continente's list names (goneButListed), then the oldest;
+  // one product is never asked twice in a night.
   const nowFood = nonFoodCatastrophe ? [] : await verdictsNowFood(STORE, isFood, recheckCount, seenAt);
-  const nowFoodIds = new Set(nowFood.map((c) => c.storeProductId));
-  const recheckChecks = nonFoodCatastrophe
+  const goneListed =
+    nonFoodCatastrophe || !sitemapTrusted
+      ? []
+      : await goneButListed(STORE, published, looksLikeFood, Math.min(GONE_LISTED_PER_NIGHT, recheckCount), seenAt);
+  const recheckChecks: ProductTarget[] = nonFoodCatastrophe
     ? []
-    : [...nowFood, ...(await staleChecks(STORE, recheckCount, seenAt)).filter((c) => !nowFoodIds.has(c.storeProductId))].slice(0, recheckCount);
+    : firstOfEach<ProductTarget>(recheckCount, nowFood, goneListed, await staleChecks(STORE, recheckCount, seenAt));
   if (nowFood.length > 0) console.log(`  ${nowFood.length.toLocaleString()} "not food" verdict(s) that today's rules call food, asked again first`);
+  if (goneListed.length > 0) console.log(`  ${goneListed.length.toLocaleString()} number(s) judged gone that Continente's list names, asked again next`);
   const rechecked = recheckDelisted.length + recheckChecks.length;
 
   const examineTargets: ProductTarget[] = [...fromBacklog, ...recheckDelisted, ...recheckChecks].map((t) =>
     viaConnection && sitemapTrusted ? { ...t, listed: published.has(t.storeProductId) } : t
   );
+  // One with no recorded shelf is looked for first where similar products sit.
+  if (viaConnection && examineTargets.some((t) => !t.knownShelf && !t.checkedShelf)) {
+    const names = { name: true, categoryPath: true } as const;
+    const guess = shelfGuesser([
+      ...(await prisma.catalogueProduct.findMany({ where: { store: STORE, delistedAt: null }, select: names })),
+      ...(await prisma.productCheck.findMany({ where: { store: STORE, verdict: "NOT_FOOD" }, select: names })),
+    ]);
+    for (const t of examineTargets) {
+      const name = t.knownShelf || t.checkedShelf ? null : nameFromProductUrl(t.url);
+      if (name) t.guessedShelf = guess(name);
+    }
+  }
 
   const newFood: ProductNote[] = [];
   let examine: Awaited<ReturnType<typeof fetchProducts>> | null = null;

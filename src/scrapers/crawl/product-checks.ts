@@ -230,6 +230,48 @@ export async function verdictsNowFood(
     .map((r) => ({ storeProductId: r.storeProductId, url: r.url, checkedShelf: r.categoryPath }));
 }
 
+/** How soon a "gone" number the store's list names is asked about again, while it stays unsettled: a name that suggests food, and any other. */
+export const GONE_LISTED_RECHECK_DAYS = { food: RULES_CHANGED_RECHECK_DAYS, other: 30 };
+
+/**
+ * "Gone" verdicts whose number the store's own list names today, asked again
+ * before the others (the owner's yes, 23 December 2026). That day 2,086
+ * Continente numbers judged gone, most in October, were in its list; all 100
+ * asked at random existed, 83 were for sale and 38 were food or drink (cod,
+ * chickpeas, chocolates, wine). Waiting their turn among some 87,700 verdicts,
+ * at 300 a night, would have taken most of a year.
+ *
+ * Those whose name suggests food first, then the oldest look. The address is
+ * the list's, which is newer than ours.
+ */
+export async function goneButListed(
+  store: Store,
+  published: ReadonlyMap<string, string>,
+  looksLikeFood: (url: string) => boolean,
+  limit: number,
+  now: Date
+): Promise<{ storeProductId: string; url: string }[]> {
+  const before = (days: number) => now.getTime() - days * 86_400_000;
+  const rows = await prisma.productCheck.findMany({
+    where: { store, verdict: "DEAD", checkedAt: { lt: new Date(before(GONE_LISTED_RECHECK_DAYS.food)) } },
+    select: { storeProductId: true, checkedAt: true },
+    orderBy: { checkedAt: "asc" },
+  });
+  const due = rows.flatMap((r) => {
+    const url = published.get(r.storeProductId);
+    if (url === undefined) return [];
+    const food = looksLikeFood(url);
+    return food || r.checkedAt.getTime() < before(GONE_LISTED_RECHECK_DAYS.other) ? [{ storeProductId: r.storeProductId, url, food }] : [];
+  });
+  return [...due.filter((d) => d.food), ...due.filter((d) => !d.food)].slice(0, limit).map(({ storeProductId, url }) => ({ storeProductId, url }));
+}
+
+/** The first `limit` of several lists put one after another, each product once. Pure. */
+export function firstOfEach<T extends { storeProductId: string }>(limit: number, ...lists: T[][]): T[] {
+  const seen = new Set<string>();
+  return lists.flat().filter((t) => !seen.has(t.storeProductId) && seen.add(t.storeProductId)).slice(0, limit);
+}
+
 /**
  * Verdicts asked again that could not be settled: they keep their verdict and
  * go to the back of the re-check queue (staleChecks takes the oldest first).
@@ -245,12 +287,18 @@ export async function touchCheckRows(store: Store, ids: string[], at: Date): Pro
  * delisting, then every 90), oldest look first. They are excluded from the nightly queue - re-fetching a page we know is gone,
  * every night, forever, is the thing `lastCheckedAt` exists to prevent - but
  * they should not be abandoned entirely either.
+ *
+ * `published`: the store's own list, when tonight's is trusted. A product
+ * delisted as gone that it names is looked at every week, not at 30 and 90
+ * days, for the reason in goneButListed (43 of them on 23 December 2026).
  */
 export async function staleDelisted(
   store: Store,
   limit: number,
-  now: Date
+  now: Date,
+  published?: ReadonlyMap<string, string>
 ): Promise<{ storeProductId: string; url: string; knownShelf: string | null }[]> {
+  const week = now.getTime() - GONE_LISTED_RECHECK_DAYS.food * 86_400_000;
   // Read in full and decided here: the rule compares two dates of one row,
   // which a database filter cannot. A few thousand rows at most.
   // Never a product set aside as "replaced": its address belongs to its product
@@ -261,10 +309,14 @@ export async function staleDelisted(
   const rows = await prisma.catalogueProduct.findMany({
     // (an explicit null: "not replaced" alone would also drop rows with no reason)
     where: { store, delistedAt: { not: null }, OR: [{ delistReason: null }, { delistReason: { not: "replaced" } }] },
-    select: { storeProductId: true, url: true, categoryPath: true, delistedAt: true, lastCheckedAt: true },
+    select: { storeProductId: true, url: true, categoryPath: true, delistedAt: true, delistReason: true, lastCheckedAt: true },
   });
   return rows
-    .filter((r) => delistedRecheckDue(r.delistedAt as Date, r.lastCheckedAt, now))
+    .filter(
+      (r) =>
+        delistedRecheckDue(r.delistedAt as Date, r.lastCheckedAt, now) ||
+        (r.delistReason === "gone" && published?.has(r.storeProductId) === true && (r.lastCheckedAt?.getTime() ?? 0) < week)
+    )
     .sort((a, b) => (a.lastCheckedAt?.getTime() ?? 0) - (b.lastCheckedAt?.getTime() ?? 0))
     .slice(0, limit)
     .map((r) => ({ storeProductId: r.storeProductId, url: r.url, knownShelf: r.categoryPath }));

@@ -31,15 +31,19 @@ import {
   delistedRecheckDue,
   recordDead,
   fillBarcodes,
+  firstOfEach,
   forEachBatch,
+  goneButListed,
+  staleDelisted,
   recordRecategorised,
   recordUnavailable,
   stopTrackingMovedOut,
   touchChecked,
   verdictsNowFood,
 } from "../scrapers/crawl/product-checks";
-import { isContinenteFood } from "../scrapers/crawl/continente-backlog";
+import { isContinenteFood, looksLikeFood } from "../scrapers/crawl/continente-backlog";
 import { shelfOf } from "../scrapers/crawl/continente-products";
+import { shelfGuesser } from "../scrapers/crawl/likely-shelf";
 import { parseBarcodeFile } from "./continente-barcodes";
 import { KIND_SHELF_SINCE, shelfMoves } from "../lib/kind-shelf";
 import { kindAssignments, kindChanges, rowsToClassify, writeKindChanges } from "./classify-food-types";
@@ -785,6 +789,36 @@ async function verifyVerdictsNowFood() {
   check("with the shelf it recorded", due.find((c) => c.storeProductId === `${PREFIX}now-capon`)?.checkedShelf === rows[0].path);
   check("a Christmas-tree cover's verdict is not", !due.some((c) => c.storeProductId === `${PREFIX}now-tree`));
   check("one asked 2 days ago waits for its week", !due.some((c) => c.storeProductId === `${PREFIX}now-recent`));
+  // "Gone" numbers the store's list names (goneButListed, 23 December 2026).
+  const address = (slug: string, id: string) => `https://www.continente.pt/produto/${slug}-${id}.html`;
+  const dead = [
+    { id: "book", slug: "vicioso-de-v.-e.-schwab", age: 60 },
+    { id: "cod", slug: "lombos-de-bacalhau-riberalves", age: 40 },
+    { id: "wine", slug: "campolargo-bairrada-vinho-branco", age: 10 },
+    { id: "lamp", slug: "candeeiro-touch-preto-boost", age: 10 },
+    { id: "rice", slug: "arroz-agulha-cigala", age: 2 },
+    { id: "unlisted", slug: "arroz-carolino-cigala", age: 60 },
+  ];
+  for (const d of dead) {
+    await prisma.productCheck.create({ data: { store: STORE, storeProductId: `${PREFIX}g-${d.id}`, url: "https://example.invalid/old", verdict: "DEAD", checkedAt: new Date(now.getTime() - d.age * day) } });
+  }
+  const list = new Map(dead.filter((d) => d.id !== "unlisted").map((d) => [`${PREFIX}g-${d.id}`, address(d.slug, `${PREFIX}g_${d.id}`)]));
+  const next = await goneButListed(STORE, list, looksLikeFood, 100, now);
+  check("a gone number the list names is asked again, likely food first; not one asked 2 days ago, nor one not listed, nor a lamp after 10 days",
+    next.map((n) => n.storeProductId.replace(`${PREFIX}g-`, "")).join() === "cod,wine,book", next.map((n) => n.storeProductId.replace(`${PREFIX}g-`, "")).join());
+  check("by the list's address", next[0]?.url === list.get(`${PREFIX}g-cod`));
+  check("at most as many as asked for", (await goneButListed(STORE, list, looksLikeFood, 1, now)).length === 1);
+  for (const [id, reason] of [["left", "gone"], ["moved", "not-food"]]) {
+    await prisma.catalogueProduct.create({ data: { store: STORE, storeProductId: `${PREFIX}g-${id}`, name: "Atum", url: "https://example.invalid/g", delistedAt: new Date(now.getTime() - 50 * day), delistReason: reason, lastCheckedAt: new Date(now.getTime() - 10 * day) } });
+  }
+  const held = async (listed?: Map<string, string>) =>
+    (await staleDelisted(STORE, 100_000, now, listed)).map((r) => r.storeProductId).filter((i) => i.startsWith(`${PREFIX}g-`)).map((i) => i.replace(`${PREFIX}g-`, "")).join();
+  const both = new Map([[`${PREFIX}g-left`, "u"], [`${PREFIX}g-moved`, "u"]]);
+  check("a product delisted as gone that the list names is looked at weekly, one that is not food is not; without a list neither",
+    (await held(both)) === "left" && (await held()) === "" && (await held(new Map())) === "", await held(both));
+  const t = (id: string) => ({ storeProductId: id });
+  check("the night's re-checks: the lists in order, each product once, up to the limit",
+    firstOfEach(3, [t("a"), t("b")], [t("b"), t("c")], [t("d")]).map((x) => x.storeProductId).join() === "a,b,c");
   const target = { storeProductId: "x", url: "u", checkedShelf: "Natal/Ceia de Natal/Cabrito e Peru" };
   check("a reading with no shelf is judged by the recorded one", shelfOf(null, target) === target.checkedShelf);
   check("a reading with a shelf is judged by its own", shelfOf("Talho/Aves", target) === "Talho/Aves");
@@ -920,6 +954,21 @@ async function verifyConnectionReader() {
   check("a recorded shelf whose top level was renamed: found by the levels below it", (await search("Conservas e Mercearia/Conservas/Atum", ...tuna)) === "Mercearia/Conservas/Atum in 1");
   check("the same when only its lowest level is new", (await search("Conservas e Mercearia/Conservas/Sardinha", ...tuna)) === "Mercearia/Conservas/Atum in 2");
   check("not there any more: searched from the top", (await search("Loja Antiga/Talho", ...tuna)) === "Mercearia/Conservas/Atum in 5");
+  // With no recorded shelf, where similar products sit is tried first (23 December 2026).
+  const guessed = async (guess: string, ...on: string[]) => {
+    const asked: string[] = [];
+    const shelf = await findShelf(shelves, async (id) => (asked.push(id), on.includes(id)), null, guess);
+    return `${shelf} in ${asked.length}`;
+  };
+  check("a right guess takes one search", (await guessed("Mercearia/Conservas/Atum", ...tuna)) === "Mercearia/Conservas/Atum in 1");
+  check("a guess one shelf off is put right from the shelf above", (await guessed("Mercearia/Conservas/Atum", "supermercado", "mercearias", "mercearias-conservas")) === "Mercearia/Conservas in 2");
+  check("a wrong guess is never the answer: searched from the top", (await guessed("Animais/Gatos", ...tuna)) === "Mercearia/Conservas/Atum in 5" && (await guessed("Loja Antiga/Atum", ...tuna)) === "Mercearia/Conservas/Atum in 4");
+  check("a guess outside Supermercado answers only the shelf that was searched", (await guessed("Animais/Gatos/Areia", "animais")) === "Animais in 1");
+  const guess = shelfGuesser([
+    { name: "Bombons de Chocolate Lindor Lindt", categoryPath: "Mercearia/Chocolates" }, { name: "Bombons Mon Chéri", categoryPath: "Mercearia/Chocolates" },
+    { name: "Peluche Chocolate Note!", categoryPath: "Cultura e Lazer/Brinquedos" }, { name: "Vinho Tinto Douro", categoryPath: "Bebidas e Garrafeira/Vinho Tinto" }, { name: null, categoryPath: "X" },
+  ]);
+  check("similar names give the shelf; a name like no other gives none", guess("bombons de chocolate caja roja") === "Mercearia/Chocolates" && guess("cottas douro vinho tinto") === "Bebidas e Garrafeira/Vinho Tinto" && guess("frigideira 26cm") === null);
   check("listed nowhere: could not tell", (await search("Mercearia/Conservas/Atum")).startsWith("null"));
   check("unknown to the connection counts toward delisting; could-not-tell does not",
     verdicts.dead.map((d) => d.storeProductId).join() === "1" && verdicts.unreachable.map((u) => u.storeProductId).join() === "2");

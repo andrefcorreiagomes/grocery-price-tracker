@@ -64,6 +64,8 @@ export interface ProductTarget {
    * where to look: unlike checkedShelf it never decides unsearched.
    */
   knownShelf?: string | null;
+  /** where similar products sit, for one with no recorded shelf (likely-shelf.ts): only where to look first */
+  guessedShelf?: string | null;
   /** The name we hold, for the AI connection's search (continente-connection.ts). */
   name?: string | null;
   /** The price and promotion we hold, to settle a promotion's (continente-connection.ts). */

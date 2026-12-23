@@ -49,6 +49,9 @@ function verifyContinenteBacklog() {
   check("the name is read from the address", nameFromProductUrl(url("queijo-flamengo-fatias-continente", "2597619")) === "queijo flamengo fatias continente");
   check("a food name suggests food, a fridge does not",
     looksLikeFood(url("banana-continente", "1")) && !looksLikeFood(url("frigorifico-combinado-samsung", "2")));
+  check("so do wine, spirits and chocolates; not a wine glass, a chocolate-coloured lipstick or cat food",
+    ["cottas-douro-vinho-tinto", "licor-beirao-com-copo", "bombons-de-chocolate-lindor-lindt", "lombos-de-bacalhau-riberalves"].every((s) => looksLikeFood(url(s, "3"))) &&
+      !["copo-de-vinho-tinto-kasa", "batom-chocolate-maybelline", "comida-humida-para-gato-atum-e-bacalhau"].some((s) => looksLikeFood(url(s, "4"))));
   const targets = [
     { storeProductId: "old-fridge", url: url("frigorifico-combinado-samsung", "10") },
     { storeProductId: "new-fridge", url: url("televisao-led-55", "11") },
