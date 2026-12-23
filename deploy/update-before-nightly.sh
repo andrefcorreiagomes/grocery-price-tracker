@@ -59,7 +59,7 @@ rollback() {
   git reset -q --hard "$PREV"
   # The packages the old code was running on, set aside below: put back as they
   # were, without the network.
-  if [ -d node_modules.before ]; then rm -rf node_modules; mv node_modules.before node_modules; fi
+  if [ -d .node_modules.before ]; then rm -rf node_modules; mv .node_modules.before node_modules; fi
   npx prisma generate >/dev/null 2>&1
   exit 0
 }
@@ -67,17 +67,21 @@ rollback() {
 trap 'rollback "the update was stopped before it finished"' TERM INT
 
 # `npm ci` empties node_modules before it downloads: a network failure there used
-# to leave nothing to run the night with (found 22 December 2026).
+# to leave nothing to run the night with (found 22 December 2026). The name starts
+# with a dot so the type-check does not read them: as "node_modules.before" it took
+# them for our own code, ran out of memory and refused a good update (23 December).
 if git diff --name-only "$PREV" "$NEXT" | grep -q '^package-lock.json$'; then
-  rm -rf node_modules.before
-  mv node_modules node_modules.before || rollback "the packages in use could not be set aside"
+  rm -rf .node_modules.before
+  mv node_modules .node_modules.before || rollback "the packages in use could not be set aside"
   INSTALL="logs/update-before-nightly-packages-$(date +%F).log"
   timeout 4m npm ci --no-audit --no-fund >"$INSTALL" 2>&1 || rollback "installing the packages failed (see $INSTALL)"
 fi
-if git diff --name-only "$PREV" "$NEXT" | grep -q '^prisma/schema.prisma$'; then
+# The database client is written by the prisma package: again when either changes.
+if git diff --name-only "$PREV" "$NEXT" | grep -qE '^(prisma/schema.prisma|package-lock.json)$'; then
   npx prisma generate >/dev/null 2>&1 || rollback "generating the database client failed"
 fi
-npx tsc --noEmit >/dev/null 2>&1 || rollback "the new code does not type-check"
+TYPES="logs/update-before-nightly-types-$(date +%F).log"
+npx tsc --noEmit >"$TYPES" 2>&1 || rollback "the new code does not type-check (see $TYPES)"
 # The verified kinds, apart: the same products may be wrong as before the update,
 # not one more. If either list could not be made, the update is not trusted.
 [ "$KNOWN_BEFORE" = yes ] || rollback "the verified kinds could not be read before the update"
@@ -91,6 +95,6 @@ NEWLY_WRONG=$(comm -13 <(echo "$WRONG_BEFORE") <(echo "$WRONG_AFTER") | grep .)
 timeout 6m npm run -s verify:nightly -- --code-only >"logs/update-before-nightly-checks-$(date +%F).log" 2>&1 || rollback "the new code fails the automatic checks (see logs/update-before-nightly-checks-$(date +%F).log)"
 
 trap - TERM INT
-rm -rf node_modules.before
+rm -rf .node_modules.before
 echo "updated $(git rev-parse --short "$PREV") -> $(git rev-parse --short HEAD): $(git log -1 --format=%s)"
 exit 0

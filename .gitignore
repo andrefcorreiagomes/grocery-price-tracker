@@ -78,4 +78,4 @@ reports/
 /.continente-auth.json*
 
 # The packages in use, set aside while an update installs new ones (deploy/update-before-nightly.sh)
-/node_modules.before/
+/.node_modules.before/

@@ -547,6 +547,35 @@ async function shelfViaConnection(sku: string, name: string, known?: string | nu
   return findShelf(await shelfTree(), (shelf) => listedIn(sku, query, shelf), known);
 }
 
+/**
+ * Where the lower levels of a recorded shelf sit now, when Continente has
+ * renamed its top one: "Beleza e Higiene/Cabelo/Champôs", recorded on 3 October
+ * 2026, is "Higiene e Cuidado Pessoal/Cabelo/Champôs" since the 18th. The
+ * places keeping the most of its levels, at most three; each with its path of
+ * shelves from the top. Pure.
+ */
+export function shelvesNamedLike(roots: Shelf[], names: string[]): Shelf[][] {
+  let best = 0;
+  let found: Shelf[][] = [];
+  const visit = (trail: Shelf[]) => {
+    const shelf = trail[trail.length - 1];
+    const from = names.indexOf(shelf.name, 1);
+    if (from > 0 && trail.length > 1) {
+      const path = [...trail];
+      let kept = 1;
+      for (let next = path[path.length - 1].children.find((c) => c.name === names[from + kept]); next; next = next.children.find((c) => c.name === names[from + kept])) {
+        path.push(next);
+        kept++;
+      }
+      if (kept > best) [best, found] = [kept, []];
+      if (kept === best) found.push(path);
+    }
+    for (const child of shelf.children) visit([...trail, child]);
+  };
+  for (const root of roots) visit([root]);
+  return found.slice(0, 3);
+}
+
 /** The search of shelfViaConnection; `listed` asks whether one shelf lists the product. */
 export async function findShelf(roots: Shelf[], listed: (shelfId: string) => Promise<boolean>, known?: string | null): Promise<string | null> {
   const market = roots.find((r) => r.id === "supermercado");
@@ -585,6 +614,16 @@ export async function findShelf(roots: Shelf[], listed: (shelfId: string) => Pro
       }
       // The tree may no longer hold the lowest levels: go on down from where it does.
       if (at && (await listed(at.id))) return descend(path, at.children);
+      // Its top level is gone: a test of 12 re-checks on 23 December 2026 took
+      // 2 requests for a shelf still there and 16 to 19 for four of these.
+      if (!at) {
+        for (const trail of shelvesNamedLike(roots, names)) {
+          const last = trail[trail.length - 1];
+          if (!(await listed(last.id))) continue;
+          const kept = trail.map((s) => s.name);
+          return trail[0] === market ? descend(kept.slice(1), last.children) : kept.join("/");
+        }
+      }
     }
   }
 

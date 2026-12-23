@@ -917,6 +917,9 @@ async function verifyConnectionReader() {
   check("still on its non-food shelf: one search, the recorded shelf kept", (await search("Animais/Gatos/Areia", "animais")) === "Animais/Gatos/Areia in 1");
   check("moved from a non-food shelf to a food one: found", (await search("Animais/Gatos/Areia", "supermercado", "peixaria-e-talho-talho")) === "Talho in 4", await search("Animais/Gatos/Areia", "supermercado", "peixaria-e-talho-talho"));
   check("a recorded shelf the tree does not know: searched from the top", (await search("Oportunidades/Vinhos", ...tuna)) === "Mercearia/Conservas/Atum in 4");
+  check("a recorded shelf whose top level was renamed: found by the levels below it", (await search("Conservas e Mercearia/Conservas/Atum", ...tuna)) === "Mercearia/Conservas/Atum in 1");
+  check("the same when only its lowest level is new", (await search("Conservas e Mercearia/Conservas/Sardinha", ...tuna)) === "Mercearia/Conservas/Atum in 2");
+  check("not there any more: searched from the top", (await search("Loja Antiga/Talho", ...tuna)) === "Mercearia/Conservas/Atum in 5");
   check("listed nowhere: could not tell", (await search("Mercearia/Conservas/Atum")).startsWith("null"));
   check("unknown to the connection counts toward delisting; could-not-tell does not",
     verdicts.dead.map((d) => d.storeProductId).join() === "1" && verdicts.unreachable.map((u) => u.storeProductId).join() === "2");
