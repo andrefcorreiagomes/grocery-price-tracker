@@ -51,6 +51,28 @@ const groups = new Map<string, ReviewedGroup>(
   REVIEWED_GROUPS.map((g) => [[g.store, g.shelf, g.kind, g.step].join("\t"), g])
 );
 
+/**
+ * Shelves that hold nothing but finished dishes. The name's first word is the
+ * food the dish is made of, so "Arroz de Pato" was rice, "Esparguete à
+ * Bolonhesa" pasta and "BACALHAU ... COM BROA" the cheapest whole salt cod. On
+ * these shelves the kind is a ready meal, unless the name already gave a kind
+ * that is itself a dish. Measured on 24 December 2026, products on sale.
+ */
+const READY_SHELVES: Record<string, RegExp> = {
+  CONTINENTE: /^Congelados\/Refeições(\/(Carne|Peixe))?$|\/Conservas\/Refeições$/,
+  PINGO_DOCE: /^Take Away\/(Prato Principal|Frango Assado)|\/Comida Fresca\s+Refeicoes Congeladas$|\/Refeicoes Enlatadas$/,
+  AUCHAN: /^sabores-auchan\/refeições$/,
+};
+const DISH_KINDS = new Set([
+  "refeicao", "pizza", "lasanha", "sopa", "sopa-instantanea", "salada-pronta", "salada-folhas", "quiche", "empada", "rissol", "croquete",
+  "pastel-bacalhau", "folhado", "sande", "tarte", "hamburguer", "nugget", "douradinho", "filete-panado", "almondega", "batido",
+  "bolo", "mousse", "pudim", "tortilha", "pao",
+]);
+
+function onReadyShelf(p: KindProduct): boolean {
+  return READY_SHELVES[p.store]?.test(p.categoryPath ?? "") ?? false;
+}
+
 export function decideKind(p: KindProduct): KindDecision {
   const e = explainFoodType(p.name, p.store, p.categoryPath);
   const own = products.get(`${p.store}\t${p.storeProductId}`);
@@ -61,5 +83,6 @@ export function decideKind(p: KindProduct): KindDecision {
     // absent `becomes` keeps the classifier's answer.
     if (group) return { id: group.becomes === undefined ? e.id : group.becomes, e, reviewed: { by: "group", batch: group.batch } };
   }
+  if (e.id && !DISH_KINDS.has(e.id) && onReadyShelf(p)) return { id: "refeicao", e, reviewed: null };
   return { id: e.id, e, reviewed: null };
 }

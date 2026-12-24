@@ -17,7 +17,8 @@ import { nameFromUrl } from "../scrapers/crawl/pingodoce-sitemap";
 import { correctedSize, implausiblePodSize, parseShownUnitPrice, pricedPerUnit, sizeFromUnitPrice } from "../scrapers/page-size";
 import { cheapestPerStore, comparable, ownBrandPerStore, unitsFor, type Cell, type ComparableProduct } from "../lib/comparison";
 import { showsOwnBrandRow } from "../lib/comparison-groups";
-import { reviewedTreePlace } from "../lib/kind-decisions";
+import { decideKind, reviewedTreePlace } from "../lib/kind-decisions";
+import { shareByBarcode } from "../lib/same-barcode";
 import { promotionOf } from "../lib/promotion";
 import { confirmedSize, isNeverSameProduct, isStoreError, sameBarcodeProblem, STORE_ERRORS, storeErrorStatus, storeErrorVerdict, withConfirmedSize, type StoreError } from "../../data/store-errors";
 
@@ -1505,7 +1506,7 @@ function verifyFoodTree(): number {
       labelsOf("alho", "Alho Moído em Saqueta Continente").includes("seco") && labelsOf("alho", "ALHO AUCHAN GRANULADO MIUDO 50G").includes("seco") &&
       labelsOf("alho", "Alho Moído em Frasco Continente").includes("seco") && !labelsOf("alho", "Alho Moído em Frasco Continente").includes("lata") &&
       labelsOf("alho", "ALHO MARGÃO PICADO 60G").includes("seco") && !labelsOf("alho", "ALHO AUCHAN PICADO 250G").includes("seco") &&
-      labelsOf("feijao", "Feijão Preto Seco").includes("seco"));
+      labelsOf("morango", "Morangos Secos").includes("seco"));
   check("a galão mix is with the cappuccinos, not plain soluble coffee",
     subKindOf("cafe", "Café Solúvel Galão Nescafé") === "preparado" && subKindOf("cafe", "CAFE SOLUVEL NESCAFÉ GALÃO 140 G") === "preparado" &&
       subKindOf("cafe", "Café Solúvel Delta") === "soluvel");
@@ -1522,8 +1523,61 @@ function verifyFoodTree(): number {
     subKindOf("coco", "Coco Seco Continente") === "seco" && !labelsOf("coco", "Coco Seco Continente").includes("seco") &&
       subKindOf("coco", "Coco Fresco Continente") === "coco" && labelsOf("coco", "Tiras de Coco Biológicas Continente Bio").includes("seco") &&
       labelsOf("coco", "Coco Desidratado com Cacau e Sal Marinho Continente").includes("seco"));
-  check("the \"Papo Seco\" bread roll is not dried bread; dry beans still are",
-    !labelsOf("pao", "Papo Seco").includes("seco") && labelsOf("feijao", "Feijão Branco Seco").includes("seco"));
+  check("the \"Papo Seco\" bread roll is not dried bread, nor \"fruto seco\" granola dried granola",
+    !labelsOf("pao", "Papo Seco").includes("seco") && !labelsOf("cereais", "GRANOLA KELLOGG'S EXTRA FRUTO SECOS 375G").includes("seco"));
+  check("dry beans, chickpeas and lentils are one row whether or not the name says dry; tinned ones stay tins",
+    labelsOf("feijao", "Feijão Branco Seco").length === 0 && labelsOf("feijao", "Feijão Branco Continente").length === 0 &&
+      labelsOf("grao", "Grão de Bico Seco").length === 0 && labelsOf("lentilha", "Lentilhas Secas Continente").length === 0 &&
+      labelsOf("oregao", "Oregãos Secos").length === 0 && labelsOf("feijao", "Feijão Branco Cozido em Lata").includes("lata"));
+  check("packed olives and lupin seeds are jarred whatever the shelf; loose ones by the kilo are not",
+    labelsOf("azeitona", "Azeitona Verde Continente", "Frutas e Legumes/Tremoços e Azeitonas").includes("lata") &&
+      labelsOf("tremoco", "Tremoço Miúdo Continente").includes("lata") &&
+      !labelsOf("azeitona", "AZEITONAS KALAMATA DÍMITRA KG", "produtos-frescos/charcutaria/patés").includes("lata"));
+  check("onion in a spice jar is dried, not tinned; frozen chopped onion is frozen",
+    labelsOf("cebola", "Cebola Picada em Frasco Margão").join() === "seco" && labelsOf("cebola", "CEBOLA MARGÃO PICADA 30G").join() === "seco" &&
+      !labelsOf("cebola", "CEBOLA AUCHAN PICADA 400G", "congelados/legumes-e-fruta/legumes").includes("seco"));
+  check("Auchan's short forms are read: C/GÁS, S/LACTOSE, 0% LACTOSE, S/GLUTEN, VE",
+    subKindOf("agua", "AGUA C/ GÁS VIMEIRO 4X150L (SDR)") === "com-gas" && subKindOf("agua", "ÁGUA C/GÁS CARVALHELHOS 1.5 L") === "com-gas" &&
+      subKindOf("agua", "AGUA S/GAS VIMEIRO ORIGINAL 4X150L") === "sem-gas" &&
+      labelsOf("leite", "LEITE S/LACTOSE GRESSO MAGRO 6X1L").includes("sem-lactose") && labelsOf("leite", "LEITE MIMOSA UHT 0% LACTOSE 1L").includes("sem-lactose") &&
+      !labelsOf("iogurte", "KEFIR 0% GORDURA").includes("sem-lactose") &&
+      labelsOf("nugget", "NUGGETS DE FRANGO CAPITÃO IGLO S/GLUTEN 455G").includes("sem-gluten") &&
+      subKindOf("azeite", "AZEITE VE ROSSIO DE ABRANTES VERDE 500ML") === "virgem-extra" &&
+      subKindOf("manteiga", "MANTEIGA ORIGENS BIO SEM ADIÇÃO DE SAL 125G") === "sem-sal");
+  check("Brazil nuts are not chestnuts, nor are cooked chestnuts or egg sweets",
+    classifyFoodType("CASTANHA-DO-BRASIL AUCHAN 150 G", "AUCHAN", "produtos-frescos/fruta/frutos-secos-e-sementes") === "castanha-brasil" &&
+      classifyFoodType("Miolo Castanha Brasil", "PINGO_DOCE", "Mercearia/Batatas Fritas Snacks e Frutos Secos/Frutos Secos e Desidratados") === "castanha-brasil" &&
+      classifyFoodType("Castanha Continente", "CONTINENTE", "Frutas e Legumes/Frutas/Frutas Sazonais") === "castanha" &&
+      classifyFoodType("CASTANHAS FABRIDOCE DE OVOS 6UN", "AUCHAN", "produtos-frescos/pastelaria/pastelaria-regional") === null);
+  const kindOn = (store: string, name: string, categoryPath: string) => decideKind({ store, storeProductId: "none", name, categoryPath }).id;
+  check("on a shelf of finished dishes the main ingredient is not the kind; pies and the other dishes keep theirs",
+    kindOn("PINGO_DOCE", "Arroz de Pato Familiar", "Take Away/Prato Principal e Acompanhamento") === "refeicao" &&
+      kindOn("CONTINENTE", "Arroz de Pato Continente", "Congelados/Refeições/Carne") === "refeicao" &&
+      kindOn("AUCHAN", "BACALHAU SABORES AUCHAN COM BROA KG", "sabores-auchan/refeições") === "refeicao" &&
+      kindOn("CONTINENTE", "Empadão de Bacalhau Riberalves", "Congelados/Refeições/Peixe") === "empada" &&
+      kindOn("CONTINENTE", "Ravioli Espinafres Nonna Bella", "Congelados/Refeições/Massas e Gnocchis") === "massa" &&
+      kindOn("PINGO_DOCE", "Arroz Vaporizado", "Mercearia/Arroz Massa e Leguminosas/Arroz") === "arroz");
+  const place = (id: string, store: string, name: string, foodType: string, ean: string | null, subKind: string | null, labels: string[]) =>
+    ({ id, store, storeProductId: id, name, foodType, ean, subKind, labels });
+  const LIMIANO = "05601049132995";
+  const shared = shareByBarcode([
+    place("c", "CONTINENTE", "Queijo Flamengo sem Lactose Fatiado Limiano", "queijo", LIMIANO, "flamengo", ["fatiado", "sem-lactose"]),
+    place("a", "AUCHAN", "QUEIJO LIMIANO FATIAS 2X200G", "queijo", LIMIANO, null, ["fatiado"]),
+    place("other-kind", "PINGO_DOCE", "x", "leite", LIMIANO, null, []),
+    place("no-code", "AUCHAN", "x", "queijo", null, null, []),
+  ], ["congelado", "descongelado", "fatiado", "sem-lactose"]);
+  check("one barcode, one variety and one set of labels; another kind and a product without a barcode are left alone",
+    shared.size === 1 && shared.get("a")?.subKind === "flamengo" && shared.get("a")?.labels.join() === "fatiado,sem-lactose");
+  const liquid = shareByBarcode([
+    place("c", "CONTINENTE", "", "iogurte", LIMIANO, "aromas", []), place("a", "AUCHAN", "", "iogurte", LIMIANO, "liquido", []),
+  ], []);
+  check("two different varieties: the one the tree lists first wins, as for one name that says both", liquid.get("c")?.subKind === "liquido" && !liquid.has("a"));
+  check("frozen at one store and thawed at another are not merged; a weighed product's code is not a barcode; nor is a known clash",
+    shareByBarcode([place("c", "CONTINENTE", "", "atum", LIMIANO, null, ["congelado"]), place("a", "AUCHAN", "", "atum", LIMIANO, null, ["descongelado"])], []).size === 0 &&
+      shareByBarcode([place("c", "CONTINENTE", "", "porco", "02830377000000", "lombo", []), place("a", "AUCHAN", "", "porco", "02830377000000", null, [])], []).size === 0 &&
+      shareByBarcode([place("8083233", "CONTINENTE", "", "fiambre", "08410843131335", "aves", []), place("2662598", "AUCHAN", "", "fiambre", "08410843131335", "porco", [])], []).size === 0);
+  check("a label a person took off a product does not come back from its barcode",
+    shareByBarcode([place("7798710", "CONTINENTE", "", "feijao", LIMIANO, null, []), place("a", "AUCHAN", "", "feijao", LIMIANO, null, ["lata"])], ["lata"]).get("a")?.labels.length === 0);
   const SAUCES = "alimentação/sabores-do-mundo/cozinha-asiática/molhos-e-temperos";
   check("garlic sauce is only sauces that are garlic sauce; peri-peri is piri-piri",
     classifyFoodType("MOLHO CALVÉ FONDUE ALHO 259G", "AUCHAN", "alimentação/mercearia/molhos") === "molho-alho" &&

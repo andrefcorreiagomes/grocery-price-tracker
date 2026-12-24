@@ -716,7 +716,12 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // Chocolate-coated hazelnuts are sweets, as with almonds above.
   { id: "avela", label: "Avelã", unit: "kg", heads: ["avela"], exclude: /chocolate|\bcobert|acucar/i },
   { id: "pinhao", label: "Pinhão", unit: "kg", heads: ["pinhao"] },
-  { id: "castanha", label: "Castanha", unit: "kg", heads: ["castanha"] },
+  // Brazil nuts ("Castanha do Brasil", "do Maranhão") are another nut, sold by all
+  // three chains at 20-54 EUR/kg, and were among the chestnuts at 6. Cooked,
+  // peeled chestnuts in 100 g bags are ready to eat, and the sweet "castanhas de
+  // ovos" holds none. 24 December 2026.
+  { id: "castanha-brasil", label: "Castanha-do-brasil", unit: "kg", heads: ["castanha"], require: /brasil|maranhao|\bdo para\b/i },
+  { id: "castanha", label: "Castanha", unit: "kg", heads: ["castanha"], exclude: /cozid|\bde ovos\b/i },
   { id: "pistacio", label: "Pistácio", unit: "kg", heads: ["pistacio", "pistachio"], exclude: /\bcobert.*chocolate/i },
   { id: "adocante", label: "Adoçante", hidden: "sweets", unit: "kg", heads: ["adocante"] },
   { id: "quinoa", label: "Quinoa", unit: "kg", heads: ["quinoa"] },

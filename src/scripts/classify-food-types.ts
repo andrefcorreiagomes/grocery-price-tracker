@@ -4,9 +4,10 @@ import { isFoodSection } from "../lib/food-types";
 import { decideKind, reviewedTreePlace } from "../lib/kind-decisions";
 import { onKindShelf, shelfMoveReport, shelfMoves } from "../lib/kind-shelf";
 import { FOOD_TYPES } from "../../data/food-types";
-import { SUB_KINDS } from "../../data/food-tree";
+import { LABELS, SUB_KINDS } from "../../data/food-tree";
 import { labelsOf, subKindOf } from "../lib/food-tree";
 import { teaFormKind } from "../lib/egg-count";
+import { shareByBarcode, type BarcodePlace } from "../lib/same-barcode";
 import { BATCH } from "../scrapers/crawl/product-checks";
 
 /**
@@ -33,6 +34,8 @@ import { BATCH } from "../scrapers/crawl/product-checks";
  */
 
 const STORES = STORE_ORDER;
+/** the labels in the order the tree lists them, each once */
+const LABEL_ORDER = [...new Set(LABELS.map((l) => l.id))];
 
 /** A catalogue row, as classification reads it. */
 export interface ClassifyRow {
@@ -44,6 +47,8 @@ export interface ClassifyRow {
   delistedAt: Date | null;
   /** the store's own unit price's unit: "un" for teas sold per sachet */
   shownUnitPriceUnit?: string | null;
+  /** the barcode in its standard form: one barcode, one variety and one set of labels */
+  eanNormalized?: string | null;
 }
 
 /**
@@ -58,7 +63,7 @@ function storedRows() {
   return prisma.catalogueProduct.findMany({
     select: {
       id: true, store: true, storeProductId: true, name: true, categoryPath: true,
-      packageSize: true, unit: true, price: true, delistedAt: true, shownUnitPriceUnit: true,
+      packageSize: true, unit: true, price: true, delistedAt: true, shownUnitPriceUnit: true, eanNormalized: true,
       foodType: true, subKind: true, labels: true,
     },
   });
@@ -113,11 +118,15 @@ export async function writeKindChanges(changes: KindValues[]): Promise<void> {
   if (writes.length > 0) await prisma.$transaction(writes);
 }
 
-/** The kind, sub-kind and labels to write for each row in a food section that has a kind. Pure. */
+/**
+ * The kind, sub-kind and labels to write for each row in a food section that has
+ * a kind: each from its own name, then shared between the products with the same
+ * barcode (src/lib/same-barcode.ts). Pure.
+ */
 export function kindAssignments(
   rows: ClassifyRow[]
 ): { id: string; foodType: string; subKind: string | null; labels: string | null }[] {
-  const out: { id: string; foodType: string; subKind: string | null; labels: string | null }[] = [];
+  const places: BarcodePlace[] = [];
   for (const r of rows) {
     if (!isFoodSection(r.store, r.categoryPath)) continue;
     // A tea or an infusion in sachets is its per-sachet kind (the owner's yes,
@@ -126,9 +135,13 @@ export function kindAssignments(
     const type = teaFormKind(decideKind(r).id, r.name, r.shownUnitPriceUnit ?? null);
     if (!type) continue;
     const place = reviewedTreePlace(r, { subKind: subKindOf(type, r.name), labels: labelsOf(type, r.name, r.categoryPath) });
-    out.push({ id: r.id, foodType: type, subKind: place.subKind, labels: place.labels.length ? place.labels.join(",") : null });
+    places.push({ id: r.id, store: r.store, storeProductId: r.storeProductId, ean: r.eanNormalized ?? null, foodType: type, ...place });
   }
-  return out;
+  const shared = shareByBarcode(places, LABEL_ORDER);
+  return places.map((p) => {
+    const { subKind, labels } = shared.get(p.id) ?? p;
+    return { id: p.id, foodType: p.foodType, subKind, labels: labels.length ? labels.join(",") : null };
+  });
 }
 
 async function main() {

@@ -82,7 +82,7 @@ export const CATEGORIES: Category[] = [
     "molho-tomate", "polpa-tomate", "massa-alho",
   ] },
   { id: "frutos-secos", label: "Frutos secos e sementes", kinds: [
-    "amendoim", "amendoa", "caju", "noz", "noz-peca", "avela", "pinhao", "castanha", "pistacio", "chia", "girassol", "sesamo",
+    "amendoim", "amendoa", "caju", "noz", "noz-peca", "avela", "pinhao", "castanha", "castanha-brasil", "pistacio", "chia", "girassol", "sesamo",
     "semente-abobora", "linhaca", "canhamo", "arando",
   ] },
   { id: "refeicoes", label: "Refeições prontas e salgados", kinds: [
@@ -312,9 +312,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     // a galinha"), and plain Asian noodles (egg, rice, udon, soba, wok). Food
     // classifications put noodles under pasta, and both stores shelve them
     // with it. Konjac "noodles" and ready noodle dishes are neither.
-    s("instantaneo", "Noodles instantâneos", /^(?!.*(konjac|shirataki|cozinha continente|cook it up|orient plaza))(?=.*(noodle|ramen|ramyun|\bsoba\b|yakisoba|mi goreng))(?=.*(sabor|instant|\bcup\b|\bcopo\b|\bpot\b|koka|maggi|indomie|nissin|samyang|nongshim|banzai|kung food|wai wai|x-?press|adria|demae|saucy|fusian|fusion|knorr|naked noodle|ezy cook|cozinha rapida|galinha|frango|camarao|carne|caril|vitela|vegetais|legumes|cogumelos|tomate|queijo|kimchi|picante|chil+i|teriyaki|yakitori|tom yum|agridoce|masala))/),
+    s("instantaneo", "Noodles instantâneos", /^(?!.*(konjac|shirataki|zero carbs|cozinha continente|cook it up|orient plaza))(?=.*(noodle|ramen|ramyun|\bsoba\b|yakisoba|mi goreng))(?=.*(sabor|instant|\bcup\b|\bcopo\b|\bpot\b|koka|maggi|indomie|nissin|samyang|nongshim|banzai|kung food|wai wai|x-?press|adria|demae|saucy|fusian|fusion|knorr|naked noodle|ezy cook|cozinha rapida|galinha|frango|camarao|carne|caril|vitela|vegetais|legumes|cogumelos|tomate|queijo|kimchi|picante|chil+i|teriyaki|yakitori|tom yum|agridoce|masala))/),
     // "Massa Espirais Wok Milaneza" is a spiral shape, with the spirals below.
-    s("noodles", "Noodles e massa oriental", /^(?!.*(konjac|shirataki|cozinha continente|cook it up|orient plaza|espira|fusilli))(?=.*(noodle|ramen|\budon\b|\bsoba\b|somen|vermicelli|massa chinesa|massa de arroz|\bwok\b|pad thai|bifum))/),
+    s("noodles", "Noodles e massa oriental", /^(?!.*(konjac|shirataki|zero carbs|cozinha continente|cook it up|orient plaza|espira|fusilli))(?=.*(noodle|ramen|\budon\b|\bsoba\b|somen|vermicelli|massa chinesa|massa de arroz|\bwok\b|pad thai|bifum))/),
     // Stuffed pasta apart from plain fresh pasta: a fresh tagliatelle was
     // compared with a vegetable ravioli in tomato sauce. 29 October 2026.
     s("recheada", "Recheada", /tortellini|ravioli|recheada|girasoli|tortelloni|cappelletti|agnolotti|panzerotti/),
@@ -352,7 +352,7 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("outras", "Outras", /arroz|amendoa|mandioca|alfarroba|grao|aveia|espelta|centeio|coco|sem gluten/), // x1.56
   ],
   azeite: [
-    s("virgem-extra", "Virgem extra", /virgem extra|extra virgem/), // x1.07
+    s("virgem-extra", "Virgem extra", /virgem extra|extra virgem|\bve\b/), // x1.07
     s("virgem", "Virgem", /virgem/), // x0.62
     s("azeite", "Azeite", /./), // x0.66
   ],
@@ -372,7 +372,7 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("moido", "Moído", /moid/), // x0.87
   ],
   agua: [
-    s("com-gas", "Com gás", /com gas|gaseificad|frize|\bpedras\b|castelo/), // x1.24
+    s("com-gas", "Com gás", /com gas|\bc ?\/ ?gas\b|gaseificad|frize|\bpedras\b|castelo/), // x1.24
     s("sem-gas", "Sem gás", /./), // x0.50
   ],
   chourico: [
@@ -381,14 +381,14 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     // "Chouriço mouro" is a blood chouriço: Pingo Doce's 989964 lists pig's blood
     // among its ingredients (its page, opened 27 November 2026); 11 products, all
     // filed as meat chouriço (28 November 2026).
-    s("sangue", "De sangue", /sangue|\bmouro\b/),
+    s("sangue", "De sangue", /sangue|\bmouro\b|\bchourico negro\b/),
     s("carne", "De carne", /./), // x1.04
   ],
   // Half-fat butter was the cheapest butter at Auchan. Salted and unsalted
   // apart too, as with milk. 21 October 2026.
   manteiga: [
     s("magra", "Magra ou light", /magra|light|\bmeia gordura|reduzid|-\s?\d{2}\s?%/),
-    s("sem-sal", "Sem sal", /sem sal/),
+    s("sem-sal", "Sem sal", /sem (adicao de )?sal/),
     s("com-sal", "Com sal", /com sal|\bsal\b|salgad/),
   ],
   batata: [
@@ -681,8 +681,15 @@ export const LABELS: Label[] = [
     shelf: /conserva(?!.*\bsecos?\b)(?!.*-secos)/,
     categories: ["peixe", "legumes", "leguminosas", "fruta", "charcutaria"],
     // Garlic in a jar is the dried spice ("Alho Moído em Frasco"), labelled
-    // dried instead (30 November 2026: 11 of 11 garlic jars on sale).
-    notKinds: ["alho"],
+    // dried instead (30 November 2026: 11 of 11 garlic jars on sale). Onion too.
+    notKinds: ["alho", "cebola"],
+  },
+  {
+    // Packed olives and lupin seeds are always in brine. Continente files them
+    // with its fruit, not its tins, so its olives were in a row of their own,
+    // never beside Auchan's and Pingo Doce's, the same barcodes included (24
+    // December 2026). Loose ones, sold by the kilo at the counter, stay apart.
+    id: "lata", label: "Em lata ou frasco", match: /./, unless: /\bkg\b|\bgranel\b/, kinds: ["azeitona", "tremoco"],
   },
   {
     // "Cozido" means the cooked jar only for vegetables and pulses. Cooked
@@ -730,7 +737,12 @@ export const LABELS: Label[] = [
   // yes, 30 November 2026; assumption 8.79).
   // Nor cranberries, normally sold dried: "ARANDOS SECOS" and "Bagas de Arando"
   // are the same product (30 November 2026).
-  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos )\bsec[oa]s?\b|desidratad/, notKinds: ["alho", "coco", "arando"], unless: /\bpapos? secos?\b/ },
+  // Nor beans, chickpeas and lentils: every one that is not in a tin or frozen is
+  // dry, and only Pingo Doce and some of Auchan's names say so, which kept
+  // Continente's dry beans out of the row (24 December 2026: of 58 unlabelled ones
+  // on sale, 57 were dry bags and one a ready dish). Nor oregano, sold dried by
+  // all three; 3 names of 24 say it. "Fruto seco" is a nut, like "frutos secos".
+  { id: "seco", label: "Seco ou desidratado", match: /(?<!frutos? )\bsec[oa]s?\b|desidratad/, notKinds: ["alho", "coco", "arando", "feijao", "grao", "lentilha", "oregao"], unless: /\bpapos? secos?\b/ },
   // Dried coconut: strips, slices, dehydrated, freeze-dried.
   { id: "seco", label: "Seco ou desidratado", match: /desidratad|liofiliz|\btiras\b|laminad|flocos/, kinds: ["coco"] },
   // Garlic sold as a spice: ground, granulated, powder, sliced, in a grinder,
@@ -759,6 +771,9 @@ export const LABELS: Label[] = [
   // trial, 9 November 2026). Diced ham and chouriço apart too.
   { id: "com-osso", label: "Inteiro ou meio, com osso", match: /inteir|com osso|meio presunto/, kinds: ["presunto"] },
   { id: "peca", label: "Em peça", match: /\bpeca\b|quartos|tabua|desossad/, unless: /inteir|com osso|meio presunto/, kinds: ["presunto"] },
+  // Onion sold as a spice, as garlic above: 30 g of dried onion in a jar was in
+  // the tinned onions. 24 December 2026.
+  { id: "seco", label: "Seco ou desidratado", match: /margao|\bfrasco\b|\bem po\b/, unless: /congelad/, kinds: ["cebola"] },
   { id: "cubos", label: "Em cubos", match: /\bcubos?\b|\bdados\b/, kinds: ["presunto", "chourico"] },
   // Plant-based sausages, mortadella and the like apart from meat ones, in the
   // kinds with no animal split. 29 October 2026.
@@ -801,7 +816,7 @@ export const LABELS: Label[] = [
   { id: "bio", label: "Biológico", match: /\bbio\b|biologic/ },
   // Pingo Doce sells its lactose-free milk as "... Livre" - but "Ovos de Ar
   // Livre" are free-range eggs. 21 October 2026.
-  { id: "sem-lactose", label: "Sem lactose", match: /sem lactose|lactose free|(?<!\bar )\blivre\b/, categories: ["laticinios"] },
+  { id: "sem-lactose", label: "Sem lactose", match: /sem lactose|\bs ?\/ ?lactose|\b0 ?% lactose|lactose free|(?<!\bar )\blivre\b/, categories: ["laticinios"] },
   // Gluten-free only where gluten is normally an ingredient (the owner's yes, 28
   // November 2026): a gluten-free loaf is another product, a gluten-free ketchup
   // is ordinary ketchup, and the label split it from ketchup that never had any.
@@ -809,7 +824,7 @@ export const LABELS: Label[] = [
   // it; it stays on 440 in 29 (435 in these kinds, 5 oat drinks). Oat drinks only
   // among plant drinks: oats are often grown and milled with wheat, soy and
   // almond never hold gluten.
-  { id: "sem-gluten", label: "Sem glúten", match: /sem gluten|gluten free/, kinds: GLUTEN_KINDS },
+  { id: "sem-gluten", label: "Sem glúten", match: /sem gluten|\bs ?\/ ?gluten|gluten free/, kinds: GLUTEN_KINDS },
   { id: "sem-gluten", label: "Sem glúten", match: /aveia.*(sem gluten|gluten free)|(sem gluten|gluten free).*aveia/, kinds: ["bebida-vegetal"] },
   {
     // The Iberian black pig (Alentejano in Portugal, Ibérico in Spain): the same
