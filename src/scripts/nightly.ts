@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { execSync, spawn } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { prisma } from "../lib/db";
@@ -9,6 +9,8 @@ import { authFile } from "../scrapers/continente-connection";
 import { LOG_KEEP_DAYS, pruneLogs } from "./log-retention";
 import { takeLock } from "./run-lock";
 import { failedChecks } from "./check-log";
+import { judgeRobots } from "./robots-copies";
+import { keepBackups } from "./backup-keeping";
 
 /**
  * The whole night in one command: the three crawls, then everything that
@@ -29,9 +31,9 @@ import { failedChecks } from "./check-log";
  * In order:
  *   1. checks: this machine is the one named in NIGHTLY_HOST (the database has
  *      ONE real copy, and only that machine writes it); CRAWLER_CONTACT is set
- *   2. robots.txt of each store, compared with the last saved copy in data/.
- *      A store whose robots.txt changed is NOT crawled tonight: the new file
- *      is saved, and the summary says so - a person reads it first.
+ *   2. robots.txt of each store, compared with the last accepted copy in data/.
+ *      A store whose robots.txt changed is NOT crawled, tonight or any night,
+ *      until a person has read the new file and accepted it (robots-copies.ts).
  *   3. the crawls, one after another (the user's choice, 20 October 2026).
  *      --together runs them at the same time: on 18-19 October two crawls
  *      ran together on the real database with no problem, after a stress test
@@ -42,6 +44,7 @@ import { failedChecks } from "./check-log";
  *      and, last, check:saves: every product a crawl saw was saved, and every
  *      product on sale was seen or looked at
  *   5. a consistent backup of the database into backups/, keeping the last 7
+ *      nights and one a week for 8 weeks (backup-keeping.ts)
  *   6. logs/nightly-<date>/summary.md, plus each step's full output beside it
  *
  * Exits non-zero when any step failed, so a scheduler can tell.
@@ -100,11 +103,11 @@ const AFTER: { script: string; what: string; log?: string; needs?: string }[] = 
   { script: "review:kinds", what: "uncertain kinds counted" },
   { script: "verify:nightly", what: "automatic checks, including the verified kinds" },
   { script: "validate:comparisons", what: "comparison check" },
+  // Assumption 8.4, 24 December 2026: prices that doubled or halved tonight.
+  { script: "check:prices", what: "sudden price changes" },
   // The user, 24 October 2026: run every night, after the crawls.
   { script: "check:saves", what: "every product seen was saved" },
 ];
-
-const KEEP_BACKUPS = 7;
 
 interface StepResult {
   name: string;
@@ -139,22 +142,6 @@ function run(script: string, logName: string, extra: string[] = []): Promise<{ c
 }
 
 /**
- * Where the saved copies of the stores' robots.txt live: data/, which git
- * keeps, so another computer starts with them. Until 22 October 2026 they were
- * in logs/, which git does not keep, and on a new computer the first night
- * would have found no copy and crawled no store (code review L7).
- */
-const ROBOTS_DIR = "data";
-
-/** The last saved copy of a store's robots.txt, or null. */
-function lastRobots(file: string): string | null {
-  const saved = readdirSync(ROBOTS_DIR).filter((f) => f.startsWith("robots-") && f.endsWith(`-${file}.txt`)).sort();
-  return saved.length ? readFileSync(path.join(ROBOTS_DIR, saved[saved.length - 1]), "utf8") : null;
-}
-
-const norm = (s: string) => s.replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).join("\n").trim();
-
-/**
  * What a crawl's output says about itself: its report's verdict (**OK**,
  * **WARN**, **FAIL**) if it writes one, how long it took, its promotion count
  * (promo-watch.ts) and any promotion warning, which each crawl also prints as
@@ -165,8 +152,10 @@ function verdictOf(log: string): string {
   const v = text.match(/^\*\*(OK|WARN|FAIL)\*\*/m)?.[1];
   const done = text.match(/Done in [\d.]+ min/)?.[0];
   const promotions = text.match(/^promotions: .*$/m)?.[0];
+  // Pingo Doce, on a day its promotions change: how long it waited for the new ones.
+  const waited = text.match(/^new promotions: started.*$/m)?.[0];
   const warn = text.match(/^WARN: .*$/m)?.[0];
-  return [v ? `report ${v}` : null, done, promotions, warn].filter(Boolean).join("; ");
+  return [v ? `report ${v}` : null, done, waited, promotions, warn].filter(Boolean).join("; ");
 }
 
 /** The commit the night ran on, so a summary says which code made it (the server updates itself before each night). */
@@ -183,9 +172,7 @@ async function backup(): Promise<string> {
   const target = path.join("backups", `nightly-${day}.db`);
   // SQLite writes a consistent, compacted copy itself, even if something else were reading.
   await prisma.$executeRawUnsafe(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
-  const old = readdirSync("backups").filter((f) => f.startsWith("nightly-") && f.endsWith(".db")).sort();
-  for (const f of old.slice(0, Math.max(0, old.length - KEEP_BACKUPS))) rmSync(path.join("backups", f));
-  return target;
+  return `${target} (${keepBackups("backups", path.basename(target))})`;
 }
 
 async function main() {
@@ -231,16 +218,9 @@ async function main() {
         continue;
       }
       try {
-        const now = (await fetchPage(s.robots)).html;
-        const before = lastRobots(s.file);
-        if (before !== null && norm(before) === norm(now)) {
-          toCrawl.push(s);
-          steps.push({ name: `${s.name} robots.txt`, ok: true, minutes: 0, note: "unchanged" });
-        } else {
-          writeFileSync(path.join(ROBOTS_DIR, `robots-${day.slice(0, 10)}-${s.file}.txt`), now);
-          steps.push({ name: `${s.name} robots.txt`, ok: false, minutes: 0,
-            note: before === null ? "no earlier copy to compare - saved this one, not crawled tonight" : "CHANGED - new copy saved; not crawled tonight until a person reads it" });
-        }
+        const verdict = judgeRobots(s.file, (await fetchPage(s.robots)).html);
+        if (verdict.crawl) toCrawl.push(s);
+        steps.push({ name: `${s.name} robots.txt`, ok: verdict.crawl, minutes: 0, note: verdict.note.replace(/\|/g, "/") });
       } catch (e) {
         steps.push({ name: `${s.name} robots.txt`, ok: false, minutes: 0, note: `could not be read (${(e as Error).message}) - not crawled tonight` });
       }
@@ -293,7 +273,12 @@ async function main() {
       const odd = text.match(/with at least one problem:\s+(\d+)/)?.[1];
       // A product no longer sold rests and is not counted (data/store-errors.ts, storeErrorVerdict).
       const stale = (text.match(/STORE DATA CHANGED|RE-CHECK DUE|CONFIRMED SIZE NO LONGER HOLDS/g) ?? []).length;
-      if (kinds) note = `${odd} of ${kinds} kinds have a price that looks odd; ${stale} known store errors to look at again`;
+      // Only what is new since the last night is news (assumption 8.5, 24 December 2026).
+      const fresh = text.match(/^new since the last night: (.*)$/m)?.[1];
+      if (kinds) note = `${fresh ? `new: ${fresh}; ` : ""}${odd} of ${kinds} kinds have a price that looks odd; ${stale} known store errors to look at again`;
+    }
+    if (a.script === "check:prices") {
+      note = readFileSync(r.log, "utf8").match(/^prices: .*$/m)?.[0] ?? `stopped before its verdict: see ${r.log}`;
     }
     if (a.script === "check:saves") {
       const problems = readFileSync(r.log, "utf8").match(/(\d+) PROBLEM\(S\)/)?.[1];
@@ -308,8 +293,7 @@ async function main() {
 
   // 5. backup --------------------------------------------------------------
   try {
-    const target = await backup();
-    steps.push({ name: "backup", ok: true, minutes: 0, note: `${target} (keeping the last ${KEEP_BACKUPS})` });
+    steps.push({ name: "backup", ok: true, minutes: 0, note: await backup() });
   } catch (e) {
     steps.push({ name: "backup", ok: false, minutes: 0, note: (e as Error).message });
   }

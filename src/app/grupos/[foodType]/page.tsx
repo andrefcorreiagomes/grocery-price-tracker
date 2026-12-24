@@ -114,11 +114,14 @@ function PromoMark({ promo, unit }: { promo: Promotion; unit: string }) {
   return (
     <span className={styles.promo}>
       promoção
-      {/* all three give the price before; only Pingo Doce the end */}
+      {/* All three give the price before; only Pingo Doce the end. Said as the
+          store's claim (assumption 1.9): of the crossed-out prices on show on 24
+          December 2026, 25% of Continente's and 16% of Auchan's were never the
+          price on any night we had read. */}
       {promo.regularUnitPrice !== null && (
-        <s className={styles.promoDetail}>
-          {euros(promo.regularUnitPrice)} €/{UNIT_LABEL[unit]}
-        </s>
+        <span className={styles.promoDetail}>
+          antes, segundo a loja: <s>{euros(promo.regularUnitPrice)} €/{UNIT_LABEL[unit]}</s>
+        </span>
       )}
       {promo.endsOn && <span className={styles.promoDetail}>até {shortDay(promo.endsOn)}</span>}
     </span>

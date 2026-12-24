@@ -28,6 +28,7 @@
     "backfill:sizes": "tsx src/scripts/backfill-sizes.ts",
     "validate:comparisons": "tsx src/scripts/validate-comparisons.ts",
     "check:saves": "tsx src/scripts/check-saves.ts",
+    "check:prices": "tsx src/scripts/check-prices.ts",
     "reports:errors": "tsx src/scripts/list-error-reports.ts",
     "comparison:review": "tsx src/scripts/comparison-review.ts",
     "sitemap:test": "tsx src/scripts/sitemap-date-test.ts",

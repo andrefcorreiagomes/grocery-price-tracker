@@ -52,6 +52,7 @@ import { auchanBarcodeFromHtml } from "../scrapers/auchan";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
 import { changedFields, isPromotionEnding, isPromotionStarting, pageFieldsBefore, recordPageChanges, recordSitemapDates, type PageFields } from "../scrapers/crawl/sitemap-dates";
 import { cheapestPerStore } from "../lib/comparison";
+import { CHANGE_DAY_MIN, SAMPLE_SIZE, changeMade, endedYesterday, waitForNewPromotions, type Look } from "../scrapers/crawl/campaign-wait";
 
 /**
  * The first three fixes of the code review of 22 October 2026
@@ -993,10 +994,55 @@ export async function verifyCrawlSafety(): Promise<number> {
     await verifyDelistReason();
     await verifyVerdictsNowFood();
     await verifySitemapDates();
+    await verifyCampaignWait();
   } finally {
     await cleanup();
   }
   return failures;
+}
+
+/** Pingo Doce waits for its new promotions (assumption 8.118, 24 December 2026). A pretend clock and pretend pages. */
+async function verifyCampaignWait() {
+  console.log("\n  Pingo Doce: waiting for the new promotions");
+  check("yesterday's end date is written as the pages' dates are", endedYesterday(new Date(2026, 11, 28, 0, 5)).toISOString() === "2026-12-27T00:00:00.000Z");
+  check("also across a month and a year", endedYesterday(new Date(2027, 0, 1, 0, 5)).toISOString() === "2026-12-31T00:00:00.000Z");
+  const looked = (on: number, of: number): Look[] => Array.from({ length: of }, (_, i) => ({ id: `${i}`, onPromotion: i < on }));
+  check("the few that already have a new promotion at midnight are not the change", !changeMade(looked(9, 40), true) && changeMade(looked(20, 40), true));
+  check("later, five more are", changeMade(looked(5, 31), false) && !changeMade(looked(4, 31), false));
+  check("a page that could not be read counts for neither", !changeMade(Array.from({ length: 40 }, (_, i) => ({ id: `${i}`, onPromotion: null })), true));
+
+  const ids = Array.from({ length: CHANGE_DAY_MIN }, (_, i) => `${PREFIX}promo-${i}`);
+  const ended = endedYesterday(new Date(2031, 2, 4, 0, 5)); // a day no real promotion ends on
+  const quiet = () => {};
+  const run = async (startsAt: number) => {
+    let clock = new Date(2031, 2, 4, 0, 5).getTime();
+    const asked: number[] = [];
+    const result = await waitForNewPromotions(quiet, {
+      now: () => new Date(clock),
+      sleep: async (ms) => void (clock += ms),
+      look: async (ps) => {
+        asked.push(ps.length);
+        const started = new Date(clock).getHours() >= startsAt;
+        return ps.map((p, i) => ({ id: p.id, onPromotion: started ? i % 2 === 0 : asked.length === 1 && i % 5 === 0 }));
+      },
+    });
+    return { ...result, asked, hour: new Date(clock).getHours() };
+  };
+  check("an ordinary day opens no page and waits for nothing", await run(0).then((r) => r.outcome === "ordinary day" && r.asked.length === 0 && r.waitedMinutes === 0));
+  await prisma.catalogueProduct.createMany({
+    data: ids.map((id) => ({ store: "PINGO_DOCE", storeProductId: id, name: id, url: `https://example.invalid/${id}`, onPromotion: true, promoEndsAt: ended })),
+  });
+  try {
+    const early = await run(0);
+    check("a change already made: one look, no waiting", early.outcome === "started" && early.waitedMinutes === 0 && early.asked.join() === `${SAMPLE_SIZE}`, JSON.stringify(early));
+    const seven = await run(7);
+    check("a change made at 7: found on the hourly look after it, asking only those that had none",
+      seven.outcome === "started" && seven.hour === 7 && seven.asked.slice(1).every((n) => n === 32), JSON.stringify(seven));
+    const never = await run(99);
+    check("never made: it goes on at noon and says so", never.outcome === "gave up" && never.hour === 12, JSON.stringify(never));
+  } finally {
+    await prisma.catalogueProduct.deleteMany({ where: { storeProductId: { startsWith: `${PREFIX}promo-` } } });
+  }
 }
 
 // Run directly, not when imported by verify-nightly.

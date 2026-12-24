@@ -17,6 +17,15 @@
  * meant to live in one readable place rather than be spread through code.
  */
 
+/*
+ * 24 December 2026 (assumption 5.1): the words after which a name is not the
+ * food it starts with were added to agua ("Água Viva" sparkling wine), porco
+ * ("Porco Espinho" wines), frango ("Galinha de Chocolate"), nata ("Natas do
+ * Céu", a dessert), canela and manteiga ("Canelas"/"Manteigas Biscoitos de
+ * Sintra"), queijo (Schwinn curd sweets, Suissinho, Danonino), banana, noz,
+ * pistacio and caju (covered in chocolate), and "DQ" - Auchan's own Delta Q
+ * capsules - to cafe-capsula.
+ */
 export interface FoodType {
   /** stable key, stored on CatalogueProduct.foodType */
   id: string;
@@ -227,7 +236,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "banana", label: "Banana", unit: "kg", heads: ["banana"],
     // "BANANA ASSAR" is a cooking banana (plantain), not a dessert banana.
     // 29 October 2026.
-    exclude: /chips|frita|snack|desidrat|\bsecas?\b|bolo|\bpao\b|gelado|iogurte|sumo|batido|\bassar\b|platano/i },
+    exclude: /chips|frita|snack|desidrat|\bsecas?\b|bolo|\bpao\b|gelado|iogurte|sumo|batido|\bassar\b|platano|\bcobert[oa]s?\b/i },
   { id: "abacate", label: "Abacate", unit: "kg", heads: ["abacate"], exclude: /guacamole|\boleo\b/i },
   { id: "limao", label: "Limão", unit: "kg", heads: ["limao"],
     exclude: /sumo|limonada|refresco|\bcha\b|infus|tarte|bolo|bolacha|gelado|iogurte|\bdoce\b/i },
@@ -275,14 +284,14 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // The animals: a CUT_WORD resolves to one of these, so they must exist.
   // Roast chicken from the take-away counter is a cooked dish, not raw chicken;
   // "Frango para Assar" is raw and says "assar", not "assado". 20 October 2026.
-  { id: "frango", label: "Frango", unit: "kg", heads: ["frango", "galinha"], exclude: /\bassad[oa]s?\b/i },
+  { id: "frango", label: "Frango", unit: "kg", heads: ["frango", "galinha"], exclude: /\bassad[oa]s?\b|galinha de chocolate/i },
   { id: "peru", label: "Peru", unit: "kg", heads: ["peru"] },
   // Auchan shelves quail under "pato-e-mais-aves" (duck and other birds), and
   // a shelf naming one food decides - so five quail products became duck,
   // one of them the cheapest "duck" in the country at EUR 1.25, a price per bird.
   // Shredded cooked duck ("PATO DESFIADO") is a ready dish. 29 October 2026.
   { id: "pato", label: "Pato", unit: "kg", heads: ["pato"], exclude: /codorni|perdiz|faisao|desfiad/i },
-  { id: "porco", label: "Porco", unit: "kg", heads: ["porco", "suino", "leitao"] },
+  { id: "porco", label: "Porco", unit: "kg", heads: ["porco", "suino", "leitao"], exclude: /porco espinho/i },
   // Meat, not offal: a beef kidney was the cheapest "beef". 17 October 2026.
   // Beef in two kinds (decided 18 October 2026): calf, whose name always says
   // so ("vitela", "vitelão"), and all other beef ("novilho", "bovino", or no
@@ -433,7 +442,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // Not petit-suisse ("Queijinho Petit"), a children's dessert and the
   // cheapest cheese spread, nor the almond sweet "Queijinhos de Amêndoa com
   // Ovos Moles". 21 October 2026.
-  { id: "queijo", label: "Queijo", unit: "kg", heads: ["queijo", "queijinho"], exclude: /\bpetit\b|ovos moles/i },
+  { id: "queijo", label: "Queijo", unit: "kg", heads: ["queijo", "queijinho"], exclude: /\bpetit\b|ovos moles|schwinn|suissinho|danonino/i },
   { id: "iogurte", label: "Iogurte", unit: "kg", heads: ["iogurte"] },
   // Claimed at step 1 so it never reaches the category fallback, which files an
   // oat drink under `leite` (its shelf is "Leite e Bebidas Vegetais") and a rice
@@ -473,7 +482,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
     exclude: /achocolat|chocolate|cacau|\bcafe|galao|cap+uc|latte|morango|baunilha|banana|caramelo|condensad|\bem po\b|\bcoco\b|creme de leite|leite creme|\bcreme\b|protei|crescimento|infantil|fermentad/i },
   // Not peanut or other nut butters. 20 October 2026.
   // Nor coconut butter ("MANTEIGA SEARA DE CÔCO"). 21 October 2026.
-  { id: "manteiga", label: "Manteiga", nameOnly: true, unit: "kg", heads: ["manteiga"], exclude: /amendoim|amendoa|caju|avela|pistacio|cacau|\bcoco\b/i },
+  { id: "manteiga", label: "Manteiga", nameOnly: true, unit: "kg", heads: ["manteiga"], exclude: /amendoim|amendoa|caju|avela|pistacio|cacau|\bcoco\b|biscoito/i },
   // "either": most kefir is sold by weight (105 of 113 sized, 29 October 2026),
   // the drinkable kind by volume; "l" alone left most of it out.
   { id: "kefir", label: "Kefir", unit: "either", heads: ["kefir"] },
@@ -482,7 +491,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // "Sojagurte", the "Cocogurte" of several makers. Approved in review batch 1,
   // 20 October 2026 - they were filed as dairy yoghurt.
   { id: "vegurte", label: "Vegurte", unit: "kg", heads: ["vegurte", "vegegurte", "yofu", "sojagurte", "cocogurte"] },
-  { id: "nata", label: "Natas", nameOnly: true, unit: "l", heads: ["nata"] },
+  { id: "nata", label: "Natas", nameOnly: true, unit: "l", heads: ["nata"], exclude: /natas? do ceu/i },
   // Split: shell eggs are sold by weight, pasteurised egg white by volume, and
   // both are genuinely egg. What is NOT egg is a chocolate Kinder egg or "ovos
   // moles", the Aveiro egg-yolk sweet - both were landing here on the word.
@@ -689,7 +698,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // A filled wrap ("Wrap de Atum") is a sandwich, not the flatbread.
   { id: "tortilha", label: "Tortilha e wrap", unit: "kg", heads: ["tortilha", "wrap"],
     exclude: /\bwraps? de (?!trigo|milho|espelta|centeio|aveia|cereais)/i },
-  { id: "caju", label: "Caju", unit: "kg", heads: ["caju"] },
+  { id: "caju", label: "Caju", unit: "kg", heads: ["caju"], exclude: /\bcobert.*chocolate/i },
   // The nut, plain, roasted or salted - not the sweet. 54 of 134 were Easter
   // chocolate almonds, sugared almonds ("tipo francês", "lisas cores"),
   // drageias and cakes, and a sugared almond at EUR 9.93/kg was the cheapest
@@ -703,12 +712,12 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // cream or cakes, which head on their own words. Approved in review batch 3,
   // 20 October 2026.
   { id: "noz-peca", label: "Noz-pecã", unit: "kg", heads: ["noz", "nozes", "noze"], require: /pecan|\bpeca\b/i },
-  { id: "noz", label: "Noz", unit: "kg", heads: ["noz", "nozes", "noze"] },
+  { id: "noz", label: "Noz", unit: "kg", heads: ["noz", "nozes", "noze"], exclude: /\bcobert.*chocolate/i },
   // Chocolate-coated hazelnuts are sweets, as with almonds above.
   { id: "avela", label: "Avelã", unit: "kg", heads: ["avela"], exclude: /chocolate|\bcobert|acucar/i },
   { id: "pinhao", label: "Pinhão", unit: "kg", heads: ["pinhao"] },
   { id: "castanha", label: "Castanha", unit: "kg", heads: ["castanha"] },
-  { id: "pistacio", label: "Pistácio", unit: "kg", heads: ["pistacio", "pistachio"] },
+  { id: "pistacio", label: "Pistácio", unit: "kg", heads: ["pistacio", "pistachio"], exclude: /\bcobert.*chocolate/i },
   { id: "adocante", label: "Adoçante", hidden: "sweets", unit: "kg", heads: ["adocante"] },
   { id: "quinoa", label: "Quinoa", unit: "kg", heads: ["quinoa"] },
   // Plain couscous, not the ready bowls and salads made with it. 20 October 2026.
@@ -742,7 +751,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // "Línguas de gato" are biscuits. Auchan writes them "LÍNGUAS AUCHAN DE GATO
   // ... CANELA", which hides the name, and the read past `lingua` (a cut word,
   // as in ox tongue) landed on the flavour.
-  { id: "canela", label: "Canela", unit: "kg", heads: ["canela"], exclude: /\bde gato\b/i },
+  { id: "canela", label: "Canela", unit: "kg", heads: ["canela"], exclude: /\bde gato\b|biscoito/i },
 
   // --- Padaria e pastelaria ------------------------------------------------
   // Toasts, mini-toasts, crispbread and breadsticks: not bread, and not biscuits.
@@ -810,7 +819,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   { id: "agua-sabor", label: "Água tónica e com sabor", hidden: "drinks", nameOnly: true, unit: "l", heads: ["agua"],
     require: /tonica|ginger|\bsabor|aromatizad|botanic|\bpink\b|\blima\b|\blimao\b|framboesa|morango|pessego|frutos/i },
   // Coconut water is a drink, not water. 21 October 2026.
-  { id: "agua", label: "Água", nameOnly: true, unit: "l", heads: ["agua"], exclude: /\bcoco\b/i },
+  { id: "agua", label: "Água", nameOnly: true, unit: "l", heads: ["agua"], exclude: /\bcoco\b|agua viva/i },
   // Breakfast cereals, not cereal BARS (a snack, set aside with the sweets) or
   // protein powders sold on the sports-nutrition cereal shelf. 17 October 2026.
   { id: "cereais", label: "Cereais", unit: "kg", heads: ["cereal"],
@@ -839,7 +848,7 @@ export const FOOD_TYPES: readonly FoodType[] = [
   // means nothing. Listed first, so it claims every coffee name that also says
   // capsule, pod or a capsule system; the rest is ground, bean or instant.
   { id: "cafe-capsula", label: "Café em cápsulas", unit: "un", heads: ["cafe", "capsula", "pastilha"],
-    require: new RegExp(`(?=.*(?:capsul|pastilha|\\bpods?\\b|nespresso|dolce gusto|tassimo|\\bnsp\\b|\\bdg\\b|delta q|compativ))(?=.*(?:${COFFEE_WORDS}))`, "i"),
+    require: new RegExp(`(?=.*(?:capsul|pastilha|\\bpods?\\b|nespresso|dolce gusto|tassimo|\\bnsp\\b|\\bdg\\b|\\bdq\\b|delta q|compativ))(?=.*(?:${COFFEE_WORDS}))`, "i"),
     exclude: COFFEE_EXCLUDE },
   // Barley, chicory and cereal drinks (Pensal, Bolero, Delta Cereais), a
   // coffee substitute sold at all three chains. No heads yet - "Bebida",

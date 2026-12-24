@@ -76,7 +76,7 @@ async function main() {
   const counts = new Map<string, number>();
   for (const f of findings) counts.set(f.problem, (counts.get(f.problem) ?? 0) + 1);
   const summary = {
-    data: fresh.map((f) => `${f.store} ${f.lastSeenAt.toISOString().slice(0, 10)} (current since ${currentSince(f.lastSeenAt).toISOString().slice(0, 10)})`),
+    data: fresh.map((f) => `${f.store} ${f.lastSeenAt.toISOString().slice(0, 10)} (current since ${currentSince().toISOString().slice(0, 10)})`),
     pages,
     rowsChecked,
     findings: findings.length,

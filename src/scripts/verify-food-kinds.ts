@@ -6,7 +6,7 @@ import { categoryOf, labelsOf, laterCategoryOf, subKindOf, treeProblems } from "
 import { FOOD_TYPES } from "../../data/food-types";
 import { LeftOutTally, SectionTally, compareSections, sectionProblems } from "../scrapers/crawl/section-watch";
 import { parseCategoryPaths } from "../scrapers/crawl/continente-categories";
-import { auchanTileSize, isTinnedFish, isTinnedFood, parseSize, pricedPerKilo, reconcileTileSize, SOLD_PER_KG } from "../lib/sizes";
+import { auchanTileSize, isTinnedFish, isTinnedFood, parseSize, pricedPerKilo, reconcileTileSize, SOLD_PER_KG, storedSize } from "../lib/sizes";
 import { nameTinWeights, placeFrom, tinRow } from "../lib/tin-weights";
 import { REVIEWED_TIN_WEIGHTS, reviewedTinWeight } from "../../data/tin-weights";
 import { classifyCandidate, qualifierMismatch, type Candidate } from "../lib/matching";
@@ -632,6 +632,8 @@ function verifyFoodTypes(): number {
       storeErrorVerdict({ kind: "unchanged" }, "2026-10-04", 30, day).needsLook &&
       !storeErrorVerdict({ kind: "unchanged" }, "2026-11-20", 30, day).needsLook &&
       !/RE-CHECK DUE|STORE DATA CHANGED|CONFIRMED SIZE NO LONGER HOLDS/.test(storeErrorVerdict({ kind: "gone" }, "2026-11-09", 30, day).text));
+  check("one proved each night by the store's own price per kilo needs no monthly look; one no longer sold still rests",
+    !storeErrorVerdict({ kind: "unchanged" }, "2026-10-04", 30, day, true).needsLook && /resting/.test(storeErrorVerdict({ kind: "gone" }, "2026-10-04", 30, day, true).text));
   check("every entry is dated, evidenced and unique",
     STORE_ERRORS.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.checkedOn) && e.evidence.length > 0 && e.problem.length > 0) &&
       new Set(STORE_ERRORS.map((e) => `${e.store}:${e.storeProductId}`)).size === STORE_ERRORS.length);
@@ -1206,6 +1208,27 @@ function verifySplitKinds(): number {
     "dried herbs on the salt-and-herbs shelf are not salt",
     c("TOMILHO PICADO AUCHAN DESIDRATADO", "AUCHAN", "alimentação/mercearia/sal,-ervas-e-temperos/ervas-aromáticas") === null
   );
+  // The re-test of the assumptions, 24 December 2026 (5.1, 6.1, 4.30): each on
+  // the name that showed the fault, beside one the rule must not touch.
+  const k = (name: string, store: string, path: string) => c(name, store, path);
+  check("a name after which the first word is not the food: wine, dessert, sweets",
+    k("Água Viva Espumante Bruto Branco Bairrada", "CONTINENTE", "Bebidas e Garrafeira/Espumante e Champanhe") !== "agua" &&
+      k("Porco Espinho Dão Vinho Tinto", "CONTINENTE", "Bebidas e Garrafeira/Vinhos") !== "porco" &&
+      k("Natas do Céu Continente", "CONTINENTE", "Laticínios e Ovos/Sobremesas") !== "nata" &&
+      k("QUEIJINHO SCHWINN BAUNILHA 45G", "AUCHAN", "alimentação/sabores-do-mundo/cozinha-europa-do-leste") !== "queijo" &&
+      k("Pistácio Coberto de Chocolate Negro Sweets 2U", "CONTINENTE", "Mercearia/Frutos Secos") !== "pistacio");
+  check("and the plain foods keep their kinds", k("Natas para Bater Continente", "CONTINENTE", "Laticínios e Ovos/Natas") === "nata" &&
+    k("Queijinho Fresco Continente", "CONTINENTE", "Laticínios e Ovos/Queijos") === "queijo" && k("Lombo de Porco", "PINGO_DOCE", "Talho/Porco") === "porco");
+  check("\"DQ\" is Auchan's Delta Q capsule", k("CAFÉ AUCHAN EXPRESSO DQ FORTISSIMO INTENSIDADE 12 10UN", "AUCHAN", "alimentação/mercearia/café") === "cafe-capsula");
+  const dishes = "Marcas/Marcas Continente/Cozinha Continente/Pratos Principais";
+  check("a cooked dish on a ready-meal shelf is a ready meal, not the food it names",
+    k("Arroz de Pato Cozinha Continente", "CONTINENTE", dishes) === "refeicao" &&
+      k("Fusilli com Frango e Bacon Cozinha Continente", "CONTINENTE", "Refeições Práticas/Cozinha Continente") === "refeicao" &&
+      k("ARROZ DE PATO SABORES AUCHAN 300 G", "AUCHAN", "produtos-frescos/gastronomia/refeições-prontas") === "refeicao");
+  check("plain food keeps its kind: rice elsewhere, and rice \"pronto a comer\" on that shelf",
+    k("Arroz Agulha Continente", "CONTINENTE", "Mercearia/Arroz") === "arroz" &&
+      k("ARROZ BASMATI PRONTO A COMER 250G", "AUCHAN", "alimentação/mercearia/refeições,-sopas-e-puré/refeições-pré-preparadas") === "arroz");
+  check("a hamper has no kind", k("CABAZ FAMILIA QUINTINHA D´ALDEIA UN", "AUCHAN", "alimentação/mercearia/chocolates") === null);
   return failures - before;
 }
 
@@ -1223,7 +1246,7 @@ function verifyFoodTree(): number {
   check("semi-skimmed milk is not read as whole milk", subKindOf("leite", "Leite UHT Meio Gordo Mimosa") === "meio-gordo");
   check("basmati and risotto rice", subKindOf("arroz", "Arroz Basmati Cigala") === "basmati" && subKindOf("arroz", "Arroz Arbório para Risotto") === "risotto");
   check("a name matching no sub-kind has none", subKindOf("frango", "Frango para Churrasco Embalado") === null);
-  check("a kind with no sub-kinds gives none", subKindOf("kiwi", "Kiwi Gold") === null);
+  check("a kind with no sub-kinds gives none", subKindOf("framboesa", "Framboesa Nacional") === null);
 
   // The AI trial of 9 November 2026: each rule on the name that showed the fault.
   const sub = (kind: string, name: string) => subKindOf(kind, name);
@@ -1275,6 +1298,13 @@ function verifyFoodTree(): number {
   check("trial: a maximum in a name is not a pack size; a real size still reads",
     parseSize("POLVO CONGELADO AUCHAN (-1.5 KG)") === null && parseSize("POLVO GRANDE CONGELADO (+6 KG)") === null &&
       parseSize("BACALHAU AUCHAN POSTAS 450G")?.total === 0.45);
+  // Assumptions 4.14, 6.13 and 8.83, 24 December 2026.
+  check("a weight range with decimals is no size either", parseSize("PESCADA CONGELADA DO CHILE 1.5KG A 2.4 KG") === null &&
+    parseSize("PESCADA CABO ULTRACONGELADA SEM CABEÇA 800G A 1.2KG") === null);
+  check("a size already held is used as it is: 18 L of milk has one, a 230 L mayonnaise and a count do not",
+    storedSize(18, "l")?.total === 18 && storedSize(230, "l") === null && storedSize(6, "un") === null && storedSize(null, null) === null);
+  check("cut watermelon and kiwi are apart from whole ones", subKindOf("melancia", "MELANCIA CORTADA EM PEDAÇOS FAMILIAR KG") === "cortado" &&
+    subKindOf("melancia", "MELANCIA AUCHAN METADE KG") === "melancia" && subKindOf("kiwi", "KIWI CORTADO EM PEDAÇOS KG") === "cortado");
   const ownCell = (store: string, id: string, brand: string, price: number) =>
     ({ store, storeProductId: id, name: id, brand, price, packageSize: 1, unit: "kg" }) as ComparableProduct;
   const grana = ownBrandPerStore(

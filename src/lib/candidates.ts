@@ -81,9 +81,14 @@ export interface CandidateStats {
  * departments and ranges.
  */
 export const HOUSE_LABELS: Record<string, readonly string[]> = {
-  CONTINENTE: ["continente"],
-  PINGO_DOCE: ["pingo doce", "as nossas planicies", "das serras", "nossa", "nosso"],
-  AUCHAN: ["auchan"],
+  // The chains' own ranges, longer names first so that the whole name goes and
+  // not only the chain's word in it. Those of 24 December 2026 (assumption
+  // 3.12) counted as outside brands: Cozinha Continente (181 products), Da
+  // Nossa Pastelaria (117), Comida Fresca (215), Go Active (76), Especial Pingo
+  // Doce (67) and Polegar (98), Auchan's lowest-price range.
+  CONTINENTE: ["cozinha continente", "da nossa pastelaria", "continente"],
+  PINGO_DOCE: ["especial pingo doce", "pingo doce", "comida fresca", "go active", "as nossas planicies", "das serras", "nossa", "nosso"],
+  AUCHAN: ["polegar", "auchan"],
 };
 
 /**

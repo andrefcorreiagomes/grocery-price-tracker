@@ -1,7 +1,7 @@
 import { prisma } from "../lib/db";
 import { classifyCandidate, type Rung } from "../lib/matching";
 import { matchableEan } from "../lib/barcodes";
-import { parseSize } from "../lib/sizes";
+import { storedSize } from "../lib/sizes";
 import { isOwnBrand } from "../lib/candidates";
 import { scrapeAuchan } from "../scrapers/auchan";
 import { scrapeContinente } from "../scrapers/continente";
@@ -223,7 +223,7 @@ async function main() {
       name: p.name,
       brand: p.brand ?? "",
       ean: p.ean,
-      size: p.packageSize !== null && p.unit ? parseSize(`${p.packageSize} ${p.unit}`) : null,
+      size: storedSize(p.packageSize, p.unit),
       unitPrice: p.packageSize && p.price ? p.price / p.packageSize : null,
       ownBrand: isOwnBrand(p.brand, p.store),
     });

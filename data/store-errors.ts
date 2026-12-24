@@ -186,7 +186,10 @@ export function storeErrorStatus(entry: StoreError, stored: StoredState | null):
  * old and it comes up as due (the owner, 22 November 2026: the organic milk
  * delisted by Continente was flagged every night for nothing).
  */
-export function storeErrorVerdict(status: StoreErrorStatus, checkedOn: string, recheckAfterDays: number, today = new Date()): { text: string; needsLook: boolean } {
+export function storeErrorVerdict(status: StoreErrorStatus, checkedOn: string, recheckAfterDays: number, today = new Date(), provedTonight = false): { text: string; needsLook: boolean } {
+  // Proved each night by the store's own price per kilo: nothing for a person
+  // to add, so no monthly look (24 December 2026). A size change still shows.
+  if (provedTonight && status.kind !== "gone") return { text: "the store's own price per kilo still gives the true size", needsLook: false };
   const age = Math.floor((today.getTime() - new Date(`${checkedOn}T00:00:00Z`).getTime()) / 86_400_000);
   if (status.kind === "changed") return { text: `STORE DATA CHANGED: ${status.was} then, ${status.now} now - look at the page again`, needsLook: true };
   if (status.kind === "gone") return { text: "resting - no longer sold; looked at again only if it comes back", needsLook: false };
@@ -338,21 +341,10 @@ export const STORE_ERRORS: StoreError[] = [
     listedSize: { packageSize: 6, unit: "l" },
     listedPrice: 1.29, // the price on 30 November 2026
   },
-  // Two stores label one barcode's weights differently (5603697272498, the same
-  // price at both), so one is wrong; Continente's sits out until they agree (the
-  // owner's decision, 10 November 2026; assumption 8.39 in the private notes).
-  // Auchan's pair is the typical one for a 425 g tin of mango, and Auchan's own
-  // page states it, so Auchan's stays in.
-  {
-    store: "CONTINENTE",
-    storeProductId: "7682051",
-    name: "Manga Fatiada em Calda Koala",
-    problem: "Its label gives 490 g full and 425 g drained; Auchan's page for the same barcode gives 425 g full and 230 g drained. Compared at 425 g it was 5.86 €/kg against Auchan's 10.83 €/kg for the same tin at the same price.",
-    evidence: 'Continente: "emb. 490 gr (peso escorrido: 425 gr)" (page read 9 November 2026). Auchan 3536106: name "MANGA FATIADA KOALA EM CALDA 425G", page "Peso líquido escorrido 230 g" (read 10 November 2026). Both 2,49 €.',
-    checkedOn: "2026-11-10",
-    listedSize: { packageSize: 0.425, unit: "kg" },
-    listedPrice: 1.84, // the price on 30 November 2026
-  },
+  // Koala's mango in syrup (7682051) was listed here from 10 November 2026: its
+  // label gave the full weight as the drained one. Taken off on 24 December: the
+  // label now says 425 g, and the drained 230 g comes from Auchan's page for the
+  // same barcode, as for any tin (npm run tins:weights).
   // Pingo Doce's own two figures for the organic Genuine Coconut disagree, and
   // both disagree with the other two chains (the owner's decision, 26 November
   // 2026): it sits out until they agree. The AI review had found the row's gap
@@ -376,7 +368,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Douradinhos de Frango Capitão Iglo",
     problem: "Its label says 1,075 g (one gram) for a box of 38 chicken fingers, so 10,99 € read as 10.220 €/kg.",
     evidence: 'Its page: "emb. 1,075 gr (38 un)" beside 10,99 € and "10,22 €/kg" - 1.075 kg (page read 12 November 2026).',
-    checkedOn: "2026-11-12",
+    checkedOn: "2026-12-24", // asked of Continente again on 24 December 2026: unchanged
     listedSize: { packageSize: 0.001075, unit: "kg" },
     trueSize: { packageSize: 1.075, unit: "kg", holdsWhile: "store-figure" },
   },
@@ -402,10 +394,10 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Noodles Sabor a Frango (Indomie)",
     problem: "One 70 g packet at 0,89 € listed as 0.7 kg, so 1,27 €/kg instead of about 12,7 €/kg.",
     evidence: 'Pingo Doce\'s page: "0.7 Kg | 1,27 €/Kg" beside 0,89 €; Continente\'s "Noodles Frango Indómie" single packet is 70 g.',
-    checkedOn: "2026-12-14",
+    checkedOn: "2026-12-24", // 0,89 € again on 24 December 2026, still "0.7 Kg"
     listedSize: { packageSize: 0.7, unit: "kg" },
     // 0.89 € on 30 November; 0.64 € on 14 December 2026, size still 0.7 kg.
-    listedPrice: 0.64,
+    listedPrice: 0.89,
   },
   {
     store: "PINGO_DOCE",
@@ -413,10 +405,10 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Noodles Sabor a Vegetais (Indomie)",
     problem: "One 75 g packet at 0,89 € listed as 0.75 kg, so 1,19 €/kg instead of about 11,9 €/kg.",
     evidence: 'Pingo Doce\'s page: "0.75 Kg | 1,19 €/Kg" beside 0,89 €; Continente\'s "Noodles Vegetais Indómie" single packet is 75 g.',
-    checkedOn: "2026-12-14",
+    checkedOn: "2026-12-24", // 0,89 € again on 24 December 2026, still "0.75 Kg"
     listedSize: { packageSize: 0.75, unit: "kg" },
     // 0.89 € on 30 November; 0.64 € on 14 December 2026, size still 0.75 kg.
-    listedPrice: 0.64,
+    listedPrice: 0.89,
   },
   // Two Auchan products sold by the kilo or by the piece where its listing tile
   // cannot tell which, sized from their own pages (the AI trial, 9 November 2026).
@@ -450,7 +442,7 @@ export const STORE_ERRORS: StoreError[] = [
     evidence:
       '"3.36 Kg | 1,19 €/Kg" in the size label, beside a price of 3,99 € (2,79 € and 0,83 €/Kg on 31 Oct); ' +
       "no barcode on the page. Continente (8139766) and Auchan (3868082) sell Gran Pavesi tomato crackers as 280 g at 3,99 €",
-    checkedOn: "2026-12-03",
+    checkedOn: "2026-12-24", // read again on 24 December 2026: 2,79 € on promotion, 0,83 €/Kg, still 3.36 Kg
     listedSize: { packageSize: 3.36, unit: "kg" },
     // Proven by the same name and price at the other two stores, Pingo Doce
     // showing no barcode: enough proof, the owner's decision of 31 October
@@ -465,7 +457,7 @@ export const STORE_ERRORS: StoreError[] = [
       "The store contradicts itself: the name says 30 x 30 g (900 g) and Auchan's own figure implies 300 g; " +
       "at EUR 1.10 either would be chocolate at a few euros a kilo, so the price is most likely for one 30 g bar.",
     evidence: 'price 1.10 €, name "30X30G", Auchan\'s per-kilo figure "3.67 €/Kg" on its product page; looked at again on 22 November 2026: "0.3 KG", 3.3 €/Kg, 0,99 € on promotion (PVP recomendado 1,10 €), sold by the unit - still one 30 g bar',
-    checkedOn: "2026-11-22",
+    checkedOn: "2026-12-24", // read again on 24 December 2026: 1,10 €, sold by the unit
     listedSize: { packageSize: 0.9, unit: "kg" },
     // Continente sells the same barcode (8445291111165) as one 30 g bar, at the same 1.10 €.
     trueSize: {
@@ -485,7 +477,7 @@ export const STORE_ERRORS: StoreError[] = [
     // out from Auchan's own figure moved from 0.75 to 0.751 kg - rounding, the
     // same error.
     evidence: 'price 0.99 € (1.45 € on 22 Oct), name "1UN", Auchan\'s per-kilo figure 1.32 €/Kg on its listing tile; looked at again on 22 November 2026: "0.75 KG", 1.93 €/Kg, 1,45 € on promotion, sold by the unit - still ten times one croissant',
-    checkedOn: "2026-11-22",
+    checkedOn: "2026-12-24", // read again on 24 December 2026: 0,99 € on promotion, sold by the unit
     listedSize: { packageSize: 0.751, unit: "kg" },
     // Continente sells the same barcode (5601028125420) as 75 g, at the same 0.99 €.
     trueSize: {
@@ -511,7 +503,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "SAPATEIRA UNIDADE 450G",
     problem: "The name says 450 g, but the crab is sold by the kilo at 15.99 €/kg; read as 35.53 €/kg.",
     evidence: '"Quant. Mínima = 1Kg (1 un)", "15.99 €/un", "15,99 € /Kg" on the product page',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-24", // read again on 24 December 2026: out of stock, still sold by the kilo at 15,99 €
     listedSize: { packageSize: 0.45, unit: "kg" },
     // The price is per kilo, so the size is 1 kg. The listing tile shows only
     // a per-item figure equal to the price, which cannot confirm that: the
@@ -519,6 +511,73 @@ export const STORE_ERRORS: StoreError[] = [
     trueSize: {
       packageSize: 1, unit: "kg", holdsWhile: "listing-unchanged",
       listedFigure: { unit: "un", equalsPrice: true },
+    },
+  },
+  // Six Continente labels that contradict the page's own price per kilo (assumption
+  // 6.15, 24 December 2026). In each, Auchan sells the same barcode at the size the
+  // price per kilo gives, and both pages were read that day.
+  {
+    store: "CONTINENTE",
+    storeProductId: "7255490",
+    name: "Segredos para Aves Mistura em Frasco Margão",
+    problem: "Its label says emb. 140 gr; its own price per kilo gives 50 g, and Auchan sells the same barcode as 50 g.",
+    evidence: '"emb. 140 gr" beside 2,99 € and "59,80€/kg" (asked of Continente on 24 December 2026); Auchan 3227473 "MISTURA MARGÃO AVES 50G", 2,99 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 0.14, unit: "kg" },
+    trueSize: { packageSize: 0.05, unit: "kg", holdsWhile: "store-figure" },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "7255498",
+    name: "Segredos para Peixe Mistura em Frasco Margão",
+    problem: "Its label says emb. 127 gr; its own price per kilo gives 37 g, and Auchan sells the same barcode as 37 g.",
+    evidence: '"emb. 127 gr" beside 2,99 € and "80,81€/kg" (asked of Continente on 24 December 2026); Auchan 3227475 "MISTURA MARGÃO PEIXE 37G", 2,99 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 0.127, unit: "kg" },
+    trueSize: { packageSize: 0.037, unit: "kg", holdsWhile: "store-figure" },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "5125252",
+    name: "Segredos para Massas Mistura em Frasco Margão",
+    problem: "Its label says emb. 332 gr; its own price per kilo gives 32 g, and Auchan sells the same barcode as 32 g.",
+    evidence: '"emb. 332 gr" beside 2,99 € and "93,44€/kg" (asked of Continente on 24 December 2026); Auchan 1162149 "ESPECIARIAS MARGÃO SEGREDOS MASSAS 32G", 2,99 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 0.332, unit: "kg" },
+    trueSize: { packageSize: 0.032, unit: "kg", holdsWhile: "store-figure" },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "6617967",
+    name: "Preparado para Bolo de Fubá Koala",
+    problem: "Its label says emb. 55 gr; its own price per kilo gives 550 g, and Auchan sells the same barcode as 550 g.",
+    evidence: '"emb. 55 gr" beside 3,67 € and "6,67€/kg" (asked of Continente on 24 December 2026); Auchan 2964374 "PREPARADO KOALA BOLO FUBÁ 550G", 3,67 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 0.055, unit: "kg" },
+    trueSize: { packageSize: 0.55, unit: "kg", holdsWhile: "store-figure" },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "9040495",
+    name: "Sticks de Maçã Sabor a Maracujá Fruut",
+    problem: "Its label says emb. 200 g; its own price per kilo gives 20 g, and Auchan sells the same barcode as 20 g.",
+    evidence: '"emb. 200 g" beside 1,20 € and "60,00€/kg" (asked of Continente on 24 December 2026); Auchan 4089631 "SNACK MAÇÃ FRUUT SABOR MARACUJA 20G", 1,20 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 0.2, unit: "kg" },
+    trueSize: { packageSize: 0.02, unit: "kg", holdsWhile: "store-figure" },
+  },
+  {
+    store: "CONTINENTE",
+    storeProductId: "6118047",
+    name: "Tortitas de Presunto Ibérico Bicentury",
+    problem: "Its label says 1 kg for a bag of ham rice cakes; Auchan sells the same barcode as 123.5 g at the same price.",
+    evidence: '"emb. 1 kg" beside 3,09 € and "23,77€/kg", which gives 130 g (asked of Continente on 24 December 2026); Auchan 3011145 "TORTITAS BICENTURY PRESUNTO IBÉRICO 123.5G", 3,09 €',
+    checkedOn: "2026-12-24",
+    listedSize: { packageSize: 1, unit: "kg" },
+    trueSize: {
+      packageSize: 0.1235, unit: "kg", holdsWhile: "listing-unchanged",
+      listedFigure: { unit: "kg", equalsPrice: false },
+      sameBarcodeAt: { store: "AUCHAN", storeProductId: "3011145" },
     },
   },
 ];

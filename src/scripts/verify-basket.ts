@@ -1,4 +1,4 @@
-import { buildCabaz, parseSelection, serializeSelection, type CabazCell, type CabazProduct } from "../lib/cabaz";
+import { buildCabaz, droppedItems, parseSelection, serializeSelection, type CabazCell, type CabazProduct } from "../lib/cabaz";
 
 /**
  * The basket's sums (src/lib/cabaz.ts), which had no checks before 22 October
@@ -68,6 +68,11 @@ export function verifyBasket(): number {
 
   check("an address naming a line that no longer exists is dropped",
     buildCabaz(ALL, [{ productId: "desaparecido", quantity: 1 }]).rows.length === 0);
+
+  const place = [{ id: "leite~gordo", kindId: "leite", kindLabel: "Leite" }];
+  const gone = droppedItems(place, [{ productId: "leite~gordo", quantity: 1 }, { productId: "leite~magro", quantity: 2 }, { productId: "xis~y", quantity: 1 }]);
+  check("and counted, with its kind of food when still known, so the page can say it", gone.count === 2 && gone.kinds.join() === "Leite");
+  check("a basket with every line still there says nothing", droppedItems(place, [{ productId: "leite~gordo", quantity: 1 }]).count === 0);
 
   const selection = parseSelection("leite,arroz:3,salmao:0,leite:5,x:abc");
   check("the basket survives the address bar: quantities, zeros, repeats and nonsense",

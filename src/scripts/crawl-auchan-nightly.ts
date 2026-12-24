@@ -4,6 +4,7 @@ import { isFoodSegment } from "../scrapers/crawl/auchan-categories";
 import { topSectionKind } from "../lib/store-sections";
 import { classifyAuchanPage } from "../scrapers/auchan";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
+import { lookAtListedPages, signFor } from "../scrapers/crawl/auchan-listed-gone";
 import { pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
 import { recordSections, sectionLines, sectionProblems } from "../scrapers/crawl/section-watch";
 import { buildRotationReport } from "../scrapers/crawl/rotation-report";
@@ -165,6 +166,11 @@ async function main() {
   // Names and shelves too: a product Auchan moves keeps its kind (src/lib/kind-shelf.ts).
   const fieldsBefore = await pageFieldsBefore(STORE);
 
+  // Before the listing is read: which listed products nobody can buy
+  // (auchan-listed-gone.ts). A full night only; a slice looks at nothing.
+  const unbuyable = complete ? await lookAtListedPages(STORE) : new Map<string, "gone" | "unavailable">();
+  let overruled = 0;
+
   const writer = await openCatalogueWriter(STORE);
   const seenAt = writer.seenAt;
   const newFood: ProductNote[] = [];
@@ -180,6 +186,12 @@ async function main() {
     onBatch: async (products, segment) => {
       for (const p of products) {
         if (!before.has(p.id)) newFood.push({ storeProductId: p.id, name: p.name });
+        const answer = unbuyable.get(p.id);
+        if (answer && p.availability === "for_sale") {
+          p.availability = "not_for_sale";
+          p.availabilitySign = signFor(answer);
+          overruled++;
+        }
       }
       await writer.save(products, segment);
     },
@@ -191,6 +203,7 @@ async function main() {
     `  ${walk.crawled.toLocaleString()} products walked, ${foodTotal.toLocaleString()} food saved` +
       `, ${walk.tilesKept.toLocaleString()} of ${walk.tilesSeen.toLocaleString()} tiles parsed`
   );
+  if (unbuyable.size > 0) console.log(`  listed for sale but not on their own pages: ${overruled}, recorded as out of stock`);
   const moved = await recordPageChanges(STORE, fieldsBefore, seenAt, ["name", "shelf"]);
   console.log(`  page changes recorded: shelf ${moved.shelf ?? 0}, name ${moved.name ?? 0}`);
 
@@ -396,6 +409,7 @@ async function main() {
     tilesMarkedUnavailable: walk.tilesMarkedUnavailable,
     tilesMalformed: walk.tilesMalformed,
     withoutCategory: walk.withoutCategory,
+    withoutCategoryNames: walk.withoutCategoryNames,
     segments: [...segmentCounts].sort((a, b) => b.count - a.count),
     segmentsAppeared: segmentDiff.appeared.map((s) => ({
       segment: s.segment,
@@ -440,6 +454,8 @@ async function main() {
     publishedCounts: new Map(),
     newProducts: newFood.slice(0, SAMPLE),
     newCount: newFood.length,
+    moved: moved.shelf ?? 0,
+    renamed: moved.name ?? 0,
   });
 
   const drift = [

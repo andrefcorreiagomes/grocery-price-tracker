@@ -205,6 +205,23 @@ export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]):
 
 export const MAX_QUANTITY = 99;
 
+/**
+ * Lines of a shared or saved basket that no longer have a comparison, by the
+ * kind of food when it is still known (the part of a line's id before "~").
+ * They used to be dropped in silence, and the basket then compared fewer
+ * products than its owner chose (assumption 7.3, 24 December 2026).
+ */
+export function droppedItems(
+  products: { id: string; kindId: string; kindLabel: string }[],
+  selection: SelectedItem[]
+): { count: number; kinds: string[] } {
+  const known = new Set(products.map((p) => p.id));
+  const label = new Map(products.map((p) => [p.kindId, p.kindLabel]));
+  const gone = selection.filter((item) => !known.has(item.productId));
+  const kinds = gone.map((item) => label.get(item.productId.split("~")[0])).filter((l): l is string => l !== undefined);
+  return { count: gone.length, kinds: [...new Set(kinds)] };
+}
+
 export function parseSelection(raw: string | undefined): SelectedItem[] {
   if (!raw) return [];
   const seen = new Set<string>();

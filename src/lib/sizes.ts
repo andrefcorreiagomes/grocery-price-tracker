@@ -235,7 +235,9 @@ export function parseSize(name: string): ParsedSize | null {
   //
   // Taking the first number called that salmon head 2 kg, and at EUR 1.89 the
   // cheapest salmon in the country.
-  if (/\d+\s*(?:kg|gr?s?|g|lt?|ml|cl)\s+a\s+\d+\s*(?:kg|gr?s?|g|lt?|ml|cl)\b/.test(flat)) return null;
+  // Either end may have decimals: "1.5KG A 2.4 KG" and "800G A 1.2KG" were read
+  // as 1.5 and 0.8 kg packs of hake (assumption 4.14, 24 December 2026).
+  if (/\d+(?:[.,]\d+)?\s*(?:kg|gr?s?|g|lt?|ml|cl)\s+a\s+\d+(?:[.,]\d+)?\s*(?:kg|gr?s?|g|lt?|ml|cl)\b/.test(flat)) return null;
   // And with the unit written once: "POLVO CONGELADO (4 A 5 KG)". Kilos only,
   // because in grams it is a net weight, not a grade - "PÊSSEGO FERBAR
   // METADES 810 A 860G" is a can.
@@ -423,6 +425,21 @@ export function parseSize(name: string): ParsedSize | null {
   if (added && added.unit === unit) total += added.total;
 
   return { total, unit, packCount };
+}
+
+/** Above this a stored size is a store's error, not a pack: Pingo Doce lists a 230 L mayonnaise. */
+const LARGEST_PACK = 50;
+
+/**
+ * A size the catalogue already holds, for the matcher. It used to be written
+ * out as text and read back by parseSize, which refuses more than 10 L in one
+ * container because in a NAME that is a misreading - so twelve real packs (18 L
+ * of milk, 12 L of beer) had no size when matching (assumption 6.13, 24
+ * December 2026). Null for a count ("un") or no size.
+ */
+export function storedSize(packageSize: number | null, unit: string | null): ParsedSize | null {
+  if (packageSize === null || !(packageSize > 0) || packageSize > LARGEST_PACK) return null;
+  return unit === "kg" || unit === "l" ? { total: packageSize, unit, packCount: 1 } : null;
 }
 
 /** Same dimension, and total quantity within tolerance (default 5%). */

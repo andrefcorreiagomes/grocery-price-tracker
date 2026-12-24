@@ -733,6 +733,8 @@ async function main() {
     publishedCounts,
     newProducts: newFood.slice(0, SAMPLE),
     newCount: newFood.length,
+    moved: pageChanges.shelf ?? 0,
+    renamed: pageChanges.name ?? 0,
   });
 
   let report: DailyReport = { ...rotationOnly, discovery, catalogueByStore, reidentification, identitySwaps: archivedSwaps };

@@ -21,6 +21,7 @@ import { deadPagesBelievable, pingoDoceProblems, type PingoDoceExtras } from "..
 import { escalate, renderReport, writeReport } from "../scrapers/crawl/render-report";
 import { writeCrashReport } from "../scrapers/crawl/crash-report";
 import type { SearchHit } from "../scrapers/search/types";
+import { waitForNewPromotions } from "../scrapers/crawl/campaign-wait";
 import { keepInCatalogue } from "../lib/catalogue-filter";
 import { LeftOutTally, recordSections, sectionLines, sectionProblems } from "../scrapers/crawl/section-watch";
 import { promotionLine, promotionWarning, tallyPromotions } from "../scrapers/crawl/promo-watch";
@@ -71,6 +72,11 @@ async function main() {
   }
   const dry = flag("dry");
   const onlyNew = flag("new");
+
+  // On the day its promotions change, the new ones are not on the pages yet at
+  // midnight: wait for them (campaign-wait.ts). Before anything is read, so the
+  // product list and the time of reading are those of the reading itself.
+  if (limit === undefined && !onlyNew && !dry) await waitForNewPromotions();
   const runStarted = Date.now();
 
   console.log("Reading Pingo Doce's sitemap...");

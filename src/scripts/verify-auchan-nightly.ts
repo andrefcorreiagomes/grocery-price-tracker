@@ -1,3 +1,4 @@
+import { afterLooks, notForSale, pagesToLook } from "../scrapers/crawl/auchan-listed-gone";
 import { prisma } from "../lib/db";
 import {
   EMPTY_CATEGORY_LIMIT,
@@ -68,9 +69,33 @@ function tileHtml(gtm: unknown, urls: unknown): string {
   return `<div data-gtm='${g}' data-urls='${u}'></div>`;
 }
 
+/** Listed for sale, but not on its own page (24 December 2026). Pure. */
+function verifyListedGone() {
+  console.log("\n  Auchan: listed for sale, but its own page says otherwise");
+  const held = (id: string, name: string, unavailable = false, categoryPath = "alimentação/mercearia") => ({ storeProductId: id, name, url: `https://example.invalid/${id}`, categoryPath, unavailable });
+  const all = [held("1", "NECTARINA AUCHAN KG"), held("2", "ARROZ AGULHA 1000G"), held("3", "PORCO PARA ASSAR KG"), held("4", "CHOCO GRANDE KG", true), held("5", "LIMÃO KG"), held("6", "UVA PRETA KG", true)];
+  const at = (day: string, answer: "alive" | "gone" | "unavailable") => ({ checked: `${day}T00:06:00.000Z`, answer });
+  const state = { "1": at("2026-12-20", "alive"), "5": at("2026-12-10", "alive"), "6": at("2026-12-23", "gone") };
+  const pages = (limit: number) => pagesToLook(all, state, limit).map((p) => p.storeProductId).join();
+  check("every one already found is opened again; then the never looked at, then the longest ago", pages(3) === "6,3,5,1", pages(3));
+  check("no more than the night's limit, the found ones besides", pages(1) === "6,3", pages(1));
+  check("not one the listing itself marks out of stock, nor a packed product", !pages(9).includes("4") && !pages(9).includes("2"));
+  check("a packed product from a fresh shelf is looked at too", pagesToLook([held("7", "RÚCULA SELVAGEM 100G", false, "produtos-frescos/legumes")], {}, 9).length === 1);
+  const now = "2026-12-25T00:06:00.000Z";
+  const looked = afterLooks(state, [{ id: "6", status: "alive" }, { id: "3", status: "gone" }, { id: "5", status: "unreachable" }], now);
+  check("a page that does not exist is recorded; one that is back is let go; one not read stays as it was",
+    looked.believed && looked.state["3"].answer === "gone" && looked.state["6"].answer === "alive" && looked.state["5"].checked === state["5"].checked);
+  check("only those not for sale overrule the listing", [...notForSale(looked.state).keys()].join() === "3");
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: `n${i}`, status: i < 30 ? ("gone" as const) : ("alive" as const) }));
+  const broken = afterLooks(state, many, now);
+  check("most pages missing at once is not believed", !broken.believed && broken.state === state);
+  check("the usual one in twenty is", afterLooks(state, many.map((m, i) => ({ ...m, status: i < 2 ? ("gone" as const) : ("alive" as const) })), now).believed);
+}
+
 export async function verifyAuchanNightly(): Promise<number> {
   failures = 0;
   await cleanup();
+  verifyListedGone();
 
   // --- the four grid guards, pure ------------------------------------------
   console.log("  guards (pure predicates)");

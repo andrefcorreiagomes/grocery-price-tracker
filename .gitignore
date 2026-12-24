@@ -79,3 +79,7 @@ reports/
 
 # The packages in use, set aside while an update installs new ones (deploy/update-before-nightly.sh)
 /.node_modules.before/
+
+# Which listed Auchan products have no page behind them (src/scrapers/crawl/auchan-listed-gone.ts); server state
+/auchan-listed-gone.json
+/auchan-listed-gone.json.tmp

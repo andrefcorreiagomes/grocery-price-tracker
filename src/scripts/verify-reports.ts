@@ -6,6 +6,13 @@ import { STORE_LIST, storeCountWord } from "../lib/stores";
 import { lisbonDate, lisbonDayMonth } from "../lib/dates";
 import { LOG_KEEP_DAYS, logsToPrune } from "./log-retention";
 import { MAX_CHARS, failedChecks } from "./check-log";
+import { mkdtempSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { judgeRobots, looksLikeRobots } from "./robots-copies";
+import { backupPlan, weekOf } from "./backup-keeping";
+import { isPriceAlarm, largeChanges } from "./check-prices";
+import { newProblems } from "./validate-comparisons";
 
 /**
  * The crawl reports say what the run did, and nothing it did not (code review
@@ -162,12 +169,87 @@ export async function verifyReports(): Promise<number> {
   check("a night's logs older than 90 days go; younger ones stay; robots copies stay however old",
     pruned.join() === "nightly-2026-06-01-00-05", pruned.join());
 
+  verifyRobotsHeld();
+  verifyBackupsKept();
+  verifyPriceJumps();
+  verifyOddKindsMemory();
+
   try {
     await verifyDelistedLeftOut();
   } finally {
     await prisma.catalogueProduct.deleteMany({ where: { storeProductId: { startsWith: PREFIX } } });
   }
   return failures;
+}
+
+/** A store whose rules changed stays stopped until a person accepts them (assumption 1.19, 24 December 2026). */
+function verifyRobotsHeld() {
+  console.log("\n  a changed robots.txt keeps its store stopped");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "robots-check-"));
+  const dirs = { accepted: dir, waiting: dir };
+  const known = "User-agent: *\nDisallow: /cart\n";
+  const changed = "User-agent: *\nDisallow: /cart\nDisallow: /pt/\n";
+  try {
+    check("with no accepted copy the store is not crawled", !judgeRobots("loja", known, dirs).crawl);
+    writeFileSync(path.join(dir, "robots-2026-10-03-loja.txt"), known);
+    check("the accepted rules, whatever the line endings: crawled", judgeRobots("loja", known.replace(/\n/g, "\r\n"), dirs).crawl);
+    const first = judgeRobots("loja", changed, dirs);
+    check("changed rules: not crawled, and the summary says which line is new", !first.crawl && first.note.includes("Disallow: /pt/"), first.note);
+    check("the next night too, with nobody having read them", !judgeRobots("loja", changed, dirs).crawl);
+    check("the new file waits apart from the accepted ones", existsSync(path.join(dir, "robots-changed-loja.txt")));
+    check("a web page in its place is not a robots.txt", !looksLikeRobots("<!DOCTYPE html><html>") && !judgeRobots("loja", "<html>blocked</html>", dirs).crawl);
+    writeFileSync(path.join(dir, "robots-2026-12-24-loja.txt"), changed);
+    check("accepted by a person: crawled again", judgeRobots("loja", changed, dirs).crawl);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The last 7 nights and one a week for 8 weeks (assumption 8.13). */
+function verifyBackupsKept() {
+  console.log("\n  backups: 7 nights, and one a week for 8 weeks");
+  let files: string[] = [];
+  const start = Date.parse("2026-09-01T00:00:00Z");
+  for (let i = 0; i < 100; i++) {
+    const tonight = `nightly-${new Date(start + i * 86_400_000).toISOString().slice(0, 10)}-00-05.db`;
+    files.push(tonight);
+    const plan = backupPlan(files, tonight);
+    if (plan.weekly) files.push(plan.weekly);
+    files = files.filter((f) => !plan.remove.includes(f));
+  }
+  const nightly = files.filter((f) => f.startsWith("nightly-"));
+  const weekly = files.filter((f) => f.startsWith("weekly-"));
+  check("after 100 nights: 7 nightly and 8 weekly copies", nightly.length === 7 && weekly.length === 8, `${nightly.length} and ${weekly.length}`);
+  check("the weeks are the last 8, each once", new Set(weekly).size === 8 && weekly.sort().at(-1) === "weekly-2026-12-07.db", weekly.join());
+  check("a week begins on Monday", weekOf("2026-12-24") === "2026-12-21" && weekOf("2026-12-21") === "2026-12-21" && weekOf("2026-12-27") === "2026-12-21");
+  check("a file that is not one of ours is never removed", backupPlan(["before-repair.db", ...files], "nightly-2026-12-10-00-05.db").remove.every((f) => f !== "before-repair.db"));
+}
+
+/** Prices that double or halve (assumption 8.4). */
+function verifyPriceJumps() {
+  console.log("\n  prices that at least double or halve");
+  const h = (...prices: (number | null)[]) => prices.map((price, i) => ({ price, firstSeenAt: i }));
+  check("9.99 to 1.99 is listed, unexplained", largeChanges(h(9.99, 1.99), false).filter((c) => !c.explained).length === 1);
+  check("a small change is not listed", largeChanges(h(2, 2.5, 2.2), false).length === 0);
+  check("a price that goes back to one charged before is explained", largeChanges(h(4, 1.9, 4), false)[1]?.explained === true);
+  check("a fall on a product now on promotion is explained; a rise is not",
+    largeChanges(h(4, 1.9), true)[0]?.explained === true && largeChanges(h(1.9, 4), true)[0]?.explained === false);
+  check("a night with no price in between hides nothing", largeChanges(h(9.99, null, 1.99), false).length === 1);
+  const past = [5, 3, 8, 280, 6, 4, 300];
+  check("alarm only far above the store's own highest night", isPriceAlarm(900, past) && !isPriceAlarm(310, past) && !isPriceAlarm(40, [1, 2, 0, 1, 3]) && !isPriceAlarm(900, [1, 2]));
+}
+
+/** Only new odd kinds are news (assumption 8.5). */
+function verifyOddKindsMemory() {
+  console.log("\n  odd kinds: only the new ones are news");
+  const odd = (...ids: string[]) => ids.map((id) => ({ id, problems: [{ kind: "breadth" as const, text: "" }] }));
+  const first = newProblems(odd("queijo"), null, "2026-12-24");
+  check("the first night calls nothing new", first.fresh.length === 0);
+  const second = newProblems(odd("queijo", "arroz"), first.seen, "2026-12-25");
+  check("the second names only the new one", second.fresh.join() === "arroz breadth");
+  const third = newProblems(odd("queijo"), second.seen, "2026-12-26");
+  check("one that comes and goes is not new again", newProblems(odd("queijo", "arroz"), third.seen, "2026-12-27").fresh.length === 0);
+  check("unless it was away for more than 30 days", newProblems(odd("arroz"), third.seen, "2027-02-01").fresh.join() === "arroz breadth");
 }
 
 // Run directly, not when imported by verify-nightly.

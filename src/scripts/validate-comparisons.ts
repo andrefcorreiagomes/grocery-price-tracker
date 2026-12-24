@@ -15,6 +15,7 @@ import { PLACEHOLDER_PRICE } from "../scrapers/types";
 import { unitPrice } from "../lib/pricing";
 import { FOOD_TYPES } from "../../data/food-types";
 import { renderComparisonReport } from "./comparison-report-html";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
@@ -216,6 +217,32 @@ async function clearPlaceholderPrices(apply: boolean): Promise<number> {
   return rows.length;
 }
 
+/**
+ * What the last night had already reported, so only what is NEW is news
+ * (assumption 8.5, 24 December 2026): the summary said "118 kinds have a price
+ * that looks odd" every night, and a new odd one among them could not be seen.
+ * One line per kind and sort of problem, without the figures, which move daily,
+ * and new only when not seen for SEEN_FOR_DAYS: a kind that sits at the limit
+ * crosses it every other night.
+ */
+export const SEEN_FOR_DAYS = 30;
+const SEEN_FILE = "logs/odd-prices-seen.json";
+
+/** `seen`: the last day each was reported; null on the first night, when nothing can be called new. */
+export function newProblems(
+  reports: Pick<TypeReport, "id" | "problems">[],
+  seen: Record<string, string> | null,
+  today: string
+): { seen: Record<string, string>; fresh: string[] } {
+  const keys = reports.flatMap((r) => [...new Set(r.problems.map((p) => p.kind))].map((k) => `${r.id} ${k}`));
+  const since = new Date(Date.parse(today) - SEEN_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const kept = Object.fromEntries(Object.entries(seen ?? {}).filter(([, day]) => day >= since));
+  return {
+    fresh: seen === null ? [] : keys.filter((k) => !(k in kept)),
+    seen: { ...kept, ...Object.fromEntries(keys.map((k) => [k, today])) },
+  };
+}
+
 async function main() {
   const dry = process.argv.includes("--dry");
   await clearPlaceholderPrices(!dry);
@@ -249,6 +276,17 @@ async function main() {
       `  comparable across all three stores: ${threeStore.length}\n` +
       `  with at least one problem:          ${flagged.length}\n`
   );
+
+  const seenBefore: Record<string, string> | null = existsSync(SEEN_FILE) ? JSON.parse(readFileSync(SEEN_FILE, "utf8")) : null;
+  const { seen, fresh } = newProblems(reports, seenBefore, new Date().toISOString().slice(0, 10));
+  if (fresh.length > 0) {
+    const label = (key: string) => reports.find((r) => r.id === key.split(" ")[0]) as TypeReport;
+    console.log(`new since the last night: ${fresh.map((k) => `${label(k).label} (${label(k).problems.find((p) => p.kind === k.split(" ")[1])?.text})`).join(", ")}\n`);
+  }
+  if (!dry) {
+    mkdirSync("logs", { recursive: true });
+    writeFileSync(SEEN_FILE, JSON.stringify(seen));
+  }
 
   console.log("worst by breadth (cheapest far below typical):\n");
   console.log("  " + "food".padEnd(20) + "n".padStart(6) + "cheapest".padStart(10) + "median".padStart(9) + "  x    cheapest product");
@@ -301,7 +339,10 @@ async function main() {
       e,
       row ? { packageSize: row.packageSize, unit: row.unit, delisted: row.delistedAt !== null, price: row.price } : null
     );
-    const verdict = storeErrorVerdict(status, e.checkedOn, RECHECK_AFTER_DAYS).text;
+    const verdict = storeErrorVerdict(
+      status, e.checkedOn, RECHECK_AFTER_DAYS, undefined,
+      e.trueSize?.holdsWhile === "store-figure" && row !== null && confirmedSize(e, row) !== null
+    ).text;
     console.log(`  ${e.store.padEnd(11)} ${e.storeProductId.padEnd(9)} ${e.name}`);
     console.log(`    ${e.problem}`);
     console.log(`    ${verdict}`);
@@ -334,4 +375,4 @@ async function main() {
   }
 }
 
-main().then(() => prisma.$disconnect());
+if (process.argv[1]?.replace(/\\/g, "/").endsWith("validate-comparisons.ts")) main().then(() => prisma.$disconnect());

@@ -41,26 +41,27 @@ import { sellablePrice } from "../scrapers/types";
  */
 
 /**
- * How long after its chain's latest crawl a product still counts as on sale.
+ * How long after it was last seen a product still counts as on sale.
  *
  * A product the crawls have stopped seeing keeps the price it had when last
  * seen, and that price can be months old: on 18 October 2026, 180 Pingo Doce
  * products had not been seen since August, among them three melons priced from
  * before the per-kilo fix at EUR 0.34 a kilo - the "cheapest melon" on the
- * site. Measured from each chain's own latest crawl rather than from today, so
- * a fortnight without crawling empties nothing.
+ * site. Counted back from today since 24 December 2026 (assumption 6.16). It was
+ * counted from each chain's own latest crawl, so a chain we had stopped reading
+ * would have kept its old prices in the comparisons for ever, as if they were
+ * today's; now it leaves them after 14 days.
  */
 export const STALE_AFTER_DAYS = 14;
 
-/** The oldest sighting that still counts as current, given a chain's latest crawl. */
-export function currentSince(latestCrawl: Date): Date {
-  return new Date(latestCrawl.getTime() - STALE_AFTER_DAYS * 86_400_000);
+/** The oldest sighting that still counts as current. */
+export function currentSince(now: Date = new Date()): Date {
+  return new Date(now.getTime() - STALE_AFTER_DAYS * 86_400_000);
 }
 
-/** A database filter keeping only products seen recently by their own chain's crawls. */
+/** A database filter keeping only products seen recently. */
 async function currentOnly() {
-  const fresh = await getFreshness();
-  return { OR: fresh.map((f) => ({ store: f.store, lastSeenAt: { gte: currentSince(f.lastSeenAt) } })) };
+  return { lastSeenAt: { gte: currentSince() } };
 }
 
 /** Rows of one food type, with their place in the tree. */

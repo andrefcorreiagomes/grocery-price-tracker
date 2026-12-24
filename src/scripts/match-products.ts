@@ -1,7 +1,7 @@
 import { prisma } from "../lib/db";
 import { classifyCandidate, type Candidate, type Rung } from "../lib/matching";
 import { matchableEan } from "../lib/barcodes";
-import { parseSize } from "../lib/sizes";
+import { parseSize, storedSize } from "../lib/sizes";
 import { STORE_LIST } from "../lib/stores";
 import { isOwnBrand } from "../lib/candidates";
 import { buildGroups, HIDDEN_FLAGS, reconcileGroups, type GroupFlag, type GroupLink, type GroupMemberInput, type ProductGroupResult } from "../lib/grouping";
@@ -60,7 +60,7 @@ interface ProductRow {
 function toCandidate(p: ProductRow): Candidate {
   const size =
     p.packageSize !== null && p.unit
-      ? parseSize(`${p.packageSize} ${p.unit}`)
+      ? storedSize(p.packageSize, p.unit)
       : parseSize(p.name);
   return {
     name: p.name,
@@ -284,7 +284,7 @@ async function main() {
       productId: p.id,
       store: p.store,
       size:
-        p.packageSize !== null && p.unit ? parseSize(`${p.packageSize} ${p.unit}`) : parseSize(p.name),
+        p.packageSize !== null && p.unit ? storedSize(p.packageSize, p.unit) : parseSize(p.name),
       barcode: matchableEan(p.ean),
       barcodeExpected: publishesBarcodes.has(p.store),
     }));

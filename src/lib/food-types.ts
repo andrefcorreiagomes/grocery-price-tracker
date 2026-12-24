@@ -170,7 +170,7 @@ export function classifyFoodType(
 export type FoodTypeStep = "head" | "cut" | "shelf";
 export type FoodTypeExplanation =
   | { id: string; step: FoodTypeStep }
-  | { id: null; step: null; why: "not a food section" | "shelf names several foods" | "open shelf" | "a mix of several foods" | "prepared or cooked" | "vegetables for soup" | "a donation voucher" | "nothing recognised" };
+  | { id: null; step: null; why: "not a food section" | "shelf names several foods" | "open shelf" | "a mix of several foods" | "prepared or cooked" | "vegetables for soup" | "a donation voucher" | "a hamper" | "nothing recognised" };
 
 /**
  * A voucher for the Banco Alimentar contra a Fome (food bank): the shopper pays
@@ -180,6 +180,36 @@ export type FoodTypeExplanation =
  * owner's yes, 30 November 2026; the private notes' assumption 8.74).
  */
 const DONATION_VOUCHER = /\bbanco alimentar\b|\bvales? solidarios?\b/;
+
+/** A hamper holds many foods: five of Auchan's were filed as chocolate (assumption 4.30, 24 December 2026). */
+const HAMPER = /^cabaz\b/;
+
+/**
+ * A cooked dish named after its main food is a ready meal, not that food:
+ * "Camarão com Legumes e Arroz Integral Cozinha Continente" was shown as
+ * Continente's whole prawns, and Auchan's "FEIJÃO PRETO NOBRE À BRASILEIRA" as
+ * its dry black beans (assumption 6.1, 24 December 2026). Read from the
+ * chains' ready-meal shelves, and only for the plain foods below: a soup, a
+ * pizza, a quiche or a salad on those shelves keeps its own kind. Not the
+ * plain things those shelves also hold: rice "pronto a comer", instant
+ * noodles, stuffed dry pasta, vegetables "ao natural", minced meat.
+ */
+const READY_DISH_SHELF =
+  /cozinha continente(\/|$)|gastronomia\/refeicoes-prontas|refeicoes-pre-preparadas|refeicoes-rapidas\/refeicoes-prontas/;
+const PLAIN_FOODS = new Set([
+  "vaca", "vitela", "porco", "frango", "peru", "pato", "borrego", "cabrito", "coelho",
+  "bacalhau", "pescada", "salmao", "atum", "polvo", "lula", "choco", "pota", "camarao", "marisco",
+  "arroz", "massa", "feijao", "grao", "lentilha", "bulgur", "quinoa", "cuscuz",
+  "batata", "alho-frances", "couve", "tortilha",
+]);
+const NOT_A_READY_DISH = /pronto a comer|noodles|\bmaggi\b|knorr recheada|ao natural|\bpicada\b/;
+
+function readyDish(found: FoodTypeExplanation, name: string, categoryPath: string | null): FoodTypeExplanation {
+  if (found.id === null || !PLAIN_FOODS.has(found.id)) return found;
+  if (!READY_DISH_SHELF.test(stripAccents(categoryPath ?? "").toLowerCase())) return found;
+  if (NOT_A_READY_DISH.test(stripAccents(name).toLowerCase())) return found;
+  return { id: "refeicao", step: found.step };
+}
 
 /**
  * A fruit product naming two or more fruits is a mix, not the first one: Auchan's
@@ -220,7 +250,8 @@ export function explainFoodType(
 ): FoodTypeExplanation {
   if (!isFoodSection(store, categoryPath)) return { id: null, step: null, why: "not a food section" };
   if (DONATION_VOUCHER.test(stripAccents(name).toLowerCase())) return { id: null, step: null, why: "a donation voucher" };
-  const found = explainFromName(name, store, categoryPath);
+  if (HAMPER.test(stripAccents(name).toLowerCase())) return { id: null, step: null, why: "a hamper" };
+  const found = readyDish(explainFromName(name, store, categoryPath), name, categoryPath);
   if (found.id !== null && FRUIT_KINDS.has(found.id) && isFruitMix(name)) return { id: null, step: null, why: "a mix of several foods" };
   return found.id === "sopa" ? soupOrNot(found, name, categoryPath) : found;
 }

@@ -644,9 +644,9 @@ function verifyComparisonGroups(): number {
   check("two chains are enough to show a group", shownGroups(groups).length === 2 && MIN_CHAINS === 2);
   // The user's decision, 29 October 2026: "Outros" mixes unlike products.
   check("\"Outros\" is never shown, even with two chains", groups.some((g) => g.title === "Outros" && g.storesCompared === 2) && !shownGroups(groups).some((g) => g.others));
-  check("a kind with no sub-kinds is not \"Outros\"", !comparisonGroups("kiwi", [p("CONTINENTE", "Kiwi", 1, 1, null, null)])[0]?.others);
+  check("a kind with no sub-kinds is not \"Outros\"", !comparisonGroups("framboesa", [p("CONTINENTE", "Framboesa", 1, 1, null, null)])[0]?.others);
   check("the main group is plain before labelled", mainGroup(groups)?.title === "Peito e bifes");
-  check("a kind with no sub-kinds is titled by its own name", comparisonGroups("kiwi", [p("CONTINENTE", "Kiwi", 1, 1, null, null)])[0]?.title === "Kiwi");
+  check("a kind with no sub-kinds is titled by its own name", comparisonGroups("framboesa", [p("CONTINENTE", "Framboesa", 1, 1, null, null)])[0]?.title === "Framboesa");
   return failures - before;
 }
 
@@ -654,11 +654,13 @@ function verifyComparisonGroups(): number {
 function verifyStaleProducts(): number {
   const before = failures;
   console.log("\n  products the crawls stopped seeing");
-  const latest = new Date("2026-10-03T16:00:00Z");
-  check("a product seen in its chain's latest crawl is current", new Date("2026-10-03T12:00:00Z") >= currentSince(latest));
-  check("one last seen in August is not", new Date("2026-08-31T12:00:00Z") < currentSince(latest));
-  check("the window is measured from the chain's own latest crawl, not today", STALE_AFTER_DAYS === 14 &&
-    currentSince(latest).getTime() === latest.getTime() - 14 * 86_400_000);
+  const now = new Date("2026-10-03T16:00:00Z");
+  check("a product seen today is current", new Date("2026-10-03T12:00:00Z") >= currentSince(now));
+  check("one last seen in August is not", new Date("2026-08-31T12:00:00Z") < currentSince(now));
+  check("the window is 14 days", STALE_AFTER_DAYS === 14 &&
+    currentSince(now).getTime() === now.getTime() - 14 * 86_400_000);
+  check("counted back from today, so a chain no longer read leaves the comparisons (24 December 2026)",
+    Math.abs(currentSince().getTime() - (Date.now() - 14 * 86_400_000)) < 60_000);
   const held = Array.from({ length: 100 }, (_, i) => `p${i}`);
   const listed = new Set(held.slice(0, 97));
   check("products missing from the store's list are found", missingFromList(held, listed).missing.join() === "p97,p98,p99");

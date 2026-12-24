@@ -40,6 +40,9 @@ for store in continente pingo_doce auchan; do
   [ -n "$f" ] && cp "$f" "$OUT/$store.md" || echo "no report from $store for this night" > "$OUT/$store.md"
 done
 
+# A store's robots.txt that changed and waits for a person to read it.
+cp logs/robots-changed-*.txt "$OUT/" 2>/dev/null
+[ -f "$NIGHT_DIR/check-prices.log" ] && cp "$NIGHT_DIR/check-prices.log" "$OUT/check-prices.txt"
 [ -f "$NIGHT_DIR/check-saves.log" ] && cp "$NIGHT_DIR/check-saves.log" "$OUT/check-saves.txt"
 # Continente products still without a barcode, for the home computer's
 # "Read Continente sitemap" to read from their pages (16 December 2026). One

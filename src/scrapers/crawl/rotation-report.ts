@@ -46,6 +46,9 @@ export interface RotationInput {
   publishedCounts: Map<string, number>;
   newProducts: ProductNote[];
   newCount: number;
+  /** held products whose shelf, and whose name, changed (recordPageChanges); absent when the run did not count them */
+  moved?: number;
+  renamed?: number;
 }
 
 export interface RotationExtras {
@@ -200,10 +203,12 @@ export async function buildRotationReport(input: RotationInput): Promise<DailyRe
       seen: input.refreshed,
       newProducts: input.newCount,
       disappeared: input.dead,
-      stillMissing: 0,
-      returned: 0,
-      moved: 0,
-      renamed: 0,
+      // Null is "not measured". These four were printed as 0 every night until
+      // 24 December 2026, as if nothing ever moved (assumption 4.12).
+      stillMissing: null,
+      returned: null,
+      moved: input.moved ?? null,
+      renamed: input.renamed ?? null,
       samples: {
         newProducts: input.newProducts.slice(0, SAMPLE),
         disappeared: rotation.deadSamples,

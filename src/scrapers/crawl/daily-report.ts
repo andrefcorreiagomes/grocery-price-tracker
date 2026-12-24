@@ -136,8 +136,8 @@ export interface DailyReport {
     seen: number;
     newProducts: number;
     disappeared: number;
-    stillMissing: number;
-    returned: number;
+    stillMissing: number | null;
+    returned: number | null;
     samples: {
       newProducts: ProductNote[];
       disappeared: ProductNote[];
@@ -145,8 +145,8 @@ export interface DailyReport {
       moved: ProductNote[];
       renamed: ProductNote[];
     };
-    moved: number;
-    renamed: number;
+    moved: number | null;
+    renamed: number | null;
   };
 
   prices: PriceHistorySummary & {
@@ -281,6 +281,8 @@ export interface GridHealthExtras {
   /** tiles broken in a way a healthy grid never is - what the yield alarm watches */
   tilesMalformed: number;
   withoutCategory: number;
+  /** the first of them by name, each once; they are left out of the catalogue */
+  withoutCategoryNames?: string[];
 
   /** every top segment seen this run, with its count and whether it was kept */
   segments: { segment: string; count: number; kept: boolean }[];

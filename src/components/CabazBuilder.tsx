@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import CabazTable from "@/components/CabazTable";
 import {
   buildCabaz,
+  droppedItems,
   MAX_QUANTITY,
   serializeSelection,
   type CabazProduct,
@@ -45,11 +46,13 @@ function distinct<T>(items: T[], key: (item: T) => string): T[] {
 export default function CabazBuilder({ products, initialSelection }: Props) {
   // A shared link can name a line that no longer exists (a comparison that
   // fell below two chains, or a basket from before the catalogue): dropped
-  // here, so the count in the heading and the address match the table.
+  // here, so the count in the heading and the address match the table, and
+  // said above the table (`dropped`).
   const [selection, setSelection] = useState<SelectedItem[]>(() => {
     const known = new Set(products.map((p) => p.id));
     return initialSelection.filter((item) => known.has(item.productId));
   });
+  const [dropped] = useState(() => droppedItems(products, initialSelection));
   const [category, setCategory] = useState<string | null>(null);
   const [kind, setKind] = useState<string | null>(null);
 
@@ -245,6 +248,15 @@ export default function CabazBuilder({ products, initialSelection }: Props) {
             </button>
           )}
         </div>
+
+        {dropped.count > 0 && (
+          <p className={styles.dropped}>
+            {dropped.count === 1
+              ? "1 produto deste cabaz já não tem comparação entre lojas e foi retirado"
+              : `${dropped.count} produtos deste cabaz já não têm comparação entre lojas e foram retirados`}
+            {dropped.kinds.length > 0 && ` (${dropped.kinds.join(", ")})`}. Pode escolher outros na lista acima.
+          </p>
+        )}
 
         <CabazTable
           cabaz={cabaz}

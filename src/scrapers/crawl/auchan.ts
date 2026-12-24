@@ -128,6 +128,8 @@ export interface AuchanCrawlResult {
   tilesMalformed: number;
   /** tiles that parsed but carried no category, so were dropped as non-food */
   withoutCategory: number;
+  /** their names, each product once, the first 40 */
+  withoutCategoryNames: string[];
   /** the store's own published counts summed across the walk(s), for the truncated-walk brake */
   publishedTotal: number;
 }
@@ -236,6 +238,7 @@ export async function crawlAuchan(
   let tilesMarkedUnavailable = 0;
   let tilesMalformed = 0;
   let withoutCategory = 0;
+  const withoutCategoryNames: string[] = [];
   let publishedTotal = 0;
 
   for (const category of categories) {
@@ -261,6 +264,7 @@ export async function crawlAuchan(
           if (seen.has(tile.id)) continue; // cross-listed, or a page overlap
           seen.add(tile.id);
           added++;
+          if (tile.category === "" && withoutCategoryNames.length < 40) withoutCategoryNames.push(`${tile.id} ${tile.name}`);
 
           const segment = topSegment(tile.category);
           segmentTally.set(segment, (segmentTally.get(segment) ?? 0) + 1);
@@ -341,6 +345,7 @@ export async function crawlAuchan(
     tilesMarkedUnavailable,
     tilesMalformed,
     withoutCategory,
+    withoutCategoryNames,
     publishedTotal,
   };
 }

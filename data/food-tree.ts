@@ -534,6 +534,10 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
   arando: [s("fresco", "Fresco", /\bfresc[oa]s?\b/), s("arando", "Arandos", /./)],
   ananas: [s("cortado", "Cortado", CUT_FRUIT), s("ananas", "Ananás", /./)],
   melao: [s("cortado", "Cortado", CUT_FRUIT), s("melao", "Melão", /./)],
+  // Watermelon and kiwi too (assumption 8.83, 24 December 2026): Auchan's cut
+  // watermelon, 5.89 and 5.99 EUR/kg, was compared with whole ones.
+  melancia: [s("cortado", "Cortado", CUT_FRUIT), s("melancia", "Melancia", /./)],
+  kiwi: [s("cortado", "Cortado", CUT_FRUIT), s("kiwi", "Kiwi", /./)],
   papaia: [s("cortado", "Cortado", CUT_FRUIT), s("papaia", "Papaia", /./)],
   manga: [s("cortado", "Cortado", CUT_FRUIT), s("manga", "Manga", /./)],
   coco: [

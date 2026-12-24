@@ -402,6 +402,8 @@ export function renderReport(report: DailyReport, options: RenderOptions = {}): 
               ? "  (the parser read every tile it should)"
               : `  <- ${((100 * g.tilesMalformed) / Math.max(1, g.tilesSeen)).toFixed(1)}% - the tile shape may have changed`),
           `  tiles with no category: ${g.withoutCategory.toLocaleString()} (${emptyPct}% of those kept)`,
+          // Left out of the catalogue, so named: a food among them would be lost unseen (assumption 4.17).
+          ...(g.withoutCategoryNames ?? []).map((n) => `    ${n}`),
           `  delisting this run:   ${
             g.delisting === "frozen"
               ? "FROZEN - a guard fired, so nothing was marked gone"
@@ -721,10 +723,10 @@ export function renderReport(report: DailyReport, options: RenderOptions = {}): 
         `  seen this run:  ${c.seen}`,
         `  new:            ${c.newProducts}`,
         `  disappeared:    ${c.disappeared}` +
-          (c.stillMissing > 0 ? `  (plus ${c.stillMissing} already missing before this run)` : ""),
-        `  returned:       ${noBaseline ? "n/a - needs a previous run" : `${c.returned}  (absent last run, back now)`}`,
-        `  moved category: ${c.moved}`,
-        `  renamed:        ${c.renamed}`,
+          ((c.stillMissing ?? 0) > 0 ? `  (plus ${c.stillMissing} already missing before this run)` : ""),
+        `  returned:       ${c.returned === null ? "not measured at this store" : noBaseline ? "n/a - needs a previous run" : `${c.returned}  (absent last run, back now)`}`,
+        `  moved category: ${c.moved ?? "not measured"}`,
+        `  renamed:        ${c.renamed ?? "not measured"}`,
         ...(c.samples.newProducts.length ? ["", "  new products:", ...notes(c.samples.newProducts, "    ")] : []),
         ...(c.samples.disappeared.length ? ["", "  disappeared:", ...notes(c.samples.disappeared, "    ")] : []),
         ...(c.samples.returned.length ? ["", "  returned:", ...notes(c.samples.returned, "    ")] : []),

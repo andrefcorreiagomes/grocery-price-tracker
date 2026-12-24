@@ -2117,6 +2117,26 @@ export const REVIEWED_PRODUCTS: ReviewedProduct[] = [
   { batch: 20, store: "AUCHAN", id: "1018207", name: "TARTELETTES AUCHAN QUADRADAS CHOCOLATE E AVELÃ 127G", kind: "bolo", why: "Auchan moved it from its filled cakes shelf to its cream-cracker shelf, which made it no kind." },
   { batch: 20, store: "AUCHAN", id: "3709736", name: "TARTELETTES AUCHAN REDONDAS DE FRAMBOESA 8UN 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
   { batch: 20, store: "AUCHAN", id: "3613187", name: "PALITOS DE BOLACHA AUCHAN COM COBERTURA DE CHOCOLATE LEITE 24UN (APROX) 150G", kind: "bolacha", why: "Auchan moved it from its coated biscuits and cookies shelf to its cream-cracker shelf, which made it no kind." },
+  // 24 December 2026, the re-test of the assumptions (5.1 and 6.1), where the rules cannot say it.
+  { batch: 21, store: "CONTINENTE", id: "3045839", name: "Queijinho Morango e Baunilha Suissinho Duo Mix Infantil Yoco", kind: "iogurte", why: "A children's strawberry dairy dessert, on Continente's yogurt shelf; \"queijinho\" made it a cheese." },
+  { batch: 21, store: "CONTINENTE", id: "4377949", name: "Queijinho Polpa Morango e Banana Infantil Danonino Danone", kind: "iogurte", why: "A children's strawberry dairy dessert, on Continente's yogurt shelf; \"queijinho\" made it a cheese." },
+  { batch: 21, store: "AUCHAN", id: "2766937", name: "CANELAS BISCOITOS DE SINTRA 330GR", kind: "bolacha", why: "Biscuits from Sintra; the first word of the name made them cinnamon and butter." },
+  { batch: 21, store: "AUCHAN", id: "2766968", name: "MANTEIGAS BISCOITOS DE SINTRA 330GR", kind: "bolacha", why: "Biscuits from Sintra; the first word of the name made them cinnamon and butter." },
+  { batch: 21, store: "CONTINENTE", id: "8023058", name: "Baguete Pasta de Atum Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8023056", name: "Baguete Pasta de Delícias do Mar Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8023060", name: "Baguete Pasta de Frango Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8757662", name: "Baguete de Cereais com Chèvre e Tomate Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8498207", name: "Baguete de Fiambre e Cheddar Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8497898", name: "Baguete de Frango Assado, Pesto e Rúcula Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8497950", name: "Baguete de Lombo Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8023088", name: "Baguete de Queijo Brie, Presunto e Rúcula Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8758501", name: "Pão Chama com Lombo de Porco Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8759053", name: "Pão Cristal com Pasta de Camarão, Agrião e Ovo Cozinha Continente", kind: "sande", why: "A filled sandwich ready to eat (Continente's Grab&Go shelf), compared with plain bread." },
+  { batch: 21, store: "CONTINENTE", id: "8480288", name: "Salada Grega Cozinha Continente", kind: "salada-pronta", why: "A ready salad (Continente's Grab&Go shelf), compared with bags of salad leaves." },
+  { batch: 21, store: "CONTINENTE", id: "8480291", name: "Salada High Protein Cozinha Continente", kind: "salada-pronta", why: "A ready salad (Continente's Grab&Go shelf), compared with bags of salad leaves." },
+  { batch: 21, store: "CONTINENTE", id: "8480293", name: "Salada de Bacon Cozinha Continente", kind: "salada-pronta", why: "A ready salad (Continente's Grab&Go shelf), compared with bags of salad leaves." },
+  { batch: 21, store: "CONTINENTE", id: "7834164", name: "Almôndegas com Molho de Tomate Cozinha Continente", kind: "refeicao", why: "Meatballs cooked in sauce, a ready meal, compared with raw meatballs." },
+  { batch: 21, store: "CONTINENTE", id: "8067703", name: "Almôndegas com Molho de Tomate para 5 Pessoas Cozinha Continente", kind: "refeicao", why: "Meatballs cooked in sauce, a ready meal, compared with raw meatballs." },
 ];
 
 /**
