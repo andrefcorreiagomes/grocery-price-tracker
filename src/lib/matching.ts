@@ -113,8 +113,9 @@ export function qualifierMismatch(a: string, b: string): string | null {
  * genuinely different products, e.g. two coffees a manufacturer numbers
  * separately); different size + different barcode is expected and must not veto.
  *
- * Rungs: "ean"/"exact" = safe to auto-track unless vetoed; "cross-size"/"fuzzy"
- * = send to review; "reject" = not the same product. `vetoed` (a same-size EAN
+ * Rungs: "ean" = safe to auto-track unless vetoed; "exact"/"cross-size"/"fuzzy"
+ * = not proven ("exact" was confirmed too until 24 December 2026, and joined red
+ * wine with white; what a pair without a barcode needs is in same-by-words.ts); "reject" = not the same product. `vetoed` (a same-size EAN
  * clash, or euro/unit divergence) overrides a positive rung however good the
  * name looks.
  */
@@ -201,7 +202,7 @@ export function classifyCandidate(
     return { ...base, rung: "fuzzy", vetoed: priceVeto, reason: `names differ on "${differs}"` };
   }
 
-  // Clean same-size match: safe to auto-track.
+  // Same brand, size and a similar name: likely, not proven (same-by-words.ts).
   if (sameBrand && sizeMatches && nameSimilarity >= EXACT_NAME) {
     return {
       ...base, rung: "exact", vetoed: priceVeto,

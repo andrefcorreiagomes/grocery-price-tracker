@@ -7,7 +7,10 @@ import {
   type GroupLink,
   type GroupMemberInput,
 } from "../lib/grouping";
+import { matchableEan } from "../lib/barcodes";
 import { parseSize } from "../lib/sizes";
+import { codesReadAsOne, pairByWords, pairKey, prepare, differences, type NamedProduct, type TwoCodes } from "../lib/same-by-words";
+import { SAME_PRODUCT_READ, TWO_BARCODES_READ } from "../../data/pair-reviews";
 
 /**
  * The matching layer: clustering guards (pure), and the decision/retirement
@@ -249,5 +252,91 @@ export async function verifyMatching(): Promise<number> {
   check("and the dead member is not in it", !shrunk[0].productIds.includes("c"));
 
   await cleanup();
+  sameByWords(check);
   return failures;
+}
+
+/**
+ * The same product proven by its words (src/lib/same-by-words.ts). Every "is
+ * not" below was joined by the rule used until 24 December 2026.
+ */
+function sameByWords(check: (name: string, ok: boolean, detail?: string) => void) {
+  let n = 0;
+  const p = (store: string, name: string, brand: string, total: number, price: number | null, more: Partial<NamedProduct> = {}): NamedProduct => ({
+    id: `w${n++}`, store, name, brand, size: { total, unit: more.size?.unit ?? "kg" } as NamedProduct["size"], unitPrice: price, onSale: price !== null, labels: [], ...more,
+  });
+  const joined = (a: NamedProduct, b: NamedProduct) => pairByWords([a], [b]).proven.length === 1;
+  const pd = (name: string, brand: string, total: number, price: number | null, more?: Partial<NamedProduct>) => p("PINGO_DOCE", name, brand, total, price, more);
+  const c = (name: string, brand: string, total: number, price: number | null, more?: Partial<NamedProduct>) => p("CONTINENTE", name, brand, total, price, more);
+  const au = (name: string, brand: string, total: number, price: number | null, more?: Partial<NamedProduct>) => p("AUCHAN", name, brand, total, price, more);
+
+  const same: [string, NamedProduct, NamedProduct][] = [
+    ["the same words in another order", pd("Iogurte Líquido Morango Pack 8", "Yoggi", 1.28, 3.12), au("IOGURTE YOGGI LÍQUIDO MORANGO 8X160G", "YOGGI", 1.28, 4.3)],
+    ["a region only one store names", pd("Vinho Tinto Douro Altano Reserva", "Altano", 0.75, 16.65), au("VINHO TINTO ALTANO RESERVA 0.75L", "ALTANO", 0.75, 16.65)],
+    ["the tin only one store names", pd("Milho Doce em Lata", "Bonduelle", 0.285, 10), au("MILHO DOCE BONDUELLE  300(285)G", "BONDUELLE", 0.285, 10)],
+    ["Alentejo and Alentejano", pd("Vinho Tinto Alentejo Cartuxa", "Cartuxa", 0.75, 29.32), c("Cartuxa Alentejano Vinho Tinto", "Cartuxa", 0.75, 29.32)],
+    ["\"Vinho\" said twice", pd("Vinho Verde Branco Gazela", "Gazela", 0.75, 5), au("VINHO BRANCO GAZELA VINHO VERDE 0.75L", "GAZELA", 0.75, 5)],
+  ];
+  for (const [what, a, b] of same) check(`by words, the same product: ${what}`, joined(a, b), JSON.stringify(differences(prepare(a), prepare(b))));
+
+  const different: [string, NamedProduct, NamedProduct][] = [
+    ["red and white wine", pd("Vinho Tinto Douro Meandro", "Meandro", 0.75, 15), c("Meandro Douro Vinho Branco", "Meandro", 0.75, 15)],
+    ["reserva and the plain wine", pd("Vinho Tinto Alentejo Monsaraz", "Monsaraz", 0.75, 6.65), c("Monsaraz Reserva Alentejo Vinho Tinto", "Monsaraz", 0.75, 6.65)],
+    ["grande reserva of the brand Herdade Grande", pd("Vinho Tinto Alentejo Herdade Grande Reserva", "Herdade Grande", 0.75, 20), c("Herdade Grande Grande Reserva Alentejo Vinho Tinto", "Herdade Grande", 0.75, 20)],
+    ["Tejo and Douro", pd("Vinho Tinto Tejo Ribeira Velha", "Ribeira Velha", 0.75, 4), c("Ribeira Velha Douro Vinho Tinto", "Ribeira Velha", 0.75, 4)],
+    ["port of 20 and of 50 years", pd("Vinho do Porto Tawny 20 Anos", "Ferreira", 0.75, 60), c("Ferreira Vinho do Porto Tawny 50 Anos", "Ferreira", 0.75, 60)],
+    ["milk and white chocolate", pd("Snack de Chocolate de Leite", "Kit Kat", 0.042, 35), c("Snack de Chocolate Branco Kit Kat", "Kit Kat", 0.042, 35)],
+    ["beer with and without alcohol", pd("Cerveja sem Álcool Preta", "Sagres", 0.33, 3), c("Cerveja com Álcool Preta Sagres", "Sagres", 0.33, 3)],
+    ["still and sparkling water", pd("Água sem Gás", "Vimeiro", 1.5, 0.8), c("Água com Gás Vimeiro", "Vimeiro", 1.5, 0.8)],
+    ["an organic one the name does not tell", pd("Curcuma", "Margão", 0.042, 85), c("Curcuma Margão", "Margão", 0.042, 85, { labels: ["bio"] })],
+    ["another brand", pd("Azeite Virgem Extra", "Gallo", 0.75, 9), c("Azeite Virgem Extra Oliveira da Serra", "Oliveira da Serra", 0.75, 9)],
+    ["another size", pd("Ketchup Top Down", "Heinz", 0.46, 6), c("Ketchup Top Down Heinz", "Heinz", 0.7, 6)],
+    ["six bottles and four of one weight", pd("Cerveja Pack 6", "Sagres", 1.5, 2), au("CERVEJA SAGRES 4X0.375L", "SAGRES", 1.5, 2)],
+    ["a bottle and six cans, told only by the price", c("Ice Tea Pêssego Lipton", "Lipton", 1.5, 1.5), au("ICE TEA LIPTON PÊSSEGO 6X0.25L", "LIPTON", 1.5, 3)],
+    ["six cans of 33 cl and ten of 20", c("Refrigerante com Gás Cola Zero Coca-Cola", "Coca-Cola", 1.98, 2.7), au("REFRIGERANTE COCA-COLA COLA ZERO 10X0.20L", "COCA-COLA", 2.0, 2.7)],
+    ["two chains' own brands", pd("Leite Meio Gordo", "Pingo Doce", 1, 0.9), c("Leite Meio Gordo Continente", "Continente", 1, 0.9)],
+  ];
+  for (const [what, a, b] of different) check(`by words, not the same product: ${what}`, !joined(a, b));
+
+  // Two products the words cannot tell apart: neither is taken.
+  const oil = pd("Azeite Virgem Extra Suave", "Gallo", 0.75, 13);
+  const twins = [c("Azeite Virgem Extra Suave Gallo", "Gallo", 0.75, 13, { ean: "5601252231133" }), c("Azeite Virgem Extra Suave Gallo", "Gallo", 0.75, 13, { ean: "5601252106141" })];
+  check("by words, two products of one name at a store: none is taken", pairByWords([oil], twins).proven.length === 0);
+  const cakes = pd("Tortitas de Arroz sem Sal", "Salutem", 0.13, 11.46);
+  const dearer = c("Tortitas de Arroz sem Sal Salutem", "Salutem", 0.13, 15.31);
+  const sibling = c("Tortitas de Arroz Finissima sem Sal Salutem", "Salutem", 0.13, 11.46);
+  check("by words, not when a sibling one word away has exactly the price", pairByWords([cakes], [dearer, sibling]).proven.length === 0);
+  check("by words, yes when no sibling has it", pairByWords([cakes], [dearer]).proven.length === 1);
+  // Two barcodes a person read as one product.
+  const x = { ...c("Esteva Douro Vinho Tinto", "Esteva", 0.75, 7.99, { ean: "5601007001332" }), storeProductId: "1" };
+  const y = { ...au("VINHO TINTO ESTEVA DOURO 0.75L", "ESTEVA", 0.75, 7.99, { ean: "5601012006759" }), storeProductId: "2" };
+  const listed: TwoCodes[] = [["1", "05601007001332", "2", "05601012006759"]];
+  const one = (list: Parameters<typeof codesReadAsOne>[0]) => codesReadAsOne(list, listed).readAs.size === 1;
+  check("two barcodes: read as one when listed", one([x, y]) && codesReadAsOne([x, y], []).readAs.size === 0);
+  check("two barcodes: not once a store changes its code", !one([x, { ...y, ean: "5601012001013" }]));
+  check("two barcodes: not once a name says something else", !one([x, { ...y, name: "VINHO TINTO ESTEVA RESERVA DOURO 0.75L" }]));
+  check("two barcodes: not when the other code is a product of its own", !one([x, y, { ...x, id: "z", storeProductId: "3", name: "Esteva Douro Vinho Branco", ean: "5601012006759" }]));
+  const codes = TWO_BARCODES_READ.flatMap((t) => [t[1], t[3]]);
+  check("two barcodes: every listed code is a valid one, listed once", new Set(codes).size === codes.length && codes.every((k) => matchableEan(k) === k));
+  check("by words, unless they share one barcode", pairByWords([oil], twins.map((t) => ({ ...t, ean: twins[0].ean }))).proven.length === 2);
+  const old = pd("Água sem Gás", "Evian", 1.5, null);
+  const now = pd("Água sem Gás", "Evian", 1.5, 1.43);
+  const evian = c("Água sem Gás Evian", "Evian", 1.5, 1.43);
+  const taken = pairByWords([old, now], [evian]).proven;
+  check("by words, an old page without stock gives way to the one on sale", taken.length === 1 && taken[0].a.id === now.id);
+
+  // A pair whose price had to agree stays joined when a store later cuts it.
+  const beer = pd("Cerveja com Álcool Pack 6", "Carlsberg", 1.5, 2.4);
+  const other = c("Cerveja com Álcool Carlsberg", "Carlsberg", 1.5, 3.33);
+  check("by words, a pack only one store counts needs the price to agree", pairByWords([beer], [other]).proven.length === 0);
+  check("by words, and once proven a lower price does not undo it", pairByWords([beer], [other], 0, new Set([pairKey(beer.id, other.id)])).proven.length === 1);
+
+  const once = new Set<string>();
+  const twice = SAME_PRODUCT_READ.filter(([sku, store, theirs]) => {
+    const again = once.has(`${sku}|${store}`) || once.has(`${store}|${theirs}`);
+    once.add(`${sku}|${store}`).add(`${store}|${theirs}`);
+    return again;
+  });
+  check("pairs read by hand: each product once per store", twice.length === 0, twice.map((t) => t.slice(0, 3).join(" ")).join("; "));
+  check("pairs read by hand: each says which words differ", SAME_PRODUCT_READ.every((r) => r[3].trim().length > 0));
 }

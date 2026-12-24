@@ -6,6 +6,8 @@ import { STORE_LIST } from "../lib/stores";
 import { isOwnBrand } from "../lib/candidates";
 import { buildGroups, HIDDEN_FLAGS, reconcileGroups, type GroupFlag, type GroupLink, type GroupMemberInput, type ProductGroupResult } from "../lib/grouping";
 import type { MatchVerdict } from "@/generated/prisma/client";
+import { codesReadAsOne, differences, pairByWords, pairKey, prepare, type NamedProduct } from "../lib/same-by-words";
+import { SAME_PRODUCT_READ, TWO_BARCODES_READ } from "../../data/pair-reviews";
 import { isNeverSameProduct } from "../../data/store-errors";
 
 /**
@@ -26,8 +28,14 @@ import { isNeverSameProduct } from "../../data/store-errors";
  */
 
 const CHUNK = 500;
-/** Only these rungs are safe to confirm without a person looking. */
-const AUTO_CONFIRM: ReadonlySet<Rung> = new Set<Rung>(["ean", "exact"]);
+/**
+ * What a pair without a shared barcode is confirmed on: every word the same, or
+ * read by hand. Brand, size and a similar name alone ("exact" in matching.ts)
+ * confirmed them until 24 December 2026, and joined red wine with white.
+ */
+const EVERY_WORD = "every word the same";
+const READ_BY_HAND = "read by hand (data/pair-reviews.ts)";
+const TWO_BARCODES = "two barcodes read as one product (data/pair-reviews.ts)";
 
 function arg(name: string): string | undefined {
   return process.argv.slice(2).find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
@@ -47,6 +55,9 @@ interface ProductRow {
   unit: string | null;
   delistedAt: Date | null;
   supersededById: string | null;
+  foodType: string | null;
+  labels: string | null;
+  unavailableAt: Date | null;
 }
 
 /**
@@ -81,8 +92,62 @@ function toCandidate(p: ProductRow): Candidate {
 
 function verdictFor(rung: Rung, vetoed: boolean): MatchVerdict {
   if (rung === "reject") return "REJECTED";
-  if (AUTO_CONFIRM.has(rung) && !vetoed) return "CONFIRMED";
+  if (rung === "ean" && !vetoed) return "CONFIRMED";
   return "REVIEW";
+}
+
+/** The products still sold, as the word rule (src/lib/same-by-words.ts) reads them. */
+function namedProducts(products: ProductRow[]): (NamedProduct & { storeProductId: string })[] {
+  return products
+    .filter((p) => p.delistedAt === null)
+    .map((p) => {
+      const c = toCandidate(p);
+      return {
+        id: p.id, store: p.store, storeProductId: p.storeProductId, name: p.name, brand: p.brand, size: c.size, unitPrice: c.unitPrice, ean: p.ean,
+        foodType: p.foodType, labels: p.labels ? p.labels.split(",") : [], onSale: p.unavailableAt === null && p.price !== null,
+      };
+    });
+}
+
+/**
+ * The pairs that are the same product though no barcode says so
+ * (src/lib/same-by-words.ts), each with what it rests on. Only pairs where at
+ * least one side has no barcode: two barcodes speak for themselves.
+ */
+function provenWithoutBarcode(products: ProductRow[], held: ReadonlySet<string>): Map<string, string> {
+  const named = namedProducts(products);
+  const result = new Map<string, string>();
+  /** "product|store" already joined to a product of that store */
+  const joined = new Set<string>();
+  const stores = [...new Set(named.map((p) => p.store))].sort();
+  for (let i = 0; i < stores.length; i++) {
+    for (let j = i + 1; j < stores.length; j++) {
+      const { proven } = pairByWords(named.filter((p) => p.store === stores[i]), named.filter((p) => p.store === stores[j]), 0, held);
+      for (const { a, b } of proven) {
+        if (matchableEan(a.ean) !== null && matchableEan(b.ean) !== null) continue;
+        result.set(pairKey(a.id, b.id), EVERY_WORD);
+        joined.add(`${a.id}|${b.store}`).add(`${b.id}|${a.store}`);
+      }
+    }
+  }
+  const bySku = new Map(products.map((p) => [`${p.store}|${p.storeProductId}`, p.id]));
+  const byId = new Map(named.map((p) => [p.id, p]));
+  let lapsed = 0;
+  let read = 0;
+  for (const [pingoDoce, store, storeProductId, words] of SAME_PRODUCT_READ) {
+    const a = byId.get(bySku.get(`PINGO_DOCE|${pingoDoce}`) ?? "");
+    const b = byId.get(bySku.get(`${store}|${storeProductId}`) ?? "");
+    if (!a || !b) continue; // one of them is no longer sold
+    if (result.has(pairKey(a.id, b.id))) continue;
+    if (differences(prepare(a), prepare(b), true)?.join(" ") !== words || joined.has(`${a.id}|${b.store}`) || joined.has(`${b.id}|${a.store}`)) {
+      lapsed++;
+      continue;
+    }
+    result.set(pairKey(a.id, b.id), READ_BY_HAND);
+    read++;
+  }
+  console.log(`\nwithout a shared barcode: ${result.size - read} pair(s) with every word the same, ${read} read by hand` + (lapsed ? `, ${lapsed} read by hand no longer hold` : ""));
+  return result;
 }
 
 async function main() {
@@ -93,11 +158,22 @@ async function main() {
     select: {
       id: true, store: true, storeProductId: true, name: true, brand: true, price: true,
       ean: true, packageSize: true, unit: true, delistedAt: true, supersededById: true,
-      onPromotion: true, regularPrice: true,
+      onPromotion: true, regularPrice: true, foodType: true, labels: true, unavailableAt: true,
     },
   });
+  // Two barcodes a person read as one product count as one from here on, in
+  // memory only: every rule below then treats them like any shared barcode.
+  const { readAs, lapsed } = codesReadAsOne(namedProducts(products), TWO_BARCODES_READ);
+  const recoded = new Set<string>();
+  for (const p of products) {
+    const code = readAs.get(matchableEan(p.ean) ?? "");
+    if (code === undefined) continue;
+    p.ean = code;
+    recoded.add(p.id);
+  }
   const byId = new Map<string, ProductRow>(products.map((p) => [p.id, p]));
   console.log(`${products.length.toLocaleString()} catalogue products loaded.`);
+  console.log(`two barcodes read as one product: ${readAs.size} pair(s)` + (lapsed ? `, ${lapsed} no longer hold` : ""));
 
   // ------------------------------------------------------------ 1. revalidate
   // A match is not permanent: a product gets delisted or re-issued under a new
@@ -183,6 +259,12 @@ async function main() {
     ).map((d) => [`${d.aId}|${d.bId}`, true])
   );
 
+  const held = new Set(
+    (await prisma.matchDecision.findMany({ where: { reason: EVERY_WORD, verdict: "CONFIRMED", retiredAt: null }, select: { aId: true, bId: true } }))
+      .map((d) => pairKey(d.aId, d.bId))
+  );
+  const proven = provenWithoutBarcode(products, held);
+
   const byRung = new Map<string, number>();
   const byVerdict = new Map<string, number>();
   let vetoedCount = 0;
@@ -195,7 +277,15 @@ async function main() {
     nameSimilarity: number; sizeRatio: number | null; priceGap: number | null; reason: string;
   }[] = [];
 
-  for (const c of candidates) {
+  // A proven pair the candidate step did not propose (it proposes five per
+  // store, by brand as written) is decided too.
+  const proposed = new Set(candidates.map((c) => pairKey(c.aId, c.bId)));
+  const extra = [...proven.keys()].filter((k) => !proposed.has(k)).map((k) => {
+    const [aId, bId] = k.split("|");
+    return { aId, bId, nameSimilarity: 1 };
+  });
+
+  for (const c of [...candidates, ...extra]) {
     const [aId, bId] = c.aId <= c.bId ? [c.aId, c.bId] : [c.bId, c.aId];
     if (human.has(`${aId}|${bId}`)) {
       skippedHuman++;
@@ -215,7 +305,11 @@ async function main() {
     const result = isNeverSameProduct(a, b)
       ? { rung: "reject" as Rung, vetoed: true, nameSimilarity: c.nameSimilarity, sizeRatio: null, priceGap: null, reason: "listed as different products (data/store-errors.ts)" }
       : classifyCandidate(toCandidate(a), toCandidate(b), { nameSimilarity: c.nameSimilarity });
-    const verdict = verdictFor(result.rung, result.vetoed);
+    const proof = result.rung === "ean" || result.reason.startsWith("listed as different") ? undefined : proven.get(pairKey(aId, bId));
+    if (proof) Object.assign(result, { rung: "exact" as Rung, vetoed: false, reason: proof });
+    // Say so when the shared barcode is one a person read, not one the stores show.
+    if (result.rung === "ean" && recoded.has(aId) !== recoded.has(bId) && a.store !== b.store) result.reason = result.reason.replace("barcodes agree", TWO_BARCODES);
+    const verdict = proof ? "CONFIRMED" : verdictFor(result.rung, result.vetoed);
 
     byRung.set(result.rung, (byRung.get(result.rung) ?? 0) + 1);
     byVerdict.set(verdict, (byVerdict.get(verdict) ?? 0) + 1);
@@ -257,7 +351,16 @@ async function main() {
     );
   }
 
+  // A pair confirmed without a barcode on an earlier night and not looked at on
+  // this one (the candidate step no longer proposes it, and its words no longer
+  // prove it) has nothing left to rest on.
+  const unproven = await prisma.matchDecision.updateMany({
+    where: { rung: "exact", verdict: "CONFIRMED", source: "AUTO", retiredAt: null, decidedAt: { lt: now } },
+    data: { retiredAt: now, retiredReason: "no longer proven" },
+  });
+
   console.log(`\n2. decide: ${rows.length.toLocaleString()} pair(s) classified`);
+  if (unproven.count > 0) console.log(`   retired: ${unproven.count.toLocaleString()} confirmed earlier without a barcode, no longer proven`);
   console.log(`   skipped: ${skippedHuman.toLocaleString()} human-decided, ${skippedDead.toLocaleString()} over a delisted product`);
   console.log("   by verdict:");
   for (const [v, n] of [...byVerdict].sort((x, y) => y[1] - x[1])) {

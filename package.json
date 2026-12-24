@@ -9,6 +9,7 @@
     "lint": "eslint",
     "candidates": "tsx src/scripts/generate-candidates.ts",
     "match": "tsx src/scripts/match-products.ts",
+    "match:test": "tsx src/scripts/test-same-by-words.ts",
     "sections:check": "tsx src/scripts/check-sections.ts",
     "enrich": "tsx src/scripts/enrich-candidates.ts",
     "barcodes:auchan": "tsx src/scripts/read-auchan-barcodes.ts",
