@@ -849,6 +849,13 @@ export const LABELS: Label[] = [
   { id: "salmao", label: "De salmão", match: /salmao/, kinds: ["douradinho"] },
   // Small or sweet snack cucumbers (7, 200-250 g) apart from ordinary ones.
   { id: "mini", label: "Mini ou doce", match: /\bmini\b|\bdoce\b/, kinds: ["pepino"] },
+  // White pepper (14) apart from black, and natural yogurt with sugar added (25)
+  // apart from plain: found reading the site, 25 December 2026. Pingo Doce sells
+  // no ground black pepper, and its white one stood in for it.
+  { id: "branca", label: "Branca", match: /\bbranca\b/, kinds: ["pimenta"] },
+  { id: "acucarado", label: "Açucarado", match: /\bacucarad[oa]\b/, kinds: ["iogurte"] },
+  // Cured shoulder (8) apart from ham, the leg: another cut. 25 December 2026.
+  { id: "paleta", label: "Paleta", match: /\bpaletas?\b/, kinds: ["presunto"] },
   // Kalamata olives (3) apart from ordinary green or black ones: Auchan's deli
   // Kalamata was 3.76 times Continente's green olives.
   { id: "kalamata", label: "Kalamata", match: /kalamata/, kinds: ["azeitona"] },

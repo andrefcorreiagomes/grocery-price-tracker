@@ -1435,6 +1435,10 @@ function verifyFoodTree(): number {
     labelsOf("douradinho", "Douradinhos de Salmão").includes("salmao") && !labelsOf("douradinho", "Douradinhos de Peixe Continente").includes("salmao") &&
     labelsOf("pepino", "PEPINO DOCE 200G").includes("mini") && labelsOf("pepino", "Mini Pepino").includes("mini") && !labelsOf("pepino", "Pepino Continente").includes("mini") &&
     labelsOf("azeitona", "AZEITONAS KALAMATA DÍMITRA KG").includes("kalamata") && !labelsOf("azeitona", "Azeitona Verde Continente").includes("kalamata"));
+  check("white pepper apart from black, sugared natural yogurt from plain, shoulder from ham",
+    labelsOf("pimenta", "Pimenta Branca Moída Saqueta").includes("branca") && !labelsOf("pimenta", "Pimenta Preta Moída em Saqueta Continente").includes("branca") &&
+    labelsOf("iogurte", "IOGURTE AUCHAN NATURAL AÇUCARADO 8X125G").includes("acucarado") && !labelsOf("iogurte", "Iogurte Natural sem Açúcar").includes("acucarado") &&
+    labelsOf("presunto", "PALETA PORCO IBÉRICO AUCHAN 100 G").includes("paleta") && !labelsOf("presunto", "Presunto de Porco Preto Alentejano").includes("paleta"));
   // The owner's yes of 28 November 2026, from the 56 rows checked on the stores' pages.
   check("gluten-free only where gluten is normally an ingredient: bread and oat drinks yes, ketchup, chocolate and soy drinks no",
     labelsOf("pao", "Pão de Forma sem Glúten Schär").includes("sem-gluten") && labelsOf("massa", "Esparguete sem Glúten Continente").includes("sem-gluten") &&

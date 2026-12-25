@@ -19,6 +19,7 @@ import {
   type ComparableProduct,
 } from "../lib/comparison";
 import { euros } from "../lib/money";
+import { withoutUnseenChanges } from "../lib/change-days";
 import { packLine, sizeLabel, storeLink } from "../lib/pack";
 import {
   answerProblem,
@@ -753,5 +754,21 @@ function verifyStaleProducts(): number {
   check("missing prices and out of stock are told apart",
     pdReport.includes("missing price 2974 (listed with no price shown), marked out of stock 2974 (price kept where shown)"));
   check("no category audit, so no Categories section", !pdReport.includes("## Categories") && !pdReport.includes("sitemap cross-check"));
+
+  // Price charts without the days Pingo Doce's old promotions had ended and the
+  // new ones were not seen (25 December 2026).
+  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const at = (price: number | null, date: string) => ({ price, firstSeenAt: new Date(`${date}T00:07:00Z`) });
+  const told = (store: string, ...p: { price: number | null; firstSeenAt: Date }[]) =>
+    withoutUnseenChanges(store, p, day).map((x) => `${x.price}@${day(x.firstSeenAt).slice(5)}`).join(" ");
+  check("a one-day high on a change day is left out, and the next price starts that day",
+    told("PINGO_DOCE", at(2, "2026-12-01"), at(4, "2026-12-15"), at(2, "2026-12-16")) === "2@12-01 2@12-15");
+  check("a price that stayed up after a change day is kept",
+    told("PINGO_DOCE", at(2, "2026-12-01"), at(4, "2026-12-15"), at(3, "2026-12-20")) === "2@12-01 4@12-15 3@12-20" &&
+    told("PINGO_DOCE", at(2, "2026-12-01"), at(4, "2026-12-15")) === "2@12-01 4@12-15");
+  check("a one-day high on another day, at another store, or beside a day without a price is kept",
+    told("PINGO_DOCE", at(2, "2026-12-01"), at(4, "2026-12-17"), at(2, "2026-12-18")) === "2@12-01 4@12-17 2@12-18" &&
+    told("AUCHAN", at(2, "2026-12-01"), at(4, "2026-12-15"), at(2, "2026-12-16")) === "2@12-01 4@12-15 2@12-16" &&
+    told("PINGO_DOCE", at(null, "2026-12-01"), at(4, "2026-12-15"), at(2, "2026-12-16")) === "null@12-01 4@12-15 2@12-16");
   return failures - before;
 }

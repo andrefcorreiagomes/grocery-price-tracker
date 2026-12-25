@@ -28,6 +28,7 @@ import {
 import { STORE_ORDER } from "./stores";
 import { unitPrice } from "./pricing";
 import { promotionOf, type Promotion } from "./promotion";
+import { withoutUnseenChanges } from "./change-days";
 import { shownOnSite } from "./grouping";
 import { sellablePrice } from "../scrapers/types";
 
@@ -379,14 +380,15 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
 
   // Each product's prices as stretches of days: [from, to) while a later price
   // follows, [from, to] for the last one.
-  const stretches = rows.flatMap((r) =>
-    r.prices.flatMap((p, i) => {
+  const stretches = rows.flatMap((r) => {
+    const prices = withoutUnseenChanges(r.store, r.prices, lisbonDay);
+    return prices.flatMap((p, i) => {
       // A placeholder (0 or one cent, six from August 2026) is no price, and a
       // spell out of stock is no offer: its days are a stretch of their own
       // (since 2 November 2026), left out like a product the store dropped.
       const price = sellablePrice(p.price);
       if (price === null || p.availability === "not_for_sale" || !comparable({ ...r, price }, kindId, unit)) return [];
-      const next = r.prices[i + 1];
+      const next = prices[i + 1];
       return [{
         store: r.store,
         productName: r.name,
@@ -395,8 +397,8 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
         to: next ? lisbonDay(next.firstSeenAt) : lisbonDay(p.lastSeenAt),
         last: !next,
       }];
-    })
-  ).filter((s) => s.to >= HISTORY_SINCE);
+    });
+  }).filter((s) => s.to >= HISTORY_SINCE);
 
   const byDay = new Map<string, Partial<Record<string, HistoryPoint>>>();
   for (const store of STORE_ORDER) {
