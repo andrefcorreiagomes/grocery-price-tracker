@@ -41,8 +41,8 @@ import { keepBackups } from "./backup-keeping";
  *   4. pack sizes, classification, the review count, the automatic checks
  *      (verify:nightly, which includes the verified-kinds list) and the
  *      comparison check
- *      and, last, check:saves: every product a crawl saw was saved, and every
- *      product on sale was seen or looked at
+ *      and check:saves: every product a crawl saw was saved, and every product
+ *      on sale was seen or looked at; last, Auchan's risen prices read again
  *   5. a consistent backup of the database into backups/, keeping the last 7
  *      nights and one a week for 8 weeks (backup-keeping.ts)
  *   6. logs/nightly-<date>/summary.md, plus each step's full output beside it
@@ -72,8 +72,8 @@ const STORES = [
 ];
 
 /**
- * The steps after the crawls, in this order. All offline but two:
- * `barcodes:auchan` and `auchan:kilo-pages` read a few Auchan product pages, so
+ * The steps after the crawls, in this order. All offline but three:
+ * `barcodes:auchan`, `auchan:kilo-pages` and `reread:auchan` read a few Auchan product pages, so
  * they run only on a night Auchan itself was crawled (its robots.txt checked and
  * unchanged).
  *
@@ -107,6 +107,11 @@ const AFTER: { script: string; what: string; log?: string; needs?: string }[] = 
   { script: "check:prices", what: "sudden price changes" },
   // The user, 24 October 2026: run every night, after the crawls.
   { script: "check:saves", what: "every product seen was saved" },
+  // Offers Auchan takes off at midnight and puts back during the day: the pages
+  // of the products whose price rose tonight, as late as the night allows, and
+  // after check:saves, which judges what the crawl itself wrote (the owner's
+  // yes, 25 December 2026).
+  { script: "reread:auchan", what: "Auchan's risen prices read again", needs: "AUCHAN" },
 ];
 
 interface StepResult {
@@ -254,6 +259,9 @@ async function main() {
     }
     if (a.script === "barcodes:auchan") {
       note = readFileSync(r.log, "utf8").match(/^barcodes: .*$/m)?.[0] ?? a.what;
+    }
+    if (a.script === "reread:auchan") {
+      note = readFileSync(r.log, "utf8").match(/^second reading: .*$/m)?.[0] ?? `stopped before its verdict: see ${r.log}`;
     }
     if (a.script === "review:kinds") {
       const text = readFileSync(r.log, "utf8");

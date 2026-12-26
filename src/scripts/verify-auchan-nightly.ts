@@ -1,5 +1,6 @@
 import { afterLooks, notForSale, pagesToLook } from "../scrapers/crawl/auchan-listed-gone";
 import { prisma } from "../lib/db";
+import { secondAnswer, type Risen } from "../scrapers/crawl/auchan-second-reading";
 import {
   EMPTY_CATEGORY_LIMIT,
   MISSING_LIMIT,
@@ -677,6 +678,34 @@ export async function verifyAuchanNightly(): Promise<number> {
   );
   check("no per-section counts means no invented shortfall", !noCounts.includes("difference of -"));
   check("and it says why instead", noCounts.includes("publishes no per-section counts"));
+
+  // The second reading of a risen price (25 December 2026): the boxes are those of Auchan's own pages that evening.
+  const pageOf = (o: { price: string; struck?: string; perUnit?: string; stock?: string; ean?: string; name?: string; box?: string }) =>
+    `<script type="application/ld+json">{"@type":"Product","name":"${o.name ?? "QUEIJO GOUDA KG"}","gtin":"${o.ean ?? "5602394001608"}","offers":{"price":"${o.price}","availability":"http://schema.org/${o.stock ?? "InStock"}"}}</script>` +
+    (o.struck ? `<div class="auc-price__stricked"><span class="list"><span class="strike-through value" content="${o.struck}"></span></span></div>` : "") +
+    `<span class="sales"> <span class="value" content="${o.box ?? o.price}">` +
+    (o.perUnit ? `<span class="auc-measures--price-per-unit">${o.perUnit}</span>` : "");
+  const risen: Risen = {
+    id: "x", storeProductId: "1", url: "u", name: "QUEIJO GOUDA KG", price: 29.99, before: 24.99, eanNormalized: "05602394001608",
+    packageSize: 1, unit: "kg", shownUnitPrice: 29.99, shownUnitPriceUnit: "kg",
+  };
+  const back = secondAnswer(risen, pageOf({ price: "24.99", struck: "29.99", perUnit: "6.25 &euro;" }));
+  check("second reading: an offer put back is taken, with the full price crossed out and the price per kilo",
+    back.kind === "lower" && back.price === 24.99 && back.onPromotion && back.regularPrice === 29.99 && back.shownUnitPrice === 24.99);
+  const wine: Risen = { ...risen, name: "VINHO TINTO 5L", price: 25.19, before: 8.99, packageSize: 5, unit: "l", shownUnitPrice: 5.04, shownUnitPriceUnit: "l" };
+  const wineNow = secondAnswer(wine, pageOf({ price: "6.99", name: "VINHO TINTO 5L", perUnit: "1.4 &euro;/Lt" }));
+  check("second reading: a new lower price is taken when the page's price per litre gives it too",
+    wineNow.kind === "lower" && wineNow.price === 6.99 && !wineNow.onPromotion && wineNow.shownUnitPrice === 1.4);
+  check("second reading: a lower price nothing confirms is not taken",
+    secondAnswer(wine, pageOf({ price: "6.99", name: "VINHO TINTO 5L" })).kind === "unexplained" &&
+    secondAnswer(wine, pageOf({ price: "6.99", name: "VINHO TINTO 5L", perUnit: "2.5 &euro;/Lt" })).kind === "unexplained" &&
+    secondAnswer(wine, pageOf({ price: "6.99", struck: "25.19", box: "3.49", name: "VINHO TINTO 5L" })).kind === "unexplained");
+  check("second reading: the same or a higher price, out of stock, and another product under the number change nothing",
+    secondAnswer(risen, pageOf({ price: "29.99" })).kind === "same" && secondAnswer(risen, pageOf({ price: "31.99" })).kind === "higher" &&
+    secondAnswer(risen, pageOf({ price: "24.99", stock: "OutOfStock" })).kind === "not for sale" &&
+    secondAnswer(risen, pageOf({ price: "24.99", ean: "5602394001615", name: "FIAMBRE KG" })).kind === "other product");
+  check("second reading: a new barcode under the same name is the same product",
+    secondAnswer(risen, pageOf({ price: "24.99", ean: "8424465654011" })).kind === "lower");
 
   const warned = escalate(base, "WARN", "a soft problem");
   const failed = escalate(warned, "FAIL", "a hard problem");

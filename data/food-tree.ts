@@ -247,6 +247,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("gordo", "Gordo", /\bgordo\b|inteiro/),
   ],
   queijo: [
+    // Cottage cheese was Auchan's cheapest fresh cheese, against Portuguese
+    // "queijo fresco" at the other two. All three stores sell it. 25 December 2026.
+    s("cottage", "Cottage", /cottage/),
     // First: a spread is a spread whichever cheese it is made from ("Creme de
     // Queijo para Barrar Emmental" was the cheapest Emmental, and a goat's
     // cheese spread the cheapest goat's cheese). Not "queijinho" alone, which
@@ -318,7 +321,9 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     // Stuffed pasta apart from plain fresh pasta: a fresh tagliatelle was
     // compared with a vegetable ravioli in tomato sauce. 29 October 2026.
     s("recheada", "Recheada", /tortellini|ravioli|recheada|girasoli|tortelloni|cappelletti|agnolotti|panzerotti/),
-    s("fresca", "Fresca", /fresca|gnocchi/), // x1.49 (with the stuffed, before 29 October 2026)
+    // Potato gnocchi, at all three stores, were compared with a fresh tagliatelle. 25 December 2026.
+    s("gnocchi", "Gnocchi", /gnocchi/),
+    s("fresca", "Fresca", /fresca/), // x1.49 (with the stuffed, before 29 October 2026)
     s("lasanha", "Folhas de lasanha e canelone", /lasanha|canelon|cannelloni/), // x1.00
     s("longa", "Esparguete e massas longas", /esparguete|spaghetti|linguine|tagliatelle|fettuccine|talharim/), // x0.70
     s("espirais", "Espirais e fusilli", /espira|fusilli/), // x0.64
@@ -856,6 +861,10 @@ export const LABELS: Label[] = [
   { id: "acucarado", label: "Açucarado", match: /\bacucarad[oa]\b/, kinds: ["iogurte"] },
   // Cured shoulder (8) apart from ham, the leg: another cut. 25 December 2026.
   { id: "paleta", label: "Paleta", match: /\bpaletas?\b/, kinds: ["presunto"] },
+  // Horned octopus (2), another and cheaper species, was Auchan's cheapest octopus. 25 December 2026.
+  { id: "cabecudo", label: "Cabeçudo", match: /\bcabecudo\b/, kinds: ["polvo"] },
+  // Sweet potato sticks for the oven or fryer (4) were compared with plain cubes to boil. 25 December 2026.
+  { id: "palitos", label: "Em palitos", match: /\bpalitos\b/, kinds: ["batata-doce"] },
   // Kalamata olives (3) apart from ordinary green or black ones: Auchan's deli
   // Kalamata was 3.76 times Continente's green olives.
   { id: "kalamata", label: "Kalamata", match: /kalamata/, kinds: ["azeitona"] },

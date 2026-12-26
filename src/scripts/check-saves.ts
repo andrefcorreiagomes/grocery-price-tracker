@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { prisma } from "../lib/db";
 import { STORE_LIST, type Store } from "../lib/stores";
+import { SECOND_READING_SIGN } from "../scrapers/crawl/auchan-second-reading";
 
 /**
  * `npm run check:saves`: did last night's run save what it read? (The user's
@@ -163,12 +164,13 @@ async function checkStore(store: Store) {
   }
   const pricedTonight = await prisma.catalogueProduct.findMany({
     where: { store, lastSeenAt: { in: stamps }, price: { not: null } },
-    select: { storeProductId: true, price: true, prices: { where: { isOpen: true }, select: { price: true, lastSeenAt: true } } },
+    select: { storeProductId: true, price: true, prices: { where: { isOpen: true }, select: { price: true, lastSeenAt: true, availabilitySign: true } } },
   });
   const wrong = pricedTonight.filter(
     (p) =>
       p.prices.length !== 1 ||
-      !stampSet.has(p.prices[0].lastSeenAt.getTime()) ||
+      // or read again since, on its page, after the night (reread:auchan)
+      !(stampSet.has(p.prices[0].lastSeenAt.getTime()) || (p.prices[0].availabilitySign === SECOND_READING_SIGN && p.prices[0].lastSeenAt >= first)) ||
       Math.round((p.prices[0].price ?? -1) * 100) !== Math.round((p.price as number) * 100)
   );
   say(wrong.length === 0, `products seen with a price whose price history agrees: ${(pricedTonight.length - wrong.length).toLocaleString()} of ${pricedTonight.length.toLocaleString()}` +

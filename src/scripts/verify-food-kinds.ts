@@ -1435,6 +1435,11 @@ function verifyFoodTree(): number {
     labelsOf("douradinho", "Douradinhos de Salmão").includes("salmao") && !labelsOf("douradinho", "Douradinhos de Peixe Continente").includes("salmao") &&
     labelsOf("pepino", "PEPINO DOCE 200G").includes("mini") && labelsOf("pepino", "Mini Pepino").includes("mini") && !labelsOf("pepino", "Pepino Continente").includes("mini") &&
     labelsOf("azeitona", "AZEITONAS KALAMATA DÍMITRA KG").includes("kalamata") && !labelsOf("azeitona", "Azeitona Verde Continente").includes("kalamata"));
+  check("cottage and gnocchi are varieties of their own; horned octopus and sweet potato sticks carry their label",
+    sub("queijo", "QUEIJO FRESCO ARLA COTTAGE 200GR") === "cottage" && sub("queijo", "Queijo Fresco de Vaca") === "fresco" &&
+    sub("massa", "Massa Gnocchi de Batata") === "gnocchi" && sub("massa", "Tagliatelle Fresca com Ovo Cozinha Continente") === "fresca" &&
+    labelsOf("polvo", "POLVO CABEÇUDO KG").includes("cabecudo") && !labelsOf("polvo", "Polvo Fresco").includes("cabecudo") &&
+    labelsOf("batata-doce", "Batata Doce Palitos Continente").includes("palitos") && !labelsOf("batata-doce", "BATATA DOCE AUCHAN EM CUBOS PARA COZER 400G").includes("palitos"));
   check("white pepper apart from black, sugared natural yogurt from plain, shoulder from ham",
     labelsOf("pimenta", "Pimenta Branca Moída Saqueta").includes("branca") && !labelsOf("pimenta", "Pimenta Preta Moída em Saqueta Continente").includes("branca") &&
     labelsOf("iogurte", "IOGURTE AUCHAN NATURAL AÇUCARADO 8X125G").includes("acucarado") && !labelsOf("iogurte", "Iogurte Natural sem Açúcar").includes("acucarado") &&
