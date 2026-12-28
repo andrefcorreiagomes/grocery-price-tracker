@@ -21,7 +21,8 @@ interface Props {
  * chain's site has no price for it today, though its shops may sell it.
  */
 function blockerPhrase(kind: CabazExclusion["blockers"][number]["kind"], storeLabel: string): string {
-  return kind === "not-stocked" ? `indisponível no ${storeLabel}` : `o ${storeLabel} vende, mas sem peso indicado`;
+  if (kind === "not-stocked") return `indisponível no ${storeLabel}`;
+  return kind === "no-size" ? `o ${storeLabel} vende, mas sem peso indicado` : `o ${storeLabel} vende, mas o peso que indica não é comparável`;
 }
 
 function Cell({ cell, quantity, isLowest, store }: {
@@ -45,7 +46,7 @@ function Cell({ cell, quantity, isLowest, store }: {
   if (cell.kind === "no-size") {
     return (
       <td className={styles.storeCell} data-store={store}>
-        <span className={styles.noSize}>sem peso</span>
+        <span className={styles.noSize}>{cell.reason === "no-size" ? "sem peso" : "não comparável"}</span>
         <div className={styles.productName} title={cell.productName}>
           {cell.productName}
         </div>

@@ -4,10 +4,12 @@ import {
   comparable,
   forSaleNow,
   namedGroup,
+  noPriceReason,
   unitsFor,
   type Cell,
   type ComparableProduct,
   type MeasureUnit,
+  type NoPriceReason,
 } from "./comparison";
 import { FOOD_TYPE_BY_ID } from "./food-types";
 import { CATEGORIES } from "../../data/food-tree";
@@ -20,12 +22,13 @@ import {
   isCatchAllKind,
   type AnyForm,
   leftOutOfComparisons,
-  mainGroup,
+  lowestGroup,
   shownGroups,
   type ComparisonGroup,
   type TreeProduct,
 } from "./comparison-groups";
 import type { Store } from "./stores";
+import { dayAfter } from "./history-rows";
 import { unitPrice } from "./pricing";
 import { promotionOf, type Promotion } from "./promotion";
 import { withoutUnseenChanges } from "./change-days";
@@ -95,7 +98,11 @@ export interface FoodTypePage {
   groups: ComparisonGroup[];
   /** "the cheapest per kilo in any form", under comparisons that differ only by form */
   anyForm: AnyForm[];
-  /** products in groups too thin to compare (fewer than two chains priced) */
+  /**
+   * products in no comparison shown: in one too thin (fewer than two chains
+   * priced), without a size, or left out on purpose. With the products of the
+   * groups it always adds up to `productCount`.
+   */
   notCompared: number;
   /** the confirmed same-product groups, one block per unit the kind is measured in */
   named: { unit: MeasureUnit; groups: NamedGroups }[];
@@ -114,12 +121,15 @@ export async function getFoodTypePage(foodTypeId: string, stores: readonly Store
 
   const all = comparisonGroups(foodTypeId, rows);
   const groups = shownGroups(all);
-  const notCompared = all.filter((g) => !groups.includes(g)).reduce((n, g) => n + g.products, 0);
+  const notCompared = rows.length - groups.reduce((n, g) => n + g.products, 0);
 
   const named: FoodTypePage["named"] = [];
   for (const unit of unitsFor(foodTypeId, rows)) {
     named.push({ unit, groups: await getNamedGroups(foodTypeId, unit, stores) });
   }
+  // A food sold both ways: the same pairs come back in each unit. One that can
+  // be compared per litre must not be said to be impossible per kilo.
+  const priced = named.filter((n) => n.groups.comparable > 0);
 
   const category = categoryOf(foodTypeId);
   return {
@@ -129,7 +139,7 @@ export async function getFoodTypePage(foodTypeId: string, stores: readonly Store
     groups,
     anyForm: anyFormLines(foodTypeId, groups),
     notCompared,
-    named,
+    named: priced.length > 0 ? priced : named.slice(0, 1),
     productCount: rows.length,
   };
 }
@@ -139,7 +149,7 @@ export interface IndexEntry {
   label: string;
   categoryId: string;
   categoryLabel: string;
-  /** the comparison that stands for the kind: plain before labelled, then the largest */
+  /** the comparison with the lowest price (lowestGroup in comparison-groups.ts), as titled on the kind's page */
   mainTitle: string;
   unit: MeasureUnit;
   storesCompared: number;
@@ -169,7 +179,7 @@ export async function getComparableFoodTypes(stores: readonly Store[]): Promise<
       const typeRows = byType.get(type.id);
       if (!typeRows) continue;
       const groups = comparisonGroups(type.id, typeRows);
-      const main = mainGroup(groups);
+      const main = lowestGroup(groups);
       if (!main) continue;
       entries.push({
         id: type.id,
@@ -216,7 +226,7 @@ async function currentRowsByType(stores: readonly Store[]): Promise<Map<string, 
 export type BasketCell =
   | { kind: "price"; unitPrice: number; productName: string; promotion: Promotion | null }
   | { kind: "not-stocked" }
-  | { kind: "no-size"; productName: string };
+  | { kind: "no-size"; productName: string; reason: NoPriceReason };
 
 /**
  * A line the basket can hold: one comparison of a food's page ("Leite ·
@@ -277,7 +287,7 @@ export async function getBasketLines(stores: readonly Store[]): Promise<BasketLi
             if (cell.kind === "price") {
               return { kind: "price", unitPrice: cell.unitPrice, productName: cell.product.name, promotion: promotionOf(cell.product) };
             }
-            if (cell.kind === "no-size") return { kind: "no-size", productName: cell.example.name };
+            if (cell.kind === "no-size") return { kind: "no-size", productName: cell.example.name, reason: noPriceReason(cell.example, g.unit) };
             return { kind: "not-stocked" };
           }),
         });
@@ -328,8 +338,13 @@ export interface ComparisonHistory {
   /** as on the basket: "Leite · Meio-gordo" */
   name: string;
   unit: MeasureUnit;
-  /** in date order; a store missing from a day had nothing to say that day */
-  days: { date: string; stores: Partial<Record<string, HistoryPoint>> }[];
+  /**
+   * in date order; a store missing from a day had no change that day, and null
+   * is the day from which it had nothing for sale
+   */
+  days: { date: string; stores: Partial<Record<string, HistoryPoint | null>> }[];
+  /** what the food page says of each store today: its price, or that it has none */
+  now: Partial<Record<string, HistoryPoint | "not-stocked" | "no-size">>;
 }
 
 /**
@@ -409,20 +424,40 @@ export async function getComparisonHistory(
     });
   }).filter((s) => s.to >= HISTORY_SINCE);
 
-  const byDay = new Map<string, Partial<Record<string, HistoryPoint>>>();
+  const byDay = new Map<string, Partial<Record<string, HistoryPoint | null>>>();
+  const now: ComparisonHistory["now"] = {};
   for (const store of stores) {
     const own = stretches.filter((s) => s.store === store);
     // Only days with a reading from HISTORY_SINCE on - not HISTORY_SINCE itself
     // for everyone, which started Continente's milk at an August price carried
     // forward to 3 October because no crawl reached it until the 4th.
-    const days = new Set(own.flatMap((s) => [s.from, s.to]).filter((d) => d >= HISTORY_SINCE));
-    for (const d of days) {
+    // The day after a product was last seen counts too: from it on, it is gone.
+    const days = new Set(own.flatMap((s) => [s.from, s.to, ...(s.last ? [dayAfter(s.to)] : [])]).filter((d) => d >= HISTORY_SINCE));
+    const lastDay = own.reduce((max, s) => (s.to > max ? s.to : max), "");
+    for (const d of [...days].sort()) {
       let best: HistoryPoint | null = null;
       for (const s of own) {
         const holds = s.from <= d && (s.last ? d <= s.to : d < s.to);
         if (holds && (best === null || s.unitPrice < best.unitPrice)) best = { unitPrice: s.unitPrice, productName: s.productName };
       }
       if (best) byDay.set(d, { ...byDay.get(d), [store]: best });
+      // Nothing for sale from this day: said, unless the store had no price yet.
+      // The day after the last sighting of all is tomorrow for a product seen
+      // last night, so it is left to the page's own answer below.
+      else if (d <= lastDay && [...byDay.values()].some((x) => x[store])) byDay.set(d, { ...byDay.get(d), [store]: null });
+    }
+    // Today is what the food page says, by the same rules: a product a night
+    // missed still counts there for some days, and one out of stock does not.
+    const cell = group.cheapest.get(store);
+    if (lastDay === "" || !cell) continue;
+    if (cell.kind === "price") {
+      const point = { unitPrice: cell.unitPrice, productName: cell.product.name };
+      now[store] = point;
+      byDay.set(lastDay, { ...byDay.get(lastDay), [store]: point });
+    } else {
+      now[store] = cell.kind;
+      const end = byDay.get(lastDay)?.[store] ? dayAfter(lastDay) : lastDay;
+      byDay.set(end, { ...byDay.get(end), [store]: null });
     }
   }
 
@@ -433,6 +468,7 @@ export async function getComparisonHistory(
     name: comparisonName(type.label, group.title),
     unit,
     days: [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([date, stores]) => ({ date, stores })),
+    now,
   };
 }
 
@@ -468,12 +504,22 @@ export interface NamedGroups {
   /**
    * How many confirmed same-product groups exist for this food, comparable or
    * not. Kept apart from `comparable` because the difference is worth saying
-   * out loud: `vinho` has 168 groups and NONE can be compared, because every
-   * one pairs a sized Auchan bottle with a Continente row that has no size.
-   * Reporting that as "no identical products" would be false.
+   * out loud: reporting groups that cannot be compared today as "no identical
+   * products" would be false.
    */
   found: number;
+  /**
+   * Of those, the ones that cannot be compared, by the true reason: fewer than
+   * two chains have it for sale today; one gives no size; or they are measured
+   * in different ways. The page blamed a missing weight for all of them until 28
+   * December 2026, and on that day it was wrong for all 12 foods that said so.
+   */
+  notForSale: number;
+  noSize: number;
+  otherMeasure: number;
 }
+
+const NO_NAMED_GROUPS: NamedGroups = { shown: [], comparable: 0, found: 0, notForSale: 0, noSize: 0, otherMeasure: 0 };
 
 /**
  * "This exact thing I buy - where is it cheapest?"
@@ -501,7 +547,7 @@ export async function getNamedGroups(
       fullWeight: true, fullWeightSource: true, drainedWeight: true, drainedWeightSource: true,
     },
   });
-  if (rows.length === 0) return { shown: [], comparable: 0, found: 0 };
+  if (rows.length === 0) return NO_NAMED_GROUPS;
 
   const byId = new Map(rows.map((r) => [r.id, forSaleNow(withConfirmedSize(r))]));
 
@@ -522,7 +568,7 @@ export async function getNamedGroups(
   const groupIds = new Set(
     allMemberships.filter((m) => byId.has(m.productId)).map((m) => m.groupId)
   );
-  if (groupIds.size === 0) return { shown: [], comparable: 0, found: 0 };
+  if (groupIds.size === 0) return NO_NAMED_GROUPS;
 
   // A group is reachable from any of its members, so take every member of every
   // group we touched - the other side may be a different food type, or carry no
@@ -554,6 +600,7 @@ export async function getNamedGroups(
   }
 
   const groups: NamedGroup[] = [];
+  let [notForSale, noSize, otherMeasure] = [0, 0, 0];
   for (const [id, members] of byGroup) {
     // One product at several stores: its tins by one weight too (src/lib/tin-weights.ts).
     const cells = namedGroup(measuredIn === "kg" ? tinRow(members).rows : members, foodTypeId, measuredIn);
@@ -563,7 +610,13 @@ export async function getNamedGroups(
     // Two prices or it is not a comparison. One priced side and one "no size"
     // is a true statement but answers nothing, and this row exists to answer
     // "where is this cheaper". The count of these is reported instead.
-    if (prices.length < 2) continue;
+    if (prices.length < 2) {
+      const unsized = [...cells.values()].flatMap((c) => (c.kind === "no-size" ? [noPriceReason(c.example, measuredIn)] : []));
+      if (prices.length + unsized.length < 2) notForSale++;
+      else if (unsized.includes("no-size")) noSize++;
+      else otherMeasure++;
+      continue;
+    }
 
     groups.push({
       id,
@@ -581,6 +634,9 @@ export async function getNamedGroups(
     shown: groups.slice(0, MAX_NAMED_GROUPS),
     comparable: groups.length,
     found: byGroup.size,
+    notForSale,
+    noSize,
+    otherMeasure,
   };
 }
 

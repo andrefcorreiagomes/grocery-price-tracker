@@ -55,7 +55,8 @@ export interface CabazRow {
 
 export interface CabazExclusion {
   product: CabazProduct;
-  blockers: { store: Store; kind: "not-stocked" | "no-size" }[];
+  /** "not-comparable": it gives a size, but not one this line can be compared by */
+  blockers: { store: Store; kind: "not-stocked" | "no-size" | "not-comparable" }[];
   /** no store can price this at all */
   pricedNowhere: boolean;
 }
@@ -193,7 +194,8 @@ export function buildCabaz(
         product: row.product,
         blockers: row.blockers.map((store) => {
           const cell = row.product.cells[stores.indexOf(store)];
-          return { store, kind: cell.kind === "no-size" ? ("no-size" as const) : ("not-stocked" as const) };
+          if (cell.kind !== "no-size") return { store, kind: "not-stocked" as const };
+          return { store, kind: cell.reason === "no-size" ? ("no-size" as const) : ("not-comparable" as const) };
         }),
         pricedNowhere: row.blockers.length === stores.length,
       })),

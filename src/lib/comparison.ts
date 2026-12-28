@@ -81,6 +81,27 @@ export type Cell =
   | { kind: "no-size"; example: ComparableProduct };
 
 /**
+ * Why a product for sale has no price per kilo (or litre, or item) in a
+ * comparison measured in `unit`. Until 28 December 2026 the pages said "weight
+ * missing" for nearly all of these; that was true of 27 of 48 such cells.
+ *
+ *  - "tin-drained" / "tin-full": a tin whose only weight is of that kind, in a
+ *    row that compares the other (src/lib/tin-weights.ts);
+ *  - "in-doubt": the store gives a size, but its own page contradicts it
+ *    (data/store-errors.ts);
+ *  - "other-unit": sold by weight in a row per litre, or the like;
+ *  - "no-size": the store gives none.
+ */
+export type NoPriceReason = "tin-drained" | "tin-full" | "in-doubt" | "other-unit" | "no-size";
+
+export function noPriceReason(p: ComparableProduct, unit: string): NoPriceReason {
+  if (p.tinSitsOut) return p.tinSitsOut === "drained" ? "tin-drained" : "tin-full";
+  if (p.packageSize === null) return "no-size";
+  if (isStoreError(p.store, p.storeProductId) && !p.sizeConfirmed) return "in-doubt";
+  return p.unit !== unit ? "other-unit" : "no-size";
+}
+
+/**
  * A row as the comparisons see it: no price while the store marks the product
  * out of stock. The price the store shows is still saved, and its history kept
  * (the owner's rule, 1 November 2026: keep the price, mark the product out of

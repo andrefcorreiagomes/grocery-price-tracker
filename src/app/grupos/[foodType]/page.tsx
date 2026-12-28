@@ -11,7 +11,7 @@ import {
 import { showsOwnBrandRow, type ComparisonGroup } from "@/lib/comparison-groups";
 import { STORE_LABELS, storeCountWord, type Store } from "@/lib/stores";
 import { shownStores } from "@/lib/hidden-stores";
-import type { Cell, ComparableProduct } from "@/lib/comparison";
+import { noPriceReason, type Cell, type ComparableProduct, type NoPriceReason } from "@/lib/comparison";
 import { euros } from "@/lib/money";
 import { packLine, storeLink } from "@/lib/pack";
 import { promotionOf, shortDay, type Promotion } from "@/lib/promotion";
@@ -22,6 +22,26 @@ import ReportError from "@/components/ReportError";
 export const dynamic = "force-dynamic";
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "un" };
+
+const NO_PRICE: Record<Exclude<NoPriceReason, "other-unit">, string> = {
+  "tin-drained": "Não comparável: a loja só indica o peso escorrido",
+  "tin-full": "Não comparável: a loja só indica o peso total",
+  "in-doubt": "Não comparável: o peso indicado pela loja está por confirmar",
+  "no-size": "Sem peso indicado",
+};
+const SOLD_BY: Record<string, string> = { kg: "Vendido ao peso (kg)", l: "Vendido ao volume (L)", un: "Vendido à unidade" };
+
+/** "Encontrámos 5 produtos iguais..., mas hoje nenhum pode ser comparado: ..." with the reasons that apply. */
+function whyNoneCompared(named: NamedGroups): string {
+  const reasons: [number, string, string][] = [
+    [named.notForSale, "não está à venda em duas cadeias ao mesmo tempo", "não estão à venda em duas cadeias ao mesmo tempo"],
+    [named.noSize, "não tem o peso indicado numa das lojas", "não têm o peso indicado numa das lojas"],
+    [named.otherMeasure, "é medido de forma diferente em cada loja", "são medidos de forma diferente em cada loja"],
+  ];
+  const real = reasons.filter(([n]) => n > 0);
+  if (real.length === 1) return real[0][0] === 1 ? real[0][1] : real[0][2];
+  return real.map(([n, one, many]) => `${n} ${n === 1 ? one : many}`).join("; ");
+}
 
 /**
  * One store's answer.
@@ -49,18 +69,13 @@ function StoreCell({ cell, unit, best }: { cell: Cell; unit: string; best: boole
     // Sized, but the other way: a food compared both per kilo and per litre
     // ("Kefir", "Maionese") showed "Sem peso indicado" for a jar sold by weight
     // in the ranking per litre, which blamed the store (29 October 2026).
-    const other = cell.example.packageSize !== null && cell.example.unit !== unit ? cell.example.unit : null;
     // A tin left out of a row of tins (src/lib/tin-weights.ts): the store sells
     // it, but gives only the other weight (the owner's choice, 10 November 2026).
-    const sitsOut = cell.example.tinSitsOut;
+    const reason = noPriceReason(cell.example, unit);
     return (
       <div className={styles.cell}>
         <span className={styles.unknown}>
-          {sitsOut === "drained"
-            ? "Não comparável: a loja só indica o peso escorrido"
-            : sitsOut === "full"
-              ? "Não comparável: a loja só indica o peso total"
-              : other === "kg" ? "Vendido ao peso (kg)" : other === "l" ? "Vendido ao volume (L)" : "Sem peso indicado"}
+          {reason === "other-unit" ? SOLD_BY[cell.example.unit ?? ""] ?? NO_PRICE["no-size"] : NO_PRICE[reason]}
         </span>
         <span className={styles.product}>{cell.example.name}</span>
         <ProductFoot product={cell.example} unit={unit} />
@@ -272,9 +287,10 @@ function NamedBlock({
         <p className={styles.note}>
           {/* igual -> iguais, not "igualis": Portuguese -al pluralises to
               -ais. Written out rather than assembled from a stem. */}
-          {named.found === 1 ? "Encontrámos 1 produto igual" : `Encontrámos ${named.found} produtos iguais`}{" "}
-          em mais de uma cadeia, mas nenhum pode ser comparado: numa das lojas falta o
-          peso, e sem peso não há preço ao quilo.
+          {named.found === 1
+            ? "Encontrámos 1 produto igual em mais de uma cadeia, mas hoje não pode ser comparado:"
+            : `Encontrámos ${named.found} produtos iguais em mais de uma cadeia, mas hoje nenhum pode ser comparado:`}{" "}
+          {whyNoneCompared(named)}.
         </p>
       )}
       {named.comparable > MAX_NAMED_GROUPS && (
@@ -372,8 +388,8 @@ export default async function FoodTypePage({
       {page.notCompared > 0 && page.groups.length > 0 && (
         <p className={styles.note}>
           {page.notCompared} produto{page.notCompared === 1 ? " fica" : "s ficam"} de fora:
-          de tipos que só uma cadeia vende, sem peso indicado, ou que não
-          cabe{page.notCompared === 1 ? "" : "m"} em nenhum dos tipos acima.
+          de tipos que só uma cadeia vende, sem peso indicado, de linhas contra o
+          desperdício, ou que não cabe{page.notCompared === 1 ? "" : "m"} em nenhum dos tipos acima.
         </p>
       )}
 

@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { HistoryRow } from "@/lib/history-rows";
 import { euros } from "@/lib/money";
 
 export interface ChartSeries {
@@ -19,8 +20,11 @@ export interface ChartSeries {
 }
 
 interface Props {
-  /** one row per day, `date` as "2026-08-06", one number per series key */
-  data: Record<string, string | number>[];
+  /**
+   * in date order; a store missing from a row had nothing for sale
+   * (src/lib/history-rows.ts)
+   */
+  data: HistoryRow[];
   series: ChartSeries[];
   /** e.g. "L" or "kg" - appended as €/unitLabel on the axis and tooltip. */
   unitLabel?: string;
@@ -71,9 +75,9 @@ function priceTicks(values: number[]): { domain: [number, number]; ticks: number
  */
 export default function PriceHistoryChart({ data, series, unitLabel, height = 360 }: Props) {
   const suffix = unitLabel ? `€/${unitLabel}` : "€";
-  const timed = data.map((row) => ({ ...row, t: timeOf(String(row.date)) }));
+  const timed = data.map((row) => ({ ...row.prices, marks: row.marks, t: timeOf(row.date) }));
   const axis = priceTicks(
-    data.flatMap((row) => series.map((s) => row[s.key]).filter((v): v is number => typeof v === "number"))
+    data.flatMap((row) => series.map((s) => row.prices[s.key]).filter((v): v is number => v !== undefined))
   );
 
   return (
@@ -109,8 +113,16 @@ export default function PriceHistoryChart({ data, series, unitLabel, height = 36
             name={s.label}
             stroke={s.color}
             strokeWidth={2}
-            connectNulls
-            dot={{ r: 3 }}
+            // A gap is a spell without a price, never joined over.
+            connectNulls={false}
+            // A dot only where the price changed, not on every row it was carried to.
+            dot={({ key, cx, cy, payload }) =>
+              payload.marks.includes(s.key) && typeof cy === "number" ? (
+                <circle key={key} cx={cx} cy={cy} r={3} fill="#fff" stroke={s.color} strokeWidth={2} />
+              ) : (
+                <g key={key} />
+              )
+            }
             isAnimationActive={false}
           />
         ))}

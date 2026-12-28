@@ -13,6 +13,12 @@ import styles from "./FoodTypeRows.module.css";
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "un" };
 
+/** "Morango · Congelado" under "Morango" is "congelado"; "Asa" under "Peru" is "asa". */
+function qualifierOf(t: IndexEntry): string {
+  const own = `${t.label} · `;
+  return (t.mainTitle.startsWith(own) ? t.mainTitle.slice(own.length) : t.mainTitle).toLowerCase();
+}
+
 export default function FoodTypeRows({ rows, storeCount }: { rows: IndexEntry[]; storeCount: number }) {
   return (
     <ul className={styles.list}>
@@ -21,14 +27,13 @@ export default function FoodTypeRows({ rows, storeCount }: { rows: IndexEntry[];
           <Link href={`/grupos/${encodeURIComponent(t.id)}`} className={styles.row}>
             <span className={styles.name}>
               {t.label}
-              {/* What the headline price compares, when the page holds
-                  several comparisons: "desde 4.99 €/kg" for chicken is
-                  the price of breast, not of chicken in general. */}
+              {/* What the headline price is of, when the page holds several
+                  comparisons: "desde 3.99 €/kg" for strawberries is the
+                  price of frozen ones. */}
               {t.comparisons > 1 && (
                 <span className={styles.qualifier}>
                   {" "}
-                  {t.mainTitle !== t.label ? t.mainTitle.toLowerCase() : ""}
-                  {t.mainTitle !== t.label ? " · " : ""}
+                  {t.mainTitle !== t.label && `${qualifierOf(t)} · `}
                   {t.comparisons} comparações
                 </span>
               )}

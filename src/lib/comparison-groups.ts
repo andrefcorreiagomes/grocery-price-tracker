@@ -47,6 +47,11 @@ export interface ComparisonGroup {
   unit: MeasureUnit;
   /** "Peito", "Peito · Congelado", "Outros", or the kind's own name */
   title: string;
+  /**
+   * the products with a size in this unit. A kind sold both ways ("Maionese")
+   * has a group per unit, and until 28 December 2026 each counted every product,
+   * so the page's numbers added up to twice what it holds
+   */
   products: number;
   cheapest: Map<string, Cell>;
   ownBrand: Map<string, Cell>;
@@ -148,7 +153,7 @@ export function comparisonGroups(kind: string, rows: TreeProduct[]): ComparisonG
         labels: b.labels,
         unit,
         title: title(kind, b.subKind, b.labels),
-        products: b.rows.length,
+        products: b.rows.filter((r) => r.unit === unit && r.packageSize !== null).length,
         cheapest,
         ownBrand,
         winners: cheapestStores(cheapest),
@@ -242,4 +247,21 @@ export function mainGroup(groups: ComparisonGroup[]): ComparisonGroup | null {
       a.labels.length - b.labels.length ||
       b.products - a.products
   )[0];
+}
+
+/**
+ * The comparison the food list shows for a kind, under the word "desde": the one
+ * with the lowest price, in the unit of the kind's main comparison (a price per
+ * litre and one per kilo cannot be ranked); the main one when it ties. Until 28
+ * December 2026 the list showed the main one always, and for 57 of the 152 kinds
+ * with several comparisons "desde" was not the lowest: strawberries "from 9.97"
+ * with frozen ones at 3.99 on the same page.
+ */
+export function lowestGroup(groups: ComparisonGroup[]): ComparisonGroup | null {
+  const main = mainGroup(groups);
+  if (!main) return null;
+  const cents = (g: ComparisonGroup) => (g.cheapestPrice === null ? Infinity : Math.round(g.cheapestPrice * 100));
+  return shownGroups(groups)
+    .filter((g) => g.unit === main.unit)
+    .reduce((best, g) => (cents(g) < cents(best) ? g : best), main);
 }

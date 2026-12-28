@@ -14,7 +14,7 @@ function check(label: string, ok: boolean, detail = "") {
 
 const price = (unitPrice: number): CabazCell => ({ kind: "price", unitPrice, productName: "p", promotion: null });
 const notSold: CabazCell = { kind: "not-stocked" };
-const noSize: CabazCell = { kind: "no-size", productName: "sem peso" };
+const noSize: CabazCell = { kind: "no-size", productName: "sem peso", reason: "no-size" };
 const line = (id: string, cells: CabazCell[]): CabazProduct => ({ id, name: id, unit: "kg", cells });
 
 const MILK = line("leite", [price(0.89), price(0.85), price(0.95)]);
@@ -55,6 +55,8 @@ export function verifyBasket(): number {
   const eggs = buildCabaz(ALL, [{ productId: "ovos", quantity: 1 }]);
   check("\"sells it without a size\" and \"does not sell it\" stay different facts",
     eggs.exclusions[0]?.blockers.map((b) => b.kind).join() === "no-size,not-stocked");
+  const inDoubt = buildCabaz([line("coco", [price(6), { kind: "no-size", productName: "coco", reason: "in-doubt" }, price(5)])], [{ productId: "coco", quantity: 1 }]);
+  check("a weight that cannot be compared is not called a missing weight", inDoubt.exclusions[0]?.blockers.map((b) => b.kind).join() === "not-comparable");
   check("with nothing comparable, the totals are empty rather than zero", eggs.totals.every((t) => t === null) && eggs.cheapestStores.length === 0);
 
   const zero = buildCabaz(ALL, [{ productId: "leite", quantity: 1 }, { productId: "salmao", quantity: 0 }]);

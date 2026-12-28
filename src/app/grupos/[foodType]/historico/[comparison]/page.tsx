@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PriceHistoryChart, { type ChartSeries } from "@/components/PriceHistoryChart";
 import { getComparisonHistory, getFreshness, HISTORY_SINCE, type HistoryPoint } from "@/lib/grupos";
+import { historyRows } from "@/lib/history-rows";
 import { euros } from "@/lib/money";
 import { STORE_LABELS } from "@/lib/stores";
 import type { Store } from "@/lib/stores";
@@ -47,16 +48,10 @@ export default async function HistoryPage({
   const unit = UNIT_LABEL[history.unit];
   const shown = stores.filter((s) => history.days.some((d) => d.stores[s]));
   const series: ChartSeries[] = shown.map((s) => ({ key: s, label: STORE_LABELS[s], color: STORE_COLORS[s] }));
-  const data = history.days.map((d) => {
-    const row: Record<string, string | number> = { date: d.date };
-    for (const s of shown) {
-      const p = d.stores[s];
-      if (p) row[s] = p.unitPrice;
-    }
-    return row;
-  });
+  const data = historyRows(history.days, shown);
 
-  // Each store's first and latest point, for the summary under the chart.
+  // Each store's first and latest point, for the summary under the chart, and
+  // what it says today: a store with nothing for sale has no price "now".
   const ends = shown.map((s) => {
     const points = history.days.filter((d) => d.stores[s]);
     const first = points[0];
@@ -66,6 +61,8 @@ export default async function HistoryPage({
       firstDate: first.date,
       first: first.stores[s] as HistoryPoint,
       last: last.stores[s] as HistoryPoint,
+      lastDate: last.date,
+      now: history.now[s],
     };
   });
 
@@ -117,13 +114,27 @@ export default async function HistoryPage({
                     <span className={styles.price}>{euros(e.first.unitPrice)} €</span>
                     <div className={styles.product}>{shownDate(e.firstDate).slice(0, 5)}</div>
                   </td>
-                  <td title={e.last.productName}>
-                    <span className={styles.price}>{euros(e.last.unitPrice)} €</span>
-                    <div className={styles.product}>{e.last.productName}</div>
-                  </td>
-                  <td className={`${styles.price} ${pct < 0 ? styles.down : pct > 0 ? styles.up : ""}`}>
-                    {pct === 0 ? "igual" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`}
-                  </td>
+                  {typeof e.now === "object" ? (
+                    <>
+                      <td title={e.last.productName}>
+                        <span className={styles.price}>{euros(e.last.unitPrice)} €</span>
+                        <div className={styles.product}>{e.last.productName}</div>
+                      </td>
+                      <td className={`${styles.price} ${pct < 0 ? styles.down : pct > 0 ? styles.up : ""}`}>
+                        {pct === 0 ? "igual" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`}
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td title={e.last.productName}>
+                        {e.now === "no-size" ? "Não comparável" : "Indisponível"}
+                        <div className={styles.product}>
+                          último preço: {euros(e.last.unitPrice)} €, em {shownDate(e.lastDate).slice(0, 5)}
+                        </div>
+                      </td>
+                      <td>—</td>
+                    </>
+                  )}
                 </tr>
               );
             })}
@@ -133,7 +144,8 @@ export default async function HistoryPage({
 
       <p className={styles.note}>
         Cada ponto é um dia em que o preço mais baixo de uma loja mudou, ou em que a
-        sua série começa; entre pontos, manteve-se. O produto mais barato pode mudar
+        sua série começa; entre pontos, manteve-se. Onde a linha se interrompe, a loja
+        não tinha nenhum destes produtos à venda. O produto mais barato pode mudar
         de um ponto para o outro; o de agora aparece na tabela. Antes de{" "}
         {shownDate(HISTORY_SINCE)} alguns preços ao quilo estavam mal calculados, por
         isso a série começa nesse dia.
