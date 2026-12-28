@@ -6,11 +6,15 @@ import { STORE_LIST, storeCountWord } from "../lib/stores";
 import { lisbonDate, lisbonDayMonth } from "../lib/dates";
 import { LOG_KEEP_DAYS, logsToPrune } from "./log-retention";
 import { MAX_CHARS, failedChecks } from "./check-log";
-import { mkdtempSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, mkdtempSync, existsSync, openSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { judgeRobots, looksLikeRobots } from "./robots-copies";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaClient } from "../generated/prisma/client";
 import { backupPlan, weekOf } from "./backup-keeping";
+import { writeBackup } from "./backup-writing";
+import { diskVerdict, freeDiskGb } from "./disk-space";
 import { isPriceAlarm, largeChanges } from "./check-prices";
 import { newProblems } from "./validate-comparisons";
 
@@ -171,6 +175,7 @@ export async function verifyReports(): Promise<number> {
 
   verifyRobotsHeld();
   verifyBackupsKept();
+  await verifyBackupsRead();
   verifyPriceJumps();
   verifyOddKindsMemory();
 
@@ -223,6 +228,65 @@ function verifyBackupsKept() {
   check("the weeks are the last 8, each once", new Set(weekly).size === 8 && weekly.sort().at(-1) === "weekly-2026-12-07.db", weekly.join());
   check("a week begins on Monday", weekOf("2026-12-24") === "2026-12-21" && weekOf("2026-12-21") === "2026-12-21" && weekOf("2026-12-27") === "2026-12-21");
   check("a file that is not one of ours is never removed", backupPlan(["before-repair.db", ...files], "nightly-2026-12-10-00-05.db").remove.every((f) => f !== "before-repair.db"));
+}
+
+/** A backup counts only once it was opened and read, and until then nothing older goes (28 December 2026). */
+async function verifyBackupsRead() {
+  console.log("\n  backups: opened and read before an older one is removed");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "zzrep-backups-"));
+  const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: `file:${path.join(dir, "live.db")}` }) });
+  try {
+    await db.$executeRawUnsafe("CREATE TABLE prices (id INTEGER PRIMARY KEY, note TEXT)");
+    await db.$executeRawUnsafe("INSERT INTO prices (note) WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 5000) SELECT 'a price ' || i FROM n");
+    const kept = path.join(dir, "backups");
+    for (let d = 1; d <= 8; d++) await writeBackup(db, kept, `nightly-2026-12-0${d}-00-05.db`);
+    const nights = () => readdirSync(kept).filter((f) => f.startsWith("nightly-")).sort();
+    check("good copies: kept, and only the last 7", nights().length === 7 && nights()[0] === "nightly-2026-12-02-00-05.db" && !existsSync(path.join(kept, "being-written.db")));
+
+    const before = readdirSync(kept).sort().join();
+    const copy = (live: PrismaClient, file: string) => live.$executeRawUnsafe(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+    const refused = async (spoil: (file: string) => Promise<void>) => {
+      try {
+        await writeBackup(db, kept, "nightly-2026-12-09-00-05.db", async (live, file) => {
+          await copy(live as PrismaClient, file);
+          await spoil(file);
+        });
+        return "accepted";
+      } catch (e) {
+        return (e as Error).message;
+      }
+    };
+    const answers = {
+      damaged: await refused(async (file) => {
+        const f = openSync(file, "r+");
+        const middle = Math.floor(statSync(file).size / 2);
+        writeSync(f, Buffer.alloc(8192, 0x5a), 0, 8192, middle);
+        closeSync(f);
+      }),
+      "not a database": await refused(async (file) => writeFileSync(file, "not a database, only words ".repeat(400))),
+      "rows missing": await refused(async (file) => {
+        const c = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: `file:${file}` }) });
+        await c.$executeRawUnsafe("DELETE FROM prices WHERE id = 5000");
+        await c.$disconnect();
+      }),
+      "never written": await refused(async (file) => rmSync(file)),
+      "disk full": await refused(async () => {
+        throw new Error("database or disk is full");
+      }),
+    };
+    for (const [what, answer] of Object.entries(answers)) check(`refused: ${what}`, answer.startsWith("tonight's backup is NOT good") && !/[\n|]/.test(answer), answer);
+    const after = readdirSync(kept).filter((f) => f !== "not-good.db").sort().join();
+    check("no older backup was removed, and the bad one never gets a night's name", after === before, after);
+    await writeBackup(db, kept, "nightly-2026-12-10-00-05.db");
+    check("the next good one is kept as usual", nights().length === 7 && nights().at(-1) === "nightly-2026-12-10-00-05.db");
+  } finally {
+    await db.$disconnect();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  check("little free disk is reported, enough is not, and an unknown amount never stops the night",
+    !diskVerdict(9.9).ok && diskVerdict(10).ok && !diskVerdict(null).ok && freeDiskGb(path.join(os.tmpdir(), "zzrep-no-such-folder")) === null);
+  check("the free disk of this machine can be read", (freeDiskGb(".") ?? 0) > 0);
 }
 
 /** Prices that double or halve (assumption 8.4). */

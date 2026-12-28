@@ -10,7 +10,8 @@ import { LOG_KEEP_DAYS, pruneLogs } from "./log-retention";
 import { takeLock } from "./run-lock";
 import { failedChecks } from "./check-log";
 import { judgeRobots } from "./robots-copies";
-import { keepBackups } from "./backup-keeping";
+import { writeBackup } from "./backup-writing";
+import { diskVerdict, freeDiskGb } from "./disk-space";
 
 /**
  * The whole night in one command: the three crawls, then everything that
@@ -43,8 +44,9 @@ import { keepBackups } from "./backup-keeping";
  *      comparison check
  *      and check:saves: every product a crawl saw was saved, and every product
  *      on sale was seen or looked at; last, Auchan's risen prices read again
- *   5. a consistent backup of the database into backups/, keeping the last 7
- *      nights and one a week for 8 weeks (backup-keeping.ts)
+ *   5. a consistent backup of the database into backups/, opened and read before
+ *      any older one is removed (backup-writing.ts), keeping the last 7 nights and
+ *      one a week for 8 weeks (backup-keeping.ts)
  *   6. logs/nightly-<date>/summary.md, plus each step's full output beside it
  *
  * Exits non-zero when any step failed, so a scheduler can tell.
@@ -172,14 +174,6 @@ function codeVersion(): string {
   }
 }
 
-async function backup(): Promise<string> {
-  mkdirSync("backups", { recursive: true });
-  const target = path.join("backups", `nightly-${day}.db`);
-  // SQLite writes a consistent, compacted copy itself, even if something else were reading.
-  await prisma.$executeRawUnsafe(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
-  return `${target} (${keepBackups("backups", path.basename(target))})`;
-}
-
 async function main() {
   const steps: StepResult[] = [];
   const host = os.hostname();
@@ -208,6 +202,7 @@ async function main() {
   takeLock(`npm run nightly (${day})`);
   mkdirSync(dir, { recursive: true });
   const started = Date.now();
+  steps.push({ name: "disk space", minutes: 0, ...diskVerdict(freeDiskGb(".")) });
 
   // 2. robots.txt ----------------------------------------------------------
   const toCrawl: typeof STORES = [];
@@ -301,7 +296,7 @@ async function main() {
 
   // 5. backup --------------------------------------------------------------
   try {
-    steps.push({ name: "backup", ok: true, minutes: 0, note: await backup() });
+    steps.push({ name: "backup", ok: true, minutes: 0, note: await writeBackup(prisma, "backups", `nightly-${day}.db`) });
   } catch (e) {
     steps.push({ name: "backup", ok: false, minutes: 0, note: (e as Error).message });
   }
