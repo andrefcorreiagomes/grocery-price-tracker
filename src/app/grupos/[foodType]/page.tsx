@@ -1,15 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   comparisonSlug,
-  getFoodTypePage,
-  getFreshness,
   MAX_NAMED_GROUPS,
   type FoodTypePage as FoodPage,
   type NamedGroups,
 } from "@/lib/grupos";
 import { showsOwnBrandRow, type ComparisonGroup } from "@/lib/comparison-groups";
-import { STORE_LABELS, storeCountWord, type Store } from "@/lib/stores";
+import { foodPage, freshness as collected } from "@/lib/page-data";
+import { inStores, STORE_LABELS, storeCountWord, type Store } from "@/lib/stores";
 import { shownStores } from "@/lib/hidden-stores";
 import { noPriceReason, type Cell, type ComparableProduct, type NoPriceReason } from "@/lib/comparison";
 import { euros } from "@/lib/money";
@@ -19,7 +19,25 @@ import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 import ReportError from "@/components/ReportError";
 
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ foodType: string }> };
+
+async function pageOf(params: Props["params"], stores: Store[]) {
+  return foodPage(decodeURIComponent((await params).foodType), stores);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const stores = shownStores();
+  const page = await pageOf(params, stores);
+  if (!page) return {};
+  return {
+    title: `${page.label}: comparar preços`,
+    description: `${page.label}: o produto mais barato ${inStores(stores)}, comparado ao quilo, ao litro ou à unidade.`,
+  };
+}
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "un" };
 
@@ -88,6 +106,8 @@ function StoreCell({ cell, unit, best }: { cell: Cell; unit: string; best: boole
       <span className={styles.figure}>
         {euros(cell.unitPrice)} €<span className={styles.per}>/{UNIT_LABEL[unit]}</span>
       </span>
+      {/* In words too: a darker frame alone says nothing to who cannot see it. */}
+      {best && <span className={styles.bestWord}>preço mais baixo</span>}
       {/* The product is NAMED on purpose: a number alone cannot tell you that
           the cheapest "queijo" is a children's dessert. */}
       <span className={styles.product}>{cell.product.name}</span>
@@ -334,17 +354,9 @@ function GroupBlockWithAnyForm({ g, page, stores }: { g: ComparisonGroup; page: 
   );
 }
 
-export default async function FoodTypePage({
-  params,
-}: {
-  params: Promise<{ foodType: string }>;
-}) {
-  const { foodType } = await params;
+export default async function FoodTypePage({ params }: Props) {
   const stores = shownStores();
-  const [page, freshness] = await Promise.all([
-    getFoodTypePage(decodeURIComponent(foodType), stores),
-    getFreshness(stores),
-  ]);
+  const [page, freshness] = await Promise.all([pageOf(params, stores), collected(stores)]);
   if (!page) notFound();
 
   return (

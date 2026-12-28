@@ -14,7 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Poupa Fácil - preços de supermercado comparados",
+  // Each page gives its own title; the start page and any without one get the first.
+  title: { default: "Poupa Fácil - preços de supermercado comparados", template: "%s — Poupa Fácil" },
   // Names no store: this text is fixed when the site is built, while the stores
   // shown can change (src/lib/hidden-stores.ts).
   description: "Preços de supermercados portugueses, recolhidos todos os dias e comparados ao quilo e ao litro.",

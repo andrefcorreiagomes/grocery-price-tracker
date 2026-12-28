@@ -68,7 +68,7 @@
   font-size: 0.82rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 @media (max-width: 600px) {

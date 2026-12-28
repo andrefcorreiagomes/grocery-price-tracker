@@ -25,7 +25,7 @@
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 /* Pins the product name while the store columns scroll under it. The explicit
@@ -39,7 +39,7 @@
 
 .unit {
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .excludedRow {
@@ -55,11 +55,13 @@
  * Quantity 0. Deliberately a different treatment from .excludedRow: that one
  * means "the data cannot compare this", this one means "you chose not to buy
  * it". Same-looking rows would blur the distinction the feature is built on, so
- * this fades rather than tints - the prices stay legible, the row reads as
+ * this greys rather than tints - the prices stay legible, the row reads as
  * switched off.
  */
-.uncountedRow {
-  opacity: 0.45;
+.uncountedRow,
+.uncountedRow .lowest {
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
+  font-weight: 400;
 }
 
 .missing {
@@ -77,7 +79,7 @@
 .lacks {
   font-size: 0.72rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   max-width: 10rem;
   white-space: nowrap;
   overflow: hidden;
@@ -88,7 +90,7 @@
 .productName {
   font-size: 0.72rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   max-width: 10rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -116,12 +118,12 @@
 .promoDetail {
   font-weight: 400;
   letter-spacing: 0;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .noSize {
   font-size: 0.8rem;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .stepper {
@@ -165,7 +167,7 @@
   font-size: 0.8rem;
   text-decoration: underline;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--foreground) 50%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   cursor: pointer;
   padding: 0.2rem;
 }
@@ -204,6 +206,12 @@
   color: var(--cabaz-cheapest);
 }
 
+.lowestWord {
+  margin: 0.1rem 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
 .cheapestTotal {
   font-weight: 700;
   color: var(--cabaz-cheapest);
@@ -236,7 +244,7 @@
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   margin-bottom: 0.6rem;
 }
 
@@ -250,7 +258,7 @@
 }
 
 .empty {
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -337,7 +345,7 @@
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: color-mix(in srgb, var(--foreground) 55%, transparent);
+    color: color-mix(in srgb, var(--foreground) 65%, transparent);
   }
 
   .productName {

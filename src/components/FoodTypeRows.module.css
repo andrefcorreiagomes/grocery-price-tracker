@@ -31,7 +31,7 @@
 
 .qualifier {
   font-weight: 400;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .price {
@@ -46,7 +46,7 @@
 }
 
 .per {
-  color: color-mix(in srgb, var(--foreground) 50%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .winner {

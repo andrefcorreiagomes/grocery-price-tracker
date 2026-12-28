@@ -23,7 +23,7 @@
 
 .count {
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -51,5 +51,5 @@
   font-size: 0.8rem;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }

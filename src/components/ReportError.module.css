@@ -6,7 +6,7 @@
 .report summary {
   cursor: pointer;
   width: fit-content;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -56,7 +56,7 @@
 
 .hint {
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .form button {

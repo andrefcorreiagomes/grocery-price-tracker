@@ -61,6 +61,8 @@ function Cell({ cell, quantity, isLowest, store }: {
   return (
     <td className={isLowest ? `${styles.storeCell} ${styles.lowest}` : styles.storeCell} data-store={store}>
       {formatEuros(cell.unitPrice * shown)}
+      {/* In words too: green alone says nothing to who cannot tell it apart. */}
+      {isLowest && <div className={styles.lowestWord}>preço mais baixo</div>}
       {/* Named, as on the food pages: a price alone cannot say which product
           of the comparison it is. */}
       <div className={styles.productName} title={cell.productName}>
@@ -189,6 +191,7 @@ export default function CabazTable({
                     data-store={STORE_LABELS[store]}
                   >
                     {total === null ? "—" : formatEuros(total)}
+                    {isCheapest && <div className={styles.lowestWord}>total mais baixo</div>}
                   </td>
                 );
               })}

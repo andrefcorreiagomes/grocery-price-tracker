@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { getComparableFoodTypes } from "@/lib/grupos";
+import { foodList } from "@/lib/page-data";
 import { shownStores } from "@/lib/hidden-stores";
 import { inStores, storeCountWord } from "@/lib/stores";
 import styles from "./page.module.css";
 
-// Always read the latest prices from the database rather than a build-time snapshot.
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const stores = shownStores();
-  const entries = await getComparableFoodTypes(stores);
+  const entries = await foodList(stores);
   // Counted, not written in: the number changes whenever a kind of food is
   // added or set aside.
   const foodCount = new Set(entries.map((e) => e.id)).size;

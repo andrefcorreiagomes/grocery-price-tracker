@@ -11,7 +11,8 @@ import styles from "./page.module.css";
  * name or email (his rule: his personal address never appears in public).
  */
 export const metadata: Metadata = {
-  title: "Como comparamos — Poupa Fácil",
+  title: "Como comparamos",
+  description: "De onde vêm os preços, de que zona são e como são comparados.",
 };
 
 // The stores shown can change (src/lib/hidden-stores.ts), so this page is made

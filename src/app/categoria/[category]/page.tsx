@@ -1,31 +1,44 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FoodTypeRows from "@/components/FoodTypeRows";
-import { getComparableFoodTypes, getFreshness } from "@/lib/grupos";
+import { foodList, freshness as collected } from "@/lib/page-data";
 import { categoryById } from "@/lib/food-tree";
 import { shownStores } from "@/lib/hidden-stores";
+import { inStores } from "@/lib/stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
-// Always read the latest prices from the database rather than a build-time snapshot.
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ category: string }> };
+
+async function categoryOf(params: Props["params"]) {
+  return categoryById(decodeURIComponent((await params).category));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const category = await categoryOf(params);
+  if (!category) return {};
+  return {
+    title: `${category.label}: comparar preços`,
+    description: `${category.label}: o preço mais baixo de cada alimento ${inStores(shownStores())}.`,
+  };
+}
 
 /**
  * One category of the food tree (data/food-tree.ts): its kinds of food, each
  * with the cheapest price and chain of its main comparison - the same rows as
  * the full list on /grupos, one category at a time.
  */
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ category: string }>;
-}) {
-  const { category: id } = await params;
-  const category = categoryById(decodeURIComponent(id));
+export default async function CategoryPage({ params }: Props) {
+  const category = await categoryOf(params);
   if (!category) notFound();
 
   const stores = shownStores();
-  const [entries, freshness] = await Promise.all([getComparableFoodTypes(stores), getFreshness(stores)]);
+  const [entries, freshness] = await Promise.all([foodList(stores), collected(stores)]);
   const rows = entries.filter((e) => e.categoryId === category.id);
 
   return (

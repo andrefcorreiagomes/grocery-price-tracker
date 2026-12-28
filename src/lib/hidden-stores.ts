@@ -13,8 +13,9 @@ import { isStore, STORE_ORDER, type Store } from "./stores";
  * Only what visitors see changes. The nightly collection goes on and the
  * database keeps every price, so showing the store again loses nothing.
  *
- * A page kept ready in advance (a cache) would go on showing the store: whoever
- * adds one must empty it here too.
+ * The answers kept in memory for the pages (page-data.ts) are kept apart for each
+ * list of stores, so a page made before the change is never shown after it.
+ * Whoever keeps whole pages somewhere else must empty them here.
  */
 export function hiddenStoresFile(): string {
   return path.resolve(/* turbopackIgnore: true */ process.env.HIDDEN_STORES_FILE ?? "hidden-stores.txt");

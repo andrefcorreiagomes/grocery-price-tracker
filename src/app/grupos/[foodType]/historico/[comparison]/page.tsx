@@ -1,17 +1,37 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PriceHistoryChart, { type ChartSeries } from "@/components/PriceHistoryChart";
-import { getComparisonHistory, getFreshness, HISTORY_SINCE, type HistoryPoint } from "@/lib/grupos";
+import { HISTORY_SINCE, type HistoryPoint } from "@/lib/grupos";
+import { comparisonHistory, freshness as collected } from "@/lib/page-data";
 import { historyRows } from "@/lib/history-rows";
 import { euros } from "@/lib/money";
-import { STORE_LABELS } from "@/lib/stores";
+import { inStores, STORE_LABELS } from "@/lib/stores";
 import type { Store } from "@/lib/stores";
 import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
-// Prices change under us; read them live rather than from a build-time snapshot.
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ foodType: string; comparison: string }> };
+
+async function historyOf(params: Props["params"], stores: Store[]) {
+  const { foodType, comparison } = await params;
+  return comparisonHistory(decodeURIComponent(foodType), decodeURIComponent(comparison), stores);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const stores = shownStores();
+  const history = await historyOf(params, stores);
+  if (!history) return {};
+  return {
+    title: `${history.name}: evolução do preço`,
+    description: `${history.name}: como mudou o preço mais baixo ${inStores(stores)}.`,
+  };
+}
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "un" };
 
@@ -32,17 +52,9 @@ function shownDate(key: string): string {
  * How the cheapest price of one comparison moved at each store since prices
  * became reliable (HISTORY_SINCE). Reached from the comparison on its food page.
  */
-export default async function HistoryPage({
-  params,
-}: {
-  params: Promise<{ foodType: string; comparison: string }>;
-}) {
-  const { foodType, comparison } = await params;
+export default async function HistoryPage({ params }: Props) {
   const stores = shownStores();
-  const [history, freshness] = await Promise.all([
-    getComparisonHistory(decodeURIComponent(foodType), decodeURIComponent(comparison), stores),
-    getFreshness(stores),
-  ]);
+  const [history, freshness] = await Promise.all([historyOf(params, stores), collected(stores)]);
   if (!history) notFound();
 
   const unit = UNIT_LABEL[history.unit];

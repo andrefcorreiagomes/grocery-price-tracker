@@ -15,7 +15,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   margin-bottom: 0.3rem;
 }
 
@@ -54,7 +54,7 @@
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .summary tbody th {
@@ -73,7 +73,7 @@
 
 .product {
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   max-width: 14rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,7 +105,7 @@
   max-width: 62ch;
   font-size: 0.88rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .footer {
@@ -114,7 +114,7 @@
   border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .price {

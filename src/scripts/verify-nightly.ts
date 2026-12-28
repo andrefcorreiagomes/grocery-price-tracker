@@ -30,6 +30,7 @@ import { verifyReports } from "./verify-reports";
 import { verifyBasket } from "./verify-basket";
 import { verifyHiddenStores } from "./verify-hidden-stores";
 import { verifyPages } from "./verify-pages";
+import { verifySite } from "./verify-site";
 import type { SearchHit } from "../scrapers/search/types";
 
 /**
@@ -392,6 +393,9 @@ async function main() {
 
   console.log("\n23. what the pages say agrees with itself");
   failures += await verifyPages();
+
+  console.log("\n24. how the site answers visitors");
+  failures += await verifySite();
 
   console.log(`\n${failures === 0 ? "all checks passed" : `${failures} CHECK(S) FAILED`}`);
   if (failures > 0) process.exitCode = 1;

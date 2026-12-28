@@ -1,15 +1,25 @@
+import type { Metadata } from "next";
 import FoodTypeFilter from "@/components/FoodTypeFilter";
-import { getComparableFoodTypes, getFreshness } from "@/lib/grupos";
+import { foodList, freshness as collected } from "@/lib/page-data";
 import { shownStores } from "@/lib/hidden-stores";
+import { inStores } from "@/lib/stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
-// Prices change under us; read them live rather than from a build-time snapshot.
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
+
+export function generateMetadata(): Metadata {
+  return {
+    title: "Onde é mais barato?",
+    description: `O preço por quilo, por litro ou por unidade de cada alimento ${inStores(shownStores())}.`,
+  };
+}
 
 export default async function GruposPage() {
   const stores = shownStores();
-  const [types, freshness] = await Promise.all([getComparableFoodTypes(stores), getFreshness(stores)]);
+  const [types, freshness] = await Promise.all([foodList(stores), collected(stores)]);
 
   return (
     <main className={styles.main}>

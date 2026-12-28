@@ -16,7 +16,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.9rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .crumb {
@@ -115,12 +115,12 @@
 .productLacks {
   display: block;
   font-size: 0.75rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .productUnit {
   font-size: 0.78rem;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
 }
 
 .results {
@@ -145,7 +145,7 @@
   border: none;
   font: inherit;
   font-size: 0.9rem;
-  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  color: color-mix(in srgb, var(--foreground) 65%, transparent);
   text-decoration: underline;
   cursor: pointer;
   padding: 0;

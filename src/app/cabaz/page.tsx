@@ -2,16 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import CabazBuilder, { type CabazBuilderProduct } from "@/components/CabazBuilder";
 import { parseSelection } from "@/lib/cabaz";
-import { getBasketLines, getFreshness } from "@/lib/grupos";
+import { basketLines, freshness as collected } from "@/lib/page-data";
 import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
-// Always read the latest prices from the database rather than a build-time snapshot.
+// Made at each visit, because the stores shown can change at any moment
+// (hidden-stores.ts); the prices come from memory (page-data.ts).
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "O meu cabaz — Poupa Fácil",
+  title: "O meu cabaz",
   description:
     "Escolha os seus produtos e veja quanto custa o mesmo cabaz em cada supermercado.",
 };
@@ -21,12 +22,12 @@ const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "unidade" };
 export default async function CabazPage({
   searchParams,
 }: {
-  searchParams: Promise<{ itens?: string }>;
+  searchParams: Promise<{ itens?: string | string[] }>;
 }) {
   const { itens } = await searchParams;
   // Read once: the cells of every line and the table's columns follow this list.
   const stores = shownStores();
-  const [lines, freshness] = await Promise.all([getBasketLines(stores), getFreshness(stores)]);
+  const [lines, freshness] = await Promise.all([basketLines(stores), collected(stores)]);
 
   // Every price shown is current: the catalogue drops a product two weeks after
   // its chain last saw it (STALE_AFTER_DAYS), and each chain's date is in the

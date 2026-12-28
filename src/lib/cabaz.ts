@@ -233,7 +233,9 @@ export function droppedItems(
   return { count: gone.length, kinds: [...new Set(kinds)] };
 }
 
-export function parseSelection(raw: string | undefined): SelectedItem[] {
+/** From the address. Given twice ("?itens=a&itens=b") it comes as a list: both count. */
+export function parseSelection(given: string | string[] | undefined): SelectedItem[] {
+  const raw = Array.isArray(given) ? given.join(",") : given;
   if (!raw) return [];
   const seen = new Set<string>();
   const items: SelectedItem[] = [];

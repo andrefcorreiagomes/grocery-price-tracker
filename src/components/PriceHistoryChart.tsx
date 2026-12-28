@@ -31,6 +31,9 @@ interface Props {
   height?: number;
 }
 
+/** Every word of the chart: the lines carry the stores' colours, which are too pale to read as text. */
+const TEXT = "var(--foreground)";
+
 /** "2026-08-06" as a timestamp at UTC midnight - only ever formatted back as a day, never as a time. */
 function timeOf(key: string): number {
   const [y, m, d] = key.split("-").map(Number);
@@ -90,21 +93,26 @@ export default function PriceHistoryChart({ data, series, unitLabel, height = 36
           scale="time"
           domain={["dataMin", "dataMax"]}
           fontSize={12}
+          tick={{ fill: TEXT }}
           tickFormatter={formatDay}
         />
         <YAxis
           fontSize={12}
+          tick={{ fill: TEXT }}
           width={64}
           tickFormatter={(v) => `${euros(Number(v))}€`}
           domain={axis ? axis.domain : ["auto", "auto"]}
           ticks={axis?.ticks}
         />
         <Tooltip
+          // The page's own colours: the chart's white box hid the light text of dark mode.
+          contentStyle={{ background: "var(--background)", color: TEXT }}
+          itemStyle={{ color: TEXT }}
           formatter={(value) => `${euros(Number(value))}${suffix}`}
           labelFormatter={(label) => formatDay(Number(label))}
         />
         {/* In the order given (the site's store order), not alphabetical. */}
-        <Legend itemSorter={null} />
+        <Legend itemSorter={null} formatter={(name) => <span style={{ color: TEXT }}>{name}</span>} />
         {series.map((s) => (
           <Line
             key={s.key}
