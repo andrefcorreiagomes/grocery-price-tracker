@@ -98,7 +98,7 @@ function labelsOfRow(p: TreeProduct): string[] {
     .sort((a, b) => (LABEL_ORDER.get(a) ?? 99) - (LABEL_ORDER.get(b) ?? 99));
 }
 
-function title(kind: string, subKind: string | null, labels: string[]): string {
+export function comparisonTitle(kind: string, subKind: string | null, labels: string[]): string {
   const subs = SUB_KINDS[kind];
   const head = subKind
     ? subs?.find((s) => s.id === subKind)?.label ?? subKind
@@ -152,7 +152,7 @@ export function comparisonGroups(kind: string, rows: TreeProduct[]): ComparisonG
         subKind: b.subKind,
         labels: b.labels,
         unit,
-        title: title(kind, b.subKind, b.labels),
+        title: comparisonTitle(kind, b.subKind, b.labels),
         products: b.rows.filter((r) => r.unit === unit && r.packageSize !== null).length,
         cheapest,
         ownBrand,

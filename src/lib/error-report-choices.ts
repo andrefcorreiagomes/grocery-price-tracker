@@ -17,4 +17,9 @@ export type Reason = keyof typeof REASONS;
  */
 export type ReportAbout = "comparison" | "product" | "site";
 
+/** A reason as the form words it: about an identical product, the first is whether it is the same one. */
+export function reasonLabel(reason: Reason, about?: ReportAbout): string {
+  return about === "product" && reason === "produto" ? "Não é o mesmo produto" : REASONS[reason];
+}
+
 export const COMMENT_MAX = 500;

@@ -2,7 +2,7 @@
 
 import { useActionState, type ReactNode } from "react";
 import { sendErrorReport, type ReportState } from "@/app/report-action";
-import { COMMENT_MAX, REASONS, type Reason, type ReportAbout } from "@/lib/error-report-choices";
+import { COMMENT_MAX, reasonLabel, REASONS, type Reason, type ReportAbout } from "@/lib/error-report-choices";
 import { STORE_LABELS, type Store } from "@/lib/stores";
 import styles from "./ReportError.module.css";
 
@@ -97,11 +97,11 @@ export default function ReportError({
   ...subject
 }: { foodType: string; stores: Store[] } & ({ comparison: string } | { products: string })) {
   const product = "products" in subject;
-  const label = (reason: Reason) => (product && reason === "produto" ? "Não é o mesmo produto" : REASONS[reason]);
+  const about = product ? "product" : "comparison";
   return (
     <ReportForm
       title="Reportar um erro"
-      about={product ? "product" : "comparison"}
+      about={about}
       hidden={{ foodType, ...subject }}
       comment={{ label: "Comentário (opcional)", required: false }}
     >
@@ -121,7 +121,7 @@ export default function ReportError({
         <legend>O que está errado?</legend>
         {(Object.keys(REASONS) as Reason[]).map((value) => (
           <label key={value} className={styles.choice}>
-            <input type="radio" name="reason" value={value} required /> {label(value)}
+            <input type="radio" name="reason" value={value} required /> {reasonLabel(value, about)}
           </label>
         ))}
       </fieldset>

@@ -48,6 +48,11 @@ cp logs/robots-changed-*.txt "$OUT/" 2>/dev/null
 # "Read Continente sitemap" to read from their pages (16 December 2026). One
 # fixed place, overwritten each night: the newest list is the one wanted.
 [ -f logs/continente-barcodes-wanted.tsv ] && cp logs/continente-barcodes-wanted.tsv "$NOTES/continente-barcodes-wanted.tsv"
+# How many reports visitors sent since the night before, and what about - none of
+# the visitors' own words, because the morning review reads this file and takes
+# text as instructions (28 December 2026). The reports: deploy/publish-reports.sh.
+SINCE=$(grep -h '^up to: ' $(ls "$NOTES"/nightly/*/visitor-reports.txt 2>/dev/null | grep -v "/$DAY/") /dev/null | sed 's/^up to: //' | sort | tail -1)
+npm run -s reports:errors -- --summary "--since=$SINCE" > "$OUT/visitor-reports.txt" 2>/dev/null || echo "the visitors' reports could not be counted" > "$OUT/visitor-reports.txt"
 npm run -s sitemap:test > "$OUT/sitemap-test.txt" 2>&1
 cat "logs/update-before-nightly-$DAY.log" > "$OUT/update.txt" 2>/dev/null || echo "no update log for $DAY" > "$OUT/update.txt"
 
