@@ -37,7 +37,13 @@ import { LIST_BRANCH } from "../scrapers/crawl/continente-published-list";
 
 export const BARCODE_FILE = "continente-barcodes.tsv";
 export const WANTED_FILE = "logs/continente-barcodes-wanted.tsv";
-export const WANTED_LIMIT = 50;
+/**
+ * As many as the home computer reads in a run ($MaxPages in
+ * deploy/read-continente-sitemap.ps1). 50 until 28 December 2026: the server was
+ * finding about 100 foods a night with no barcode, and the wait grew from 115 to
+ * 401 in four days.
+ */
+export const WANTED_LIMIT = 200;
 export const RETRY_DAYS = 30;
 
 export interface ReadBarcode {

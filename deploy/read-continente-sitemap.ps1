@@ -26,8 +26,10 @@ What it does, in order (about 7 requests to Continente, 1.5 s apart):
   5. (from 16 December 2026, the owner's decision) reads, from the owner's
      private notes on GitHub, the list of Continente products the server holds
      with no barcode - the AI connection gives none - opens each one's page
-     (at most 50, 1.5 s apart, a few a day in practice) and publishes the
-     barcodes it carries beside the list, in continente-barcodes.tsv.
+     (at most 200, 1.5 s apart: about 8 minutes) and publishes the barcodes
+     it carries beside the list, in continente-barcodes.tsv. The list of step
+     4 is published before this starts, so closing the window here loses only
+     this run's barcodes.
 
 It never reads a price.
 
@@ -49,7 +51,7 @@ param(
   # For tests only: a local list instead of the server's.
   [string]$WantedFile = '',
   # Product pages read for barcodes per run, at most.
-  [int]$MaxPages = 50
+  [int]$MaxPages = 200
 )
 
 $ErrorActionPreference = 'Stop'
@@ -192,16 +194,25 @@ function Read-Barcodes([string]$file) {
   }
   if ($wanted.Count -eq 0) { Write-Host '  none wanted'; return '' }
   if ($wanted.Count -gt $MaxPages) { $wanted = $wanted[0..($MaxPages - 1)] }
-  Write-Host ("  {0} product page(s) to read, {1:N1} s apart" -f $wanted.Count, ($Pause / 1000))
+  Write-Host ("  {0} product page(s) to read, {1:N1} s apart: about {2:N0} minute(s). Leave this window open." -f $wanted.Count, ($Pause / 1000), [Math]::Ceiling($wanted.Count * 2.4 / 60))
 
   $page = [IO.Path]::GetTempFileName()
   $found = 0; $none = 0; $skipped = 0; $lines = @()
+  $done = 0; $failedInARow = 0
   $today = Get-Date -Format 'yyyy-MM-dd'
   foreach ($w in $wanted) {
+    if ($done -gt 0 -and $done % 25 -eq 0) { Write-Host ("  {0} of {1} pages" -f $done, $wanted.Count) }
+    $done++
+    # Each failure can take a minute: with the connection down, 200 would take hours.
+    if ($failedInARow -ge 5) {
+      Write-Host '  5 pages in a row could not be reached - pages stopped.' -ForegroundColor Yellow
+      break
+    }
     Start-Sleep -Milliseconds $Pause
     $script:requests++
     $answer = & "$env:SystemRoot\System32\curl.exe" -s -S --compressed --max-time 60 -A $Agent -o $page -w '%{http_code} %{redirect_url}' $w[1]
-    if ($LASTEXITCODE -ne 0) { $skipped++; continue }
+    if ($LASTEXITCODE -ne 0) { $skipped++; $failedInARow++; continue }
+    $failedInARow = 0
     $code, $moved = "$answer" -split ' ', 2
     # A product whose address changed answers 301 with its new one; followed
     # once, and only to the same product number (Continente's moves change the
@@ -266,6 +277,14 @@ try {
   $utf8 = New-Object System.Text.UTF8Encoding($false)
   [IO.File]::WriteAllText($target, ($header + "`n" + ($sorted -join "`n") + "`n"), $utf8)
   git add $DataFile
+  # Published before the barcodes, which take minutes: a window closed during
+  # them must not cost the server its list.
+  $who = @('-c', 'user.name=Poupa Facil sitemap reader', '-c', 'user.email=andrefcorreiagomes@users.noreply.github.com')
+  git @who commit --quiet -m "Continente sitemap: $($rows.Count) products"
+  git push --quiet origin $Branch
+  if ($LASTEXITCODE -ne 0) { Stop-Here 'GitHub refused the push (signed in?).' }
+  Write-Host ''
+  Write-Host ("  the list is published: {0:N0} products" -f $rows.Count)
 
   # 4. Barcodes (the owner's decision, 16 December 2026): the server lists the
   # Continente products it holds with no barcode - its AI connection gives none
@@ -275,10 +294,16 @@ try {
   # the sitemap list above.
   $barcodeNote = Read-Barcodes (Join-Path $Work $BarcodeFile)
   if (Test-Path (Join-Path $Work $BarcodeFile)) { git add $BarcodeFile }
-
-  git -c user.name='Poupa Facil sitemap reader' -c user.email='andrefcorreiagomes@users.noreply.github.com' commit --quiet -m "Continente sitemap: $($rows.Count) products$barcodeNote"
-  git push --quiet origin $Branch
-  if ($LASTEXITCODE -ne 0) { Stop-Here 'GitHub refused the push (signed in?).' }
+  git diff --cached --quiet
+  if ($LASTEXITCODE -ne 0) {
+    git @who commit --quiet -m "Continente barcodes: $($barcodeNote.TrimStart(', '))"
+    git push --quiet origin $Branch
+    if ($LASTEXITCODE -ne 0) {
+      Write-Host ''
+      Write-Host 'The list was published, but GitHub refused the barcodes. The next run sends them.' -ForegroundColor Yellow
+      exit 1
+    }
+  }
 } finally {
   Pop-Location
 }
