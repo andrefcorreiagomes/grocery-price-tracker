@@ -263,16 +263,26 @@ function GroupBlock({
   );
 }
 
+/** The products behind an identical product's prices, "CONTINENTE:123 AUCHAN:456", for its error report. */
+function productsOf(cells: Map<string, Cell>): string {
+  return [...cells.values()]
+    .flatMap((c) => (c.kind === "price" ? [c.product] : c.kind === "no-size" ? [c.example] : []))
+    .map((p) => `${p.store}:${p.storeProductId}`)
+    .join(" ");
+}
+
 /** "This exact thing I buy - where is it cheaper?" - the confirmed identical products. */
 function NamedBlock({
   named,
   unit,
   showUnit,
+  kindId,
   stores,
 }: {
   named: NamedGroups;
   unit: string;
   showUnit: boolean;
+  kindId: string;
   stores: Store[];
 }) {
   if (named.found === 0) return null;
@@ -301,6 +311,7 @@ function NamedBlock({
               </div>
             ))}
           </div>
+          <ReportError foodType={kindId} products={productsOf(g.cells)} stores={stores} />
         </div>
       ))}
       {named.comparable === 0 && (
@@ -406,7 +417,7 @@ export default async function FoodTypePage({ params }: Props) {
       )}
 
       {page.named.map((n) => (
-        <NamedBlock key={n.unit} named={n.groups} unit={n.unit} showUnit={page.named.length > 1} stores={stores} />
+        <NamedBlock key={n.unit} named={n.groups} unit={n.unit} showUnit={page.named.length > 1} kindId={page.id} stores={stores} />
       ))}
 
       {/* Per chain, not one date: they genuinely differ, and comparing a price

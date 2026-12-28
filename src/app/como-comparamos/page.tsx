@@ -149,7 +149,9 @@ export default function ComoComparamos() {
       <section>
         <h2>Encontrou um erro?</h2>
         <p>
-          Em cada comparação há uma ligação «Reportar um erro». Não pedimos nome nem email. Cada aviso é lido e,
+          Em cada comparação, e em cada produto igual em várias cadeias, há uma ligação «Reportar um erro». Para
+          qualquer outro problema, use «Reportar um problema», no fundo de todas as páginas. Não pedimos nome nem
+          email. Cada aviso é lido e,
           se houver um erro, é corrigido.
         </p>
       </section>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import ReportProblem from "@/components/ReportProblem";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +31,11 @@ export default function RootLayout({
     <html lang="pt-PT" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         {children}
-        {/* On every page: how the prices are collected and compared (4 November 2026). */}
+        {/* On every page: how the prices are collected and compared (4 November
+            2026), and a way to tell us of any problem (28 December 2026). */}
         <footer className="site-footer">
           <Link href="/como-comparamos">Como comparamos</Link>
+          <ReportProblem />
         </footer>
       </body>
     </html>

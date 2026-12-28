@@ -298,7 +298,7 @@ function verifyComparison(): number {
   // "Reportar um erro": everything a visitor sends is untrusted (src/lib/error-reports.ts).
   const reportForm = (fields: Record<string, string>) => {
     const f = new FormData();
-    for (const [k, v] of Object.entries({ foodType: "arroz", comparison: "risotto||kg", store: "AUCHAN", reason: "preco", comment: "", ...fields })) f.set(k, v);
+    for (const [k, v] of Object.entries({ about: "comparison", foodType: "arroz", comparison: "risotto||kg", store: "AUCHAN", reason: "preco", comment: "", ...fields })) f.set(k, v);
     return validateReport(f, new Date(Date.UTC(2026, 10, 4, 12)));
   };
   const accepted = (fields: Record<string, string>) => "report" in reportForm(fields);
@@ -309,6 +309,21 @@ function verifyComparison(): number {
     !accepted({ foodType: "../dev.db" }) && !accepted({ foodType: "" }) && !accepted({ comparison: "x\n{\"fake\":1}" }) && !accepted({ comparison: "<script>" }) && !accepted({ comparison: "a".repeat(161) }));
   check(`a comment over ${COMMENT_MAX} characters is refused, one of exactly ${COMMENT_MAX} is not`,
     !accepted({ comment: "a".repeat(COMMENT_MAX + 1) }) && accepted({ comment: "é".repeat(COMMENT_MAX) }));
+  // One identical product, and the site itself (28 December 2026).
+  const products = "CONTINENTE:7961246 AUCHAN:3599641";
+  const aboutProduct = reportForm({ about: "product", products, reason: "produto" });
+  check("a report on an identical product keeps its number at each store",
+    "report" in aboutProduct && aboutProduct.report.products === products && aboutProduct.report.comparison === "");
+  check("and is refused without two products of stores we know",
+    [undefined, "", "CONTINENTE:1", "LIDL:1 AUCHAN:2", "CONTINENTE:1 AUCHAN:<b>", "CONTINENTE:1\nAUCHAN:2", Array(11).fill("AUCHAN:1").join(" ")]
+      .every((bad) => !accepted({ about: "product", ...(bad === undefined ? {} : { products: bad }) })));
+  const aboutSite = reportForm({ about: "site", page: "/grupos/arroz/historico/risotto~~kg", comment: "O cabaz não soma." });
+  check("a report on the site keeps the page and the words, and nothing about a comparison",
+    "report" in aboutSite && aboutSite.report.page === "/grupos/arroz/historico/risotto~~kg" && aboutSite.report.comment === "O cabaz não soma." && aboutSite.report.foodType === "");
+  check("it must say something", !accepted({ about: "site", page: "/", comment: "" }) && !accepted({ about: "site", page: "/", comment: " \n " }));
+  const oddPages = ["https://example.com/", "/<script>", "/a\nb", "/" + "a".repeat(201)].map((page) => reportForm({ about: "site", page, comment: "x" }));
+  check("a page that is not a plain address is left out", oddPages.every((r) => "report" in r && r.report.page === ""));
+  check("a report about nothing we know is refused", !accepted({ about: "" }) && !accepted({ about: "other" }));
   const cleaned = reportForm({ comment: "  linha 1\r\n\r\n\r\n\r\nlinha​ 2\u0000\u001b[31m‮  " });
   check("a comment keeps its words and line breaks, loses control and invisible characters",
     "report" in cleaned && cleaned.report.comment === "linha 1\n\nlinha 2[31m", "report" in cleaned ? JSON.stringify(cleaned.report.comment) : "refused");

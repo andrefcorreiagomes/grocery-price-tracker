@@ -2,10 +2,12 @@ import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { STORE_ORDER } from "@/lib/stores";
-import { COMMENT_MAX, REASONS, type Reason } from "@/lib/error-report-choices";
+import { COMMENT_MAX, REASONS, type Reason, type ReportAbout } from "@/lib/error-report-choices";
 
 /**
- * "Report an error" on each comparison (the owner's option A, 4 November 2026).
+ * "Report an error" on each comparison (the owner's option A, 4 November 2026),
+ * on each identical product, and "Report a problem" at the foot of every page
+ * (28 December 2026).
  *
  * Everything a visitor sends is untrusted. How each risk is met:
  *
@@ -34,8 +36,16 @@ export const DAILY_LIMIT = 200;
 
 export interface ErrorReport {
   at: string;
+  /** missing in the reports before 28 December 2026, all about a comparison */
+  about?: ReportAbout;
+  /** "" when it is about the site */
   foodType: string;
+  /** "" unless it is about a comparison */
   comparison: string;
+  /** an identical product: its number at each store, "CONTINENTE:123 AUCHAN:456" */
+  products?: string;
+  /** about the site: the page it was sent from, "" when unknown */
+  page?: string;
   /** a store's id, or "" for the comparison as a whole */
   store: string;
   reason: Reason;
@@ -45,6 +55,14 @@ export interface ErrorReport {
 const FOOD_TYPE = /^[a-z0-9-]{1,60}$/;
 // A comparison's key: "subKind|labels|unit" (comparison-groups.ts), plain words.
 const COMPARISON = /^[\p{L}\p{N} _,|.-]{1,160}$/u;
+const PRODUCT = /^([A-Z_]{1,20}):[A-Za-z0-9_-]{1,40}$/;
+const PAGE = /^\/[A-Za-z0-9/~|.%_-]{0,200}$/;
+
+/** "CONTINENTE:123 AUCHAN:456": two to ten products of stores we know. */
+function areProducts(s: string): boolean {
+  const each = s.split(" ");
+  return each.length >= 2 && each.length <= 10 && each.every((p) => (STORE_ORDER as readonly string[]).includes(p.match(PRODUCT)?.[1] ?? ""));
+}
 
 /**
  * A visitor's comment as plain text: Unicode normalised, every control or
@@ -71,17 +89,30 @@ function text(form: FormData, name: string): string | null {
  * Pure (the time is passed in).
  */
 export function validateReport(form: FormData, now: Date): { report: ErrorReport } | { error: string } {
+  const at = now.toISOString();
+  const about = text(form, "about") ?? "";
+  const comment = cleanComment(text(form, "comment") ?? "");
+  if ([...comment].length > COMMENT_MAX) return { error: `O comentário pode ter até ${COMMENT_MAX} caracteres.` };
+
+  if (about === "site") {
+    if (comment === "") return { error: "Escreva o que aconteceu." };
+    // The page only helps us find the problem: an odd one is left out, not refused.
+    const page = text(form, "page") ?? "";
+    return { report: { at, about, foodType: "", comparison: "", page: PAGE.test(page) ? page : "", store: "", reason: "outro", comment } };
+  }
+
   const foodType = text(form, "foodType") ?? "";
   const comparison = text(form, "comparison") ?? "";
+  const products = text(form, "products") ?? "";
   const store = text(form, "store") ?? "";
   const reason = text(form, "reason") ?? "";
-  const rawComment = text(form, "comment") ?? "";
-  if (!FOOD_TYPE.test(foodType) || !COMPARISON.test(comparison)) return { error: "Não foi possível identificar a comparação. Recarregue a página e tente de novo." };
+  const known = about === "product" ? areProducts(products) : about === "comparison" && COMPARISON.test(comparison);
+  if (!FOOD_TYPE.test(foodType) || !known) return { error: "Não foi possível identificar a comparação. Recarregue a página e tente de novo." };
   if (store !== "" && !(STORE_ORDER as readonly string[]).includes(store)) return { error: "Escolha uma das lojas da lista." };
   if (!Object.hasOwn(REASONS, reason)) return { error: "Escolha o que está errado." };
-  const comment = cleanComment(rawComment);
-  if ([...comment].length > COMMENT_MAX) return { error: `O comentário pode ter até ${COMMENT_MAX} caracteres.` };
-  return { report: { at: now.toISOString(), foodType, comparison, store, reason: reason as Reason, comment } };
+  const subject: Pick<ErrorReport, "about" | "foodType" | "comparison" | "products"> =
+    about === "product" ? { about, foodType, comparison: "", products } : { about: "comparison", foodType, comparison };
+  return { report: { at, ...subject, store, reason: reason as Reason, comment } };
 }
 
 /**

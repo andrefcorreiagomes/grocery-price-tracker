@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { ReportLimiter, saveReport, validateReport, visitorKey } from "@/lib/error-reports";
 
 /**
- * The "Reportar um erro" form's server side. Reachable by anyone who can send
+ * The server side of every report form. Reachable by anyone who can send
  * a POST, not only through the form, so everything is checked here
  * (src/lib/error-reports.ts says how each risk is met). It answers with a
  * short message only, never with what was stored.

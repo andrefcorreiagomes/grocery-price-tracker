@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { sendErrorReport, type ReportState } from "@/app/grupos/[foodType]/report-action";
-import { COMMENT_MAX, REASONS } from "@/lib/error-report-choices";
+import { useActionState, type ReactNode } from "react";
+import { sendErrorReport, type ReportState } from "@/app/report-action";
+import { COMMENT_MAX, REASONS, type Reason, type ReportAbout } from "@/lib/error-report-choices";
 import { STORE_LABELS, type Store } from "@/lib/stores";
 import styles from "./ReportError.module.css";
 
@@ -24,31 +24,38 @@ async function send(previous: ReportState, form: FormData): Promise<ReportState>
 }
 
 /**
- * "Reportar um erro" under each comparison (the owner's option A, 4 November
- * 2026). Closed until asked for. No name or email. Which comparison it is
- * about travels in two hidden fields and is checked again on the server.
+ * A report form, closed until asked for. No name or email. What it is about
+ * travels in hidden fields and is checked again on the server.
  */
-export default function ReportError({
-  foodType,
-  comparison,
-  stores,
+export function ReportForm({
+  title,
+  about,
+  hidden,
+  comment,
+  children,
 }: {
-  foodType: string;
-  comparison: string;
-  stores: Store[];
+  title: string;
+  about: ReportAbout;
+  /** the hidden fields that say which comparison, product or page */
+  hidden: Record<string, string>;
+  comment: { label: string; required: boolean };
+  /** the questions before the comment */
+  children?: ReactNode;
 }) {
   const [state, submit, pending] = useActionState(send, START);
   return (
     <details className={styles.report}>
-      <summary>Reportar um erro</summary>
+      <summary>{title}</summary>
       {state.status === "sent" ? (
         <p className={styles.sent} role="status">
           {state.message}
         </p>
       ) : (
         <form action={submit} className={styles.form}>
-          <input type="hidden" name="foodType" value={foodType} />
-          <input type="hidden" name="comparison" value={comparison} />
+          <input type="hidden" name="about" value={about} />
+          {Object.entries(hidden).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
           {/* The trap: hidden from people, filled in by programs. */}
           <div className={styles.trap} aria-hidden="true">
             <label>
@@ -57,30 +64,11 @@ export default function ReportError({
             </label>
           </div>
 
-          <label className={styles.field}>
-            Loja
-            <select name="store" defaultValue="">
-              <option value="">Toda a comparação</option>
-              {stores.map((s) => (
-                <option key={s} value={s}>
-                  {STORE_LABELS[s]}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <fieldset className={styles.field}>
-            <legend>O que está errado?</legend>
-            {Object.entries(REASONS).map(([value, label]) => (
-              <label key={value} className={styles.choice}>
-                <input type="radio" name="reason" value={value} required /> {label}
-              </label>
-            ))}
-          </fieldset>
+          {children}
 
           <label className={styles.field}>
-            Comentário (opcional)
-            <textarea name="comment" maxLength={COMMENT_MAX} rows={3} />
+            {comment.label}
+            <textarea name="comment" maxLength={COMMENT_MAX} rows={3} required={comment.required} />
           </label>
           <p className={styles.hint}>Não precisa de deixar nome nem email.</p>
 
@@ -95,5 +83,48 @@ export default function ReportError({
         </form>
       )}
     </details>
+  );
+}
+
+/**
+ * "Reportar um erro" under each comparison (the owner's option A, 4 November
+ * 2026) and under each identical product (28 December 2026): there the mistake
+ * that matters most is two products that are not the same.
+ */
+export default function ReportError({
+  foodType,
+  stores,
+  ...subject
+}: { foodType: string; stores: Store[] } & ({ comparison: string } | { products: string })) {
+  const product = "products" in subject;
+  const label = (reason: Reason) => (product && reason === "produto" ? "Não é o mesmo produto" : REASONS[reason]);
+  return (
+    <ReportForm
+      title="Reportar um erro"
+      about={product ? "product" : "comparison"}
+      hidden={{ foodType, ...subject }}
+      comment={{ label: "Comentário (opcional)", required: false }}
+    >
+      <label className={styles.field}>
+        Loja
+        <select name="store" defaultValue="">
+          <option value="">{product ? "Todas as lojas" : "Toda a comparação"}</option>
+          {stores.map((s) => (
+            <option key={s} value={s}>
+              {STORE_LABELS[s]}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className={styles.field}>
+        <legend>O que está errado?</legend>
+        {(Object.keys(REASONS) as Reason[]).map((value) => (
+          <label key={value} className={styles.choice}>
+            <input type="radio" name="reason" value={value} required /> {label(value)}
+          </label>
+        ))}
+      </fieldset>
+    </ReportForm>
   );
 }

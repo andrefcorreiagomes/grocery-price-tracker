@@ -187,7 +187,7 @@ function writeAtomically(file: string, text: string) {
   renameSync(`${file}.new`, file);
 }
 
-/** The visitors' reports newer than the last taken in. */
+/** The visitors' reports on comparisons newer than the last taken in; the others have no row here. */
 function newReports(since: string): VisitorReport[] {
   if (!existsSync(reportsFile)) return [];
   const out: VisitorReport[] = [];
@@ -195,7 +195,7 @@ function newReports(since: string): VisitorReport[] {
     if (!line.trim()) continue;
     try {
       const r = JSON.parse(line) as VisitorReport;
-      if (typeof r.at === "string" && r.at > since) out.push(r);
+      if (typeof r.at === "string" && r.at > since && r.comparison) out.push(r);
     } catch {
       console.log("a visitor's report could not be read and was skipped");
     }
