@@ -21,7 +21,7 @@ import styles from "./FoodTypeFilter.module.css";
 /** How many kinds of food these rows cover. */
 const kinds = (rows: IndexEntry[]) => new Set(rows.map((r) => r.id)).size;
 
-export default function FoodTypeFilter({ entries }: { entries: IndexEntry[] }) {
+export default function FoodTypeFilter({ entries, storeCount }: { entries: IndexEntry[]; storeCount: number }) {
   const [query, setQuery] = useState("");
 
   // Prepared once rather than per keystroke: 166 strings is small, but the work
@@ -70,7 +70,7 @@ export default function FoodTypeFilter({ entries }: { entries: IndexEntry[] }) {
               {c.label}
               <span className={styles.categoryCount}>{c.rows.length}</span>
             </h2>
-            <FoodTypeRows rows={c.rows} />
+            <FoodTypeRows rows={c.rows} storeCount={storeCount} />
           </section>
         ))
       )}

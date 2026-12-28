@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import FoodTypeRows from "@/components/FoodTypeRows";
 import { getComparableFoodTypes, getFreshness } from "@/lib/grupos";
 import { categoryById } from "@/lib/food-tree";
+import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
@@ -23,7 +24,8 @@ export default async function CategoryPage({
   const category = categoryById(decodeURIComponent(id));
   if (!category) notFound();
 
-  const [entries, freshness] = await Promise.all([getComparableFoodTypes(), getFreshness()]);
+  const stores = shownStores();
+  const [entries, freshness] = await Promise.all([getComparableFoodTypes(stores), getFreshness(stores)]);
   const rows = entries.filter((e) => e.categoryId === category.id);
 
   return (
@@ -40,7 +42,7 @@ export default async function CategoryPage({
         </p>
       </header>
 
-      {rows.length > 0 && <FoodTypeRows rows={rows} />}
+      {rows.length > 0 && <FoodTypeRows rows={rows} storeCount={stores.length} />}
 
       <footer className={styles.footer}>
         <PricesCollected freshness={freshness} />

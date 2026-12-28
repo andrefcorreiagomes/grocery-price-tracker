@@ -10,7 +10,7 @@ import {
   type CabazProduct,
   type SelectedItem,
 } from "@/lib/cabaz";
-import { STORE_LABELS, STORE_ORDER } from "@/lib/stores";
+import { STORE_LABELS, type Store } from "@/lib/stores";
 import styles from "./CabazBuilder.module.css";
 
 /** A basket line with its place in the food tree, for the chooser. */
@@ -25,11 +25,13 @@ interface Props {
   /** in the food tree's order, which the chooser keeps */
   products: CabazBuilderProduct[];
   initialSelection: SelectedItem[];
+  /** the stores shown, in the order of every product's cells */
+  stores: Store[];
 }
 
 /** The stores with no price for a line, by name. */
-function lackingStores(product: CabazProduct): string[] {
-  return STORE_ORDER.filter((_, i) => product.cells[i]?.kind !== "price").map((store) => STORE_LABELS[store]);
+function lackingStores(product: CabazProduct, stores: Store[]): string[] {
+  return stores.filter((_, i) => product.cells[i]?.kind !== "price").map((store) => STORE_LABELS[store]);
 }
 
 /** First appearance order, so the chooser follows the tree rather than the alphabet. */
@@ -43,7 +45,7 @@ function distinct<T>(items: T[], key: (item: T) => string): T[] {
   });
 }
 
-export default function CabazBuilder({ products, initialSelection }: Props) {
+export default function CabazBuilder({ products, initialSelection, stores }: Props) {
   // A shared link can name a line that no longer exists (a comparison that
   // fell below two chains, or a basket from before the catalogue): dropped
   // here, so the count in the heading and the address match the table, and
@@ -99,7 +101,7 @@ export default function CabazBuilder({ products, initialSelection }: Props) {
     [selection]
   );
 
-  const cabaz = useMemo(() => buildCabaz(products, selection), [products, selection]);
+  const cabaz = useMemo(() => buildCabaz(products, selection, stores), [products, selection, stores]);
 
   function toggleProduct(productId: string) {
     setSelection((current) =>
@@ -224,8 +226,8 @@ export default function CabazBuilder({ products, initialSelection }: Props) {
                       {/* Said before it is chosen, so nobody is surprised by the
                           totals: the store has no price for it (none online, or
                           no weight to price it by). */}
-                      {lackingStores(product).length > 0 && (
-                        <span className={styles.productLacks}>falta no {lackingStores(product).join(" e no ")}</span>
+                      {lackingStores(product, stores).length > 0 && (
+                        <span className={styles.productLacks}>falta no {lackingStores(product, stores).join(" e no ")}</span>
                       )}
                     </span>
                     {product.unit && <span className={styles.productUnit}>por {product.unit}</span>}
@@ -260,6 +262,7 @@ export default function CabazBuilder({ products, initialSelection }: Props) {
 
         <CabazTable
           cabaz={cabaz}
+          stores={stores}
           onAdjustQuantity={adjustQuantity}
           onRemove={removeProduct}
         />

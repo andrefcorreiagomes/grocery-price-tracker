@@ -68,6 +68,16 @@ export function storeCountWord(n: number = STORE_LIST.length): string {
   return ["zero", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito"][n] ?? String(n);
 }
 
+/**
+ * Store names in a sentence, each with "no": "no Continente, no Pingo Doce e no
+ * Auchan". The pages pass the stores they show (src/lib/hidden-stores.ts), so a
+ * hidden store leaves the text as well as the tables.
+ */
+export function inStores(stores: readonly Store[]): string {
+  const each = stores.map((s) => `no ${STORE_LABELS[s]}`);
+  return each.length < 2 ? each.join("") : `${each.slice(0, -1).join(", ")} e ${each[each.length - 1]}`;
+}
+
 /** True for a string that names one of the stores. */
 export function isStore(value: string): value is Store {
   return STORE_ORDER.includes(value as Store);

@@ -36,7 +36,7 @@ export interface CabazProduct {
   id: string;
   name: string;
   unit: string | null;
-  /** one per store, aligned to STORE_ORDER */
+  /** one per store shown, in the order given to buildCabaz */
   cells: CabazCell[];
 }
 
@@ -65,13 +65,13 @@ export interface Cabaz {
   exclusions: CabazExclusion[];
   selectedCount: number;
   includedCount: number;
-  /** the comparable totals, aligned to STORE_ORDER; null throughout when no item is priceable everywhere */
+  /** the comparable totals, one per store shown; null throughout when no item is priceable everywhere */
   totals: (number | null)[];
   /** every store whose comparable total ties for lowest */
   cheapestStores: Store[];
-  /** each store's sum of every counted item it prices, aligned to STORE_ORDER; null when it prices none */
+  /** each store's sum of every counted item it prices, one per store shown; null when it prices none */
   fullTotals: (number | null)[];
-  /** the counted items each store cannot price, aligned to STORE_ORDER */
+  /** the counted items each store cannot price, one per store shown */
   missing: CabazProduct[][];
 }
 
@@ -110,7 +110,7 @@ export function formatEuros(value: number): string {
  * Compared in whole cents, on the same figure the cell renders. Comparing raw
  * floats would leave two cells both reading 1.49€ with only one marked.
  */
-function lowestInRow(cells: CabazCell[], quantity: number): Store[] {
+function lowestInRow(cells: CabazCell[], quantity: number, stores: readonly Store[]): Store[] {
   const shown = shownQuantity(quantity);
   const cents = cells.map((cell) => {
     const price = priceOf(cell);
@@ -120,17 +120,26 @@ function lowestInRow(cells: CabazCell[], quantity: number): Store[] {
   if (values.length === 0) return [];
   const lowest = Math.min(...values);
   if (!values.some((value) => value > lowest)) return [];
-  return STORE_ORDER.filter((_, i) => cents[i] === lowest);
+  return stores.filter((_, i) => cents[i] === lowest);
 }
 
-export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]): Cabaz {
+/**
+ * `stores` are the ones the site shows, in the order of every product's cells:
+ * a hidden store (src/lib/hidden-stores.ts) must not count as one that lacks
+ * everything, which would leave no basket with a comparable total.
+ */
+export function buildCabaz(
+  products: CabazProduct[],
+  selection: SelectedItem[],
+  stores: readonly Store[] = STORE_ORDER
+): Cabaz {
   const byId = new Map(products.map((product) => [product.id, product]));
 
   const rows: CabazRow[] = [];
   for (const item of selection) {
     const product = byId.get(item.productId);
     if (!product) continue; // stale id from a shared URL - drop it silently
-    const blockers = STORE_ORDER.filter((_, i) => priceOf(product.cells[i]) === null);
+    const blockers = stores.filter((_, i) => priceOf(product.cells[i]) === null);
     const counted = item.quantity > 0;
     rows.push({
       product,
@@ -138,7 +147,7 @@ export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]):
       blockers,
       counted,
       included: counted && blockers.length === 0,
-      lowestStores: lowestInRow(product.cells, item.quantity),
+      lowestStores: lowestInRow(product.cells, item.quantity, stores),
     });
   }
 
@@ -154,19 +163,19 @@ export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]):
 
   // Null rather than 0 when nothing is comparable: a zero total would read as
   // "this basket is free" rather than "there is nothing to compare".
-  const totals: (number | null)[] = STORE_ORDER.map((_, i) =>
+  const totals: (number | null)[] = stores.map((_, i) =>
     included.length === 0
       ? null
       : included.reduce((sum, row) => sum + (priceOf(row.product.cells[i]) as number) * row.quantity, 0)
   );
 
-  const fullTotals: (number | null)[] = STORE_ORDER.map((_, i) => {
+  const fullTotals: (number | null)[] = stores.map((_, i) => {
     const priced = counted.filter((row) => priceOf(row.product.cells[i]) !== null);
     return priced.length === 0
       ? null
       : priced.reduce((sum, row) => sum + (priceOf(row.product.cells[i]) as number) * row.quantity, 0);
   });
-  const missing = STORE_ORDER.map((_, i) =>
+  const missing = stores.map((_, i) =>
     counted.filter((row) => priceOf(row.product.cells[i]) === null).map((row) => row.product)
   );
 
@@ -174,7 +183,7 @@ export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]):
   const cents = totals.map((total) => (total === null ? null : Math.round(total * 100)));
   const priced = cents.filter((c): c is number => c !== null);
   const lowest = priced.length > 0 ? Math.min(...priced) : null;
-  const cheapestStores = lowest === null ? [] : STORE_ORDER.filter((_, i) => cents[i] === lowest);
+  const cheapestStores = lowest === null ? [] : stores.filter((_, i) => cents[i] === lowest);
 
   return {
     rows,
@@ -183,10 +192,10 @@ export function buildCabaz(products: CabazProduct[], selection: SelectedItem[]):
       .map((row) => ({
         product: row.product,
         blockers: row.blockers.map((store) => {
-          const cell = row.product.cells[STORE_ORDER.indexOf(store)];
+          const cell = row.product.cells[stores.indexOf(store)];
           return { store, kind: cell.kind === "no-size" ? ("no-size" as const) : ("not-stocked" as const) };
         }),
-        pricedNowhere: row.blockers.length === STORE_ORDER.length,
+        pricedNowhere: row.blockers.length === stores.length,
       })),
     selectedCount: counted.length,
     includedCount: included.length,

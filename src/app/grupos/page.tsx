@@ -1,5 +1,6 @@
 import FoodTypeFilter from "@/components/FoodTypeFilter";
 import { getComparableFoodTypes, getFreshness } from "@/lib/grupos";
+import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
@@ -7,7 +8,8 @@ import PricesCollected from "@/components/PricesCollected";
 export const dynamic = "force-dynamic";
 
 export default async function GruposPage() {
-  const [types, freshness] = await Promise.all([getComparableFoodTypes(), getFreshness()]);
+  const stores = shownStores();
+  const [types, freshness] = await Promise.all([getComparableFoodTypes(stores), getFreshness(stores)]);
 
   return (
     <main className={styles.main}>
@@ -23,7 +25,7 @@ export default async function GruposPage() {
 
       {/* The list is rendered by a Client Component so it can be filtered as you
           type. The data still comes from the server - nothing is fetched again. */}
-      <FoodTypeFilter entries={types} />
+      <FoodTypeFilter entries={types} storeCount={stores.length} />
 
       <footer className={styles.footer}>
         <p>

@@ -27,6 +27,7 @@ import {
 } from "../lib/comparison-review";
 import { REASONS, type Reason } from "../lib/error-report-choices";
 import { getComparableFoodTypes, getFoodTypePage } from "../lib/grupos";
+import { STORE_ORDER } from "../lib/stores";
 import { showsOwnBrandRow } from "../lib/comparison-groups";
 
 /**
@@ -154,8 +155,8 @@ async function todaysRows(): Promise<{ rows: ReviewRow[]; history: Map<string, {
     rows.push({ id: unique, foodType: page.id, foodLabel: page.label, comparison, comparisonKey, rowType, stores, flags: findings.map((f) => `${f.problem}: ${f.detail}`) });
   };
 
-  for (const { id: foodId } of await getComparableFoodTypes()) {
-    const page = await getFoodTypePage(foodId);
+  for (const { id: foodId } of await getComparableFoodTypes(STORE_ORDER)) {
+    const page = await getFoodTypePage(foodId, STORE_ORDER);
     if (!page) continue;
     for (const g of page.groups) {
       add(`${page.id}|${g.key}|cheapest`, page, g.title, g.key, "cheapest", g.cheapest);

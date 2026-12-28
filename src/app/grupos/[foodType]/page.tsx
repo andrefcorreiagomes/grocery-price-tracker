@@ -9,7 +9,8 @@ import {
   type NamedGroups,
 } from "@/lib/grupos";
 import { showsOwnBrandRow, type ComparisonGroup } from "@/lib/comparison-groups";
-import { STORE_ORDER, STORE_LABELS } from "@/lib/stores";
+import { STORE_LABELS, storeCountWord, type Store } from "@/lib/stores";
+import { shownStores } from "@/lib/hidden-stores";
 import type { Cell, ComparableProduct } from "@/lib/comparison";
 import { euros } from "@/lib/money";
 import { packLine, storeLink } from "@/lib/pack";
@@ -134,19 +135,21 @@ function Comparison({
   cells,
   unit,
   winners,
+  stores,
 }: {
   title: string;
   note: string;
   cells: Map<string, Cell>;
   unit: string;
   winners: string[];
+  stores: Store[];
 }) {
   return (
     <section className={styles.group}>
       <h3>{title}</h3>
       <p className={styles.note}>{note}</p>
       <div className={styles.stores}>
-        {STORE_ORDER.map((store) => (
+        {stores.map((store) => (
           <div key={store} className={styles.store}>
             <span className={styles.storeName}>{STORE_LABELS[store]}</span>
             <StoreCell cell={cells.get(store) as Cell} unit={unit} best={winners.includes(store)} />
@@ -165,7 +168,17 @@ const UNIT_WORDS: Record<string, string> = { kg: "ao peso", l: "ao volume", un: 
  * the point of the groups is that the page never sets fresh chicken breast
  * against a frozen whole chicken.
  */
-function GroupBlock({ group, showUnit, kindId }: { group: ComparisonGroup; showUnit: boolean; kindId: string }) {
+function GroupBlock({
+  group,
+  showUnit,
+  kindId,
+  stores,
+}: {
+  group: ComparisonGroup;
+  showUnit: boolean;
+  kindId: string;
+  stores: Store[];
+}) {
   return (
     <section className={styles.unitBlock} id={anchor(group.key)}>
       <h2 className={styles.groupHeading}>
@@ -196,6 +209,7 @@ function GroupBlock({ group, showUnit, kindId }: { group: ComparisonGroup; showU
         cells={group.cheapest}
         unit={group.unit}
         winners={group.winners}
+        stores={stores}
       />
       {/* Only when two chains or more can be priced in it, as every comparison:
           a row of "Não vende" or "Vendido ao peso" alone compares nothing. */}
@@ -206,15 +220,26 @@ function GroupBlock({ group, showUnit, kindId }: { group: ComparisonGroup; showU
           cells={group.ownBrand}
           unit={group.unit}
           winners={group.ownBrandWinners}
+          stores={stores}
         />
       )}
-      <ReportError foodType={kindId} comparison={group.key} />
+      <ReportError foodType={kindId} comparison={group.key} stores={stores} />
     </section>
   );
 }
 
 /** "This exact thing I buy - where is it cheaper?" - the confirmed identical products. */
-function NamedBlock({ named, unit, showUnit }: { named: NamedGroups; unit: string; showUnit: boolean }) {
+function NamedBlock({
+  named,
+  unit,
+  showUnit,
+  stores,
+}: {
+  named: NamedGroups;
+  unit: string;
+  showUnit: boolean;
+  stores: Store[];
+}) {
   if (named.found === 0) return null;
   return (
     <section className={styles.group}>
@@ -223,16 +248,18 @@ function NamedBlock({ named, unit, showUnit }: { named: NamedGroups; unit: strin
         {showUnit && <span className={styles.unitWord}> ({UNIT_WORDS[unit]})</span>}
       </h3>
       <p className={styles.note}>
-        Produtos que confirmámos ser exactamente o mesmo artigo em duas ou três
-        cadeias: entre o Continente e o Auchan pelo código de barras, e no Pingo
-        Doce, que não publica códigos de barras, pela marca, pelo tamanho e pelo nome.
+        Produtos que confirmámos ser exactamente o mesmo artigo em duas
+        {stores.length > 2 && ` ou ${storeCountWord(stores.length)}`} cadeias, pelo código de barras
+        {stores.includes("PINGO_DOCE") &&
+          "; no Pingo Doce, que não publica códigos de barras, pela marca, pelo tamanho e pelo nome"}
+        .
         {named.comparable > 0 && " Ordenados pela maior diferença de preço."}
       </p>
       {named.shown.map((g) => (
         <div key={g.id} className={styles.named}>
           <h4 className={styles.namedTitle}>{g.name}</h4>
           <div className={styles.stores}>
-            {STORE_ORDER.map((store) => (
+            {stores.map((store) => (
               <div key={store} className={styles.store}>
                 <span className={styles.storeName}>{STORE_LABELS[store]}</span>
                 <StoreCell cell={g.cells.get(store) as Cell} unit={unit} best={g.winners.includes(store)} />
@@ -274,11 +301,11 @@ function unitShown(groups: ComparisonGroup[], g: ComparisonGroup): boolean {
  * whole fish) the cheapest per kilo in any of them - the forms are compared
  * apart, and this still answers the question across them (29 October 2026).
  */
-function GroupBlockWithAnyForm({ g, page }: { g: ComparisonGroup; page: FoodPage }) {
+function GroupBlockWithAnyForm({ g, page, stores }: { g: ComparisonGroup; page: FoodPage; stores: Store[] }) {
   const line = page.anyForm.find((a) => a.afterKey === g.key);
   return (
     <>
-      <GroupBlock group={g} showUnit={unitShown(page.groups, g)} kindId={page.id} />
+      <GroupBlock group={g} showUnit={unitShown(page.groups, g)} kindId={page.id} stores={stores} />
       {line && (
         <p className={styles.note}>
           Em qualquer forma ({line.titles.join(", ")}), o mais barato ao{" "}
@@ -297,9 +324,10 @@ export default async function FoodTypePage({
   params: Promise<{ foodType: string }>;
 }) {
   const { foodType } = await params;
+  const stores = shownStores();
   const [page, freshness] = await Promise.all([
-    getFoodTypePage(decodeURIComponent(foodType)),
-    getFreshness(),
+    getFoodTypePage(decodeURIComponent(foodType), stores),
+    getFreshness(stores),
   ]);
   if (!page) notFound();
 
@@ -331,7 +359,7 @@ export default async function FoodTypePage({
       )}
 
       {page.groups.map((g) => (
-        <GroupBlockWithAnyForm key={g.key} g={g} page={page} />
+        <GroupBlockWithAnyForm key={g.key} g={g} page={page} stores={stores} />
       ))}
 
       {page.groups.length === 0 && (
@@ -350,7 +378,7 @@ export default async function FoodTypePage({
       )}
 
       {page.named.map((n) => (
-        <NamedBlock key={n.unit} named={n.groups} unit={n.unit} showUnit={page.named.length > 1} />
+        <NamedBlock key={n.unit} named={n.groups} unit={n.unit} showUnit={page.named.length > 1} stores={stores} />
       ))}
 
       {/* Per chain, not one date: they genuinely differ, and comparing a price

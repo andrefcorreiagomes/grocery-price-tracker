@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import CabazBuilder, { type CabazBuilderProduct } from "@/components/CabazBuilder";
 import { parseSelection } from "@/lib/cabaz";
 import { getBasketLines, getFreshness } from "@/lib/grupos";
+import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "O meu cabaz — Poupa Fácil",
   description:
-    "Escolha os seus produtos e veja quanto custa o mesmo cabaz no Continente, no Pingo Doce e no Auchan.",
+    "Escolha os seus produtos e veja quanto custa o mesmo cabaz em cada supermercado.",
 };
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "unidade" };
@@ -23,7 +24,9 @@ export default async function CabazPage({
   searchParams: Promise<{ itens?: string }>;
 }) {
   const { itens } = await searchParams;
-  const [lines, freshness] = await Promise.all([getBasketLines(), getFreshness()]);
+  // Read once: the cells of every line and the table's columns follow this list.
+  const stores = shownStores();
+  const [lines, freshness] = await Promise.all([getBasketLines(stores), getFreshness(stores)]);
 
   // Every price shown is current: the catalogue drops a product two weeks after
   // its chain last saw it (STALE_AFTER_DAYS), and each chain's date is in the
@@ -52,7 +55,7 @@ export default async function CabazPage({
         o leite meio-gordo, o congelado com o congelado.
       </p>
 
-      <CabazBuilder products={products} initialSelection={parseSelection(itens)} />
+      <CabazBuilder products={products} initialSelection={parseSelection(itens)} stores={stores} />
 
       <p className={styles.freshness}>
         <PricesCollected freshness={freshness} />

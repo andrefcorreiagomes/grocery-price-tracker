@@ -28,6 +28,7 @@ import { verifyCrawlSafety } from "./verify-crawl-safety";
 import { verifyStorePages } from "./verify-store-pages";
 import { verifyReports } from "./verify-reports";
 import { verifyBasket } from "./verify-basket";
+import { verifyHiddenStores } from "./verify-hidden-stores";
 import type { SearchHit } from "../scrapers/search/types";
 
 /**
@@ -386,6 +387,7 @@ async function main() {
 
   console.log("\n22. the basket's sums");
   failures += verifyBasket();
+  failures += await verifyHiddenStores();
 
   console.log(`\n${failures === 0 ? "all checks passed" : `${failures} CHECK(S) FAILED`}`);
   if (failures > 0) process.exitCode = 1;

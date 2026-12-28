@@ -1,10 +1,12 @@
 import { formatEuros, shownQuantity, type Cabaz, type CabazCell, type CabazExclusion } from "@/lib/cabaz";
-import { STORE_LABELS, STORE_ORDER, storeCountWord } from "@/lib/stores";
+import { STORE_LABELS, storeCountWord, type Store } from "@/lib/stores";
 import { shortDay } from "@/lib/promotion";
 import styles from "./CabazTable.module.css";
 
 interface Props {
   cabaz: Cabaz;
+  /** the stores shown, in the order of every row's cells */
+  stores: Store[];
   /** delta, not an absolute quantity - see adjustQuantity in CabazBuilder */
   onAdjustQuantity: (productId: string, delta: number) => void;
   onRemove: (productId: string) => void;
@@ -79,6 +81,7 @@ function Cell({ cell, quantity, isLowest, store }: {
 
 export default function CabazTable({
   cabaz,
+  stores,
   onAdjustQuantity,
   onRemove,
 }: Props) {
@@ -100,7 +103,7 @@ export default function CabazTable({
             <tr>
               <th className={styles.productColumn}>Produto</th>
               <th>Qt.</th>
-              {STORE_ORDER.map((store) => (
+              {stores.map((store) => (
                 <th key={store}>{STORE_LABELS[store]}</th>
               ))}
               <th />
@@ -149,8 +152,8 @@ export default function CabazTable({
                     key={i}
                     cell={cell}
                     quantity={row.quantity}
-                    isLowest={row.lowestStores.includes(STORE_ORDER[i])}
-                    store={STORE_LABELS[STORE_ORDER[i]]}
+                    isLowest={row.lowestStores.includes(stores[i])}
+                    store={STORE_LABELS[stores[i]]}
                   />
                 ))}
                 <td className={styles.removeCell}>
@@ -176,7 +179,7 @@ export default function CabazTable({
               </th>
               <td className={styles.spacer} />
               {cabaz.totals.map((total, i) => {
-                const store = STORE_ORDER[i];
+                const store = stores[i];
                 const isCheapest = cabaz.cheapestStores.includes(store);
                 return (
                   <td
@@ -201,7 +204,7 @@ export default function CabazTable({
                 </th>
                 <td className={styles.spacer} />
                 {cabaz.fullTotals.map((total, i) => {
-                  const store = STORE_ORDER[i];
+                  const store = stores[i];
                   const lacks = cabaz.missing[i];
                   return (
                     <td key={store} className={`${styles.storeCell} ${styles.total}`} data-store={STORE_LABELS[store]}>
@@ -229,7 +232,7 @@ export default function CabazTable({
         </p>
       ) : cabaz.includedCount === 0 ? (
         <p className={styles.noComparison}>
-          Nenhum dos alimentos escolhidos tem preço nas {storeCountWord()} lojas, por isso não há total
+          Nenhum dos alimentos escolhidos tem preço nas {storeCountWord(stores.length)} lojas, por isso não há total
           comparável. A linha &ldquo;Total com tudo&rdquo; mostra quanto custa em cada loja o que ela tem.
         </p>
       ) : (
@@ -237,7 +240,7 @@ export default function CabazTable({
           {someExcluded && (
             <p className={styles.scope}>
               O <strong>total comparável</strong> soma {cabaz.includedCount} dos {cabaz.selectedCount} artigos
-              que escolheu: os que as {storeCountWord()} lojas têm, para que sejam comparadas sobre
+              que escolheu: os que as {storeCountWord(stores.length)} lojas têm, para que sejam comparadas sobre
               exactamente os mesmos produtos. O <strong>total com tudo</strong> soma, em cada loja, tudo o
               que ela tem, e diz o que lhe falta.
             </p>

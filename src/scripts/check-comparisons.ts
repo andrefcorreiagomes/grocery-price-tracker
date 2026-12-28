@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { prisma } from "../lib/db";
 import { getComparableFoodTypes, getFoodTypePage, getFreshness, currentSince } from "../lib/grupos";
+import { STORE_ORDER } from "../lib/stores";
 import { checkRow, rowOf, type Finding, type Row } from "../lib/comparison-flags";
 
 /**
@@ -29,8 +30,8 @@ async function main() {
   // The pages the site's food list shows. Until 31 October 2026 every kind
   // with a page was counted, 217 against the site's 215: lobster and cereal
   // drinks have a page with no comparison in it, which the list leaves out.
-  for (const { id } of await getComparableFoodTypes()) {
-    const page = await getFoodTypePage(id);
+  for (const { id } of await getComparableFoodTypes(STORE_ORDER)) {
+    const page = await getFoodTypePage(id, STORE_ORDER);
     if (!page) continue;
     pages++;
     for (const g of page.groups) {
@@ -72,7 +73,7 @@ async function main() {
   findings.length = 0;
   findings.push(...unique);
 
-  const fresh = await getFreshness();
+  const fresh = await getFreshness(STORE_ORDER);
   const counts = new Map<string, number>();
   for (const f of findings) counts.set(f.problem, (counts.get(f.problem) ?? 0) + 1);
   const summary = {

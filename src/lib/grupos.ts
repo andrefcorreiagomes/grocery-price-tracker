@@ -25,7 +25,7 @@ import {
   type ComparisonGroup,
   type TreeProduct,
 } from "./comparison-groups";
-import { STORE_ORDER } from "./stores";
+import type { Store } from "./stores";
 import { unitPrice } from "./pricing";
 import { promotionOf, type Promotion } from "./promotion";
 import { withoutUnseenChanges } from "./change-days";
@@ -39,6 +39,11 @@ import { sellablePrice } from "../scrapers/types";
  * and hands them over. Same split as the crawlers, and for the same reason: the
  * rules that decide what a store "says" about a food are testable without a
  * database.
+ *
+ * Every reader takes the stores to show: the pages pass `shownStores()`
+ * (src/lib/hidden-stores.ts), so a store taken off the site is not even read
+ * from the database for them. There is no default on purpose - a page that
+ * forgets it does not compile.
  */
 
 /**
@@ -66,9 +71,9 @@ async function currentOnly() {
 }
 
 /** Rows of one food type, with their place in the tree. */
-async function rowsFor(foodTypeId: string): Promise<TreeProduct[]> {
+async function rowsFor(foodTypeId: string, stores: readonly Store[]): Promise<TreeProduct[]> {
   const rows = await prisma.catalogueProduct.findMany({
-    where: { foodType: foodTypeId, delistedAt: null, ...(await currentOnly()) },
+    where: { foodType: foodTypeId, store: { in: [...stores] }, delistedAt: null, ...(await currentOnly()) },
     select: {
       storeProductId: true, store: true, name: true, brand: true, url: true,
       price: true, packageSize: true, unit: true, onPromotion: true, regularPrice: true, promoEndsAt: true, subKind: true, labels: true, unavailableAt: true,
@@ -98,13 +103,13 @@ export interface FoodTypePage {
   productCount: number;
 }
 
-export async function getFoodTypePage(foodTypeId: string): Promise<FoodTypePage | null> {
+export async function getFoodTypePage(foodTypeId: string, stores: readonly Store[]): Promise<FoodTypePage | null> {
   const type = FOOD_TYPE_BY_ID.get(foodTypeId);
   // Set aside for later (sweets, drinks), or a catch-all kind (comparison-groups.ts):
   // no page, exactly as for an unknown id.
   if (!type || type.hidden || isCatchAllKind(foodTypeId)) return null;
 
-  const rows = await rowsFor(foodTypeId);
+  const rows = await rowsFor(foodTypeId, stores);
   if (rows.length === 0) return null;
 
   const all = comparisonGroups(foodTypeId, rows);
@@ -113,7 +118,7 @@ export async function getFoodTypePage(foodTypeId: string): Promise<FoodTypePage 
 
   const named: FoodTypePage["named"] = [];
   for (const unit of unitsFor(foodTypeId, rows)) {
-    named.push({ unit, groups: await getNamedGroups(foodTypeId, unit) });
+    named.push({ unit, groups: await getNamedGroups(foodTypeId, unit, stores) });
   }
 
   const category = categoryOf(foodTypeId);
@@ -152,8 +157,8 @@ export interface IndexEntry {
  * later should not change what counts as a comparison, and a store that does
  * has no price for a food says so on the page ("Indisponível").
  */
-export async function getComparableFoodTypes(): Promise<IndexEntry[]> {
-  const byType = await currentRowsByType();
+export async function getComparableFoodTypes(stores: readonly Store[]): Promise<IndexEntry[]> {
+  const byType = await currentRowsByType(stores);
   const entries: IndexEntry[] = [];
   for (const category of CATEGORIES) {
     const kinds = category.kinds
@@ -188,9 +193,9 @@ export async function getComparableFoodTypes(): Promise<IndexEntry[]> {
  * whole catalogue rather than one per kind: the per-kind work is grouping in
  * memory, which is far cheaper than two hundred round trips.
  */
-async function currentRowsByType(): Promise<Map<string, TreeProduct[]>> {
+async function currentRowsByType(stores: readonly Store[]): Promise<Map<string, TreeProduct[]>> {
   const rows = await prisma.catalogueProduct.findMany({
-    where: { foodType: { not: null }, delistedAt: null, ...(await currentOnly()) },
+    where: { foodType: { not: null }, store: { in: [...stores] }, delistedAt: null, ...(await currentOnly()) },
     select: {
       storeProductId: true, store: true, name: true, brand: true, url: true,
       price: true, packageSize: true, unit: true, onPromotion: true, regularPrice: true, promoEndsAt: true, foodType: true, subKind: true, labels: true, unavailableAt: true,
@@ -239,7 +244,7 @@ export interface BasketLine {
   categoryLabel: string;
   kindId: string;
   kindLabel: string;
-  /** aligned to STORE_ORDER */
+  /** one per store asked for, in the order given */
   cells: BasketCell[];
 }
 
@@ -247,8 +252,8 @@ export interface BasketLine {
  * Every comparison the food pages show, as basket lines, in the tree's
  * category order and alphabetical by kind within a category.
  */
-export async function getBasketLines(): Promise<BasketLine[]> {
-  const byType = await currentRowsByType();
+export async function getBasketLines(stores: readonly Store[]): Promise<BasketLine[]> {
+  const byType = await currentRowsByType(stores);
   const lines: BasketLine[] = [];
   for (const category of CATEGORIES) {
     const kinds = category.kinds
@@ -267,7 +272,7 @@ export async function getBasketLines(): Promise<BasketLine[]> {
           categoryLabel: category.label,
           kindId: type.id,
           kindLabel: type.label,
-          cells: STORE_ORDER.map((store): BasketCell => {
+          cells: stores.map((store): BasketCell => {
             const cell = g.cheapest.get(store) as Cell;
             if (cell.kind === "price") {
               return { kind: "price", unitPrice: cell.unitPrice, productName: cell.product.name, promotion: promotionOf(cell.product) };
@@ -344,14 +349,18 @@ export interface ComparisonHistory {
  * comparison; between points its price held. Its line starts at its first
  * such day from HISTORY_SINCE on, so stores can start on different days.
  */
-export async function getComparisonHistory(kindId: string, slug: string): Promise<ComparisonHistory | null> {
+export async function getComparisonHistory(
+  kindId: string,
+  slug: string,
+  stores: readonly Store[]
+): Promise<ComparisonHistory | null> {
   const type = FOOD_TYPE_BY_ID.get(kindId);
   if (!type || type.hidden) return null;
   const [sub, labelText, unit] = slug.split("~");
   if (unit !== "kg" && unit !== "l" && unit !== "un") return null;
 
   // The comparison must be one the food page shows today, which also gives it its title.
-  const page = await getFoodTypePage(kindId);
+  const page = await getFoodTypePage(kindId, stores);
   const group = page?.groups.find((g) => comparisonSlug(g) === slug);
   if (!page || !group) return null;
 
@@ -359,7 +368,7 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
     (stored ?? "").split(",").filter(Boolean).sort().join(",") === labelText.split(".").filter(Boolean).sort().join(",");
   const listed = (
     await prisma.catalogueProduct.findMany({
-      where: { foodType: kindId, subKind: sub === "" ? null : sub },
+      where: { foodType: kindId, store: { in: [...stores] }, subKind: sub === "" ? null : sub },
       select: {
         storeProductId: true, store: true, name: true, brand: true, packageSize: true, unit: true, labels: true,
         price: true, shownUnitPrice: true, shownUnitPriceUnit: true,
@@ -401,7 +410,7 @@ export async function getComparisonHistory(kindId: string, slug: string): Promis
   }).filter((s) => s.to >= HISTORY_SINCE);
 
   const byDay = new Map<string, Partial<Record<string, HistoryPoint>>>();
-  for (const store of STORE_ORDER) {
+  for (const store of stores) {
     const own = stretches.filter((s) => s.store === store);
     // Only days with a reading from HISTORY_SINCE on - not HISTORY_SINCE itself
     // for everyone, which started Continente's milk at an August price carried
@@ -478,10 +487,11 @@ export interface NamedGroups {
  */
 export async function getNamedGroups(
   foodTypeId: string,
-  measuredIn: MeasureUnit
+  measuredIn: MeasureUnit,
+  stores: readonly Store[]
 ): Promise<NamedGroups> {
   // Which catalogue rows of this food type belong to a group.
-  const current = await currentOnly();
+  const current = { store: { in: [...stores] }, ...(await currentOnly()) };
   const rows = await prisma.catalogueProduct.findMany({
     where: { foodType: foodTypeId, delistedAt: null, ...current },
     select: {
@@ -575,9 +585,9 @@ export async function getNamedGroups(
 }
 
 /** When the catalogue was last confirmed, per chain - the page's honesty line. */
-export async function getFreshness(): Promise<{ store: string; lastSeenAt: Date }[]> {
+export async function getFreshness(stores: readonly Store[]): Promise<{ store: string; lastSeenAt: Date }[]> {
   const out: { store: string; lastSeenAt: Date }[] = [];
-  for (const store of STORE_ORDER) {
+  for (const store of stores) {
     const newest = await prisma.catalogueProduct.findFirst({
       where: { store, delistedAt: null },
       orderBy: { lastSeenAt: "desc" },

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STORE_LABELS, STORE_ORDER, storeCountWord } from "@/lib/stores";
+import { STORE_LABELS, storeCountWord } from "@/lib/stores";
 import type { Store } from "@/lib/stores";
 import type { IndexEntry } from "@/lib/grupos";
 import { euros } from "@/lib/money";
@@ -13,7 +13,7 @@ import styles from "./FoodTypeRows.module.css";
 
 const UNIT_LABEL: Record<string, string> = { kg: "kg", l: "L", un: "un" };
 
-export default function FoodTypeRows({ rows }: { rows: IndexEntry[] }) {
+export default function FoodTypeRows({ rows, storeCount }: { rows: IndexEntry[]; storeCount: number }) {
   return (
     <ul className={styles.list}>
       {rows.map((t) => (
@@ -46,8 +46,8 @@ export default function FoodTypeRows({ rows }: { rows: IndexEntry[] }) {
                   was cheaper. Three names do not fit a phone row. */}
               {t.winners.length === 0
                 ? "—"
-                : t.winners.length === STORE_ORDER.length
-                  ? `As ${storeCountWord()}`
+                : t.winners.length === storeCount
+                  ? `As ${storeCountWord(storeCount)}`
                   : t.winners.map((w) => STORE_LABELS[w as Store]).join(" · ")}
             </span>
           </Link>

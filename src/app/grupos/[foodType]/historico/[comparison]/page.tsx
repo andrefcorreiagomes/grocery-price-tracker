@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import PriceHistoryChart, { type ChartSeries } from "@/components/PriceHistoryChart";
 import { getComparisonHistory, getFreshness, HISTORY_SINCE, type HistoryPoint } from "@/lib/grupos";
 import { euros } from "@/lib/money";
-import { STORE_LABELS, STORE_ORDER } from "@/lib/stores";
+import { STORE_LABELS } from "@/lib/stores";
 import type { Store } from "@/lib/stores";
+import { shownStores } from "@/lib/hidden-stores";
 import styles from "./page.module.css";
 import PricesCollected from "@/components/PricesCollected";
 
@@ -36,14 +37,15 @@ export default async function HistoryPage({
   params: Promise<{ foodType: string; comparison: string }>;
 }) {
   const { foodType, comparison } = await params;
+  const stores = shownStores();
   const [history, freshness] = await Promise.all([
-    getComparisonHistory(decodeURIComponent(foodType), decodeURIComponent(comparison)),
-    getFreshness(),
+    getComparisonHistory(decodeURIComponent(foodType), decodeURIComponent(comparison), stores),
+    getFreshness(stores),
   ]);
   if (!history) notFound();
 
   const unit = UNIT_LABEL[history.unit];
-  const shown = STORE_ORDER.filter((s) => history.days.some((d) => d.stores[s]));
+  const shown = stores.filter((s) => history.days.some((d) => d.stores[s]));
   const series: ChartSeries[] = shown.map((s) => ({ key: s, label: STORE_LABELS[s], color: STORE_COLORS[s] }));
   const data = history.days.map((d) => {
     const row: Record<string, string | number> = { date: d.date };

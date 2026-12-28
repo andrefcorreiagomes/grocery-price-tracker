@@ -15,8 +15,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Poupa Fácil - preços de supermercado comparados",
-  description:
-    "Preços de supermercado recolhidos diariamente no Continente, no Pingo Doce e no Auchan.",
+  // Names no store: this text is fixed when the site is built, while the stores
+  // shown can change (src/lib/hidden-stores.ts).
+  description: "Preços de supermercados portugueses, recolhidos todos os dias e comparados ao quilo e ao litro.",
 };
 
 export default function RootLayout({

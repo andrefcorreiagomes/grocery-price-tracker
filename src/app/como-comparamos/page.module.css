@@ -46,3 +46,65 @@
   margin-bottom: 0.6rem;
   color: color-mix(in srgb, var(--foreground) 80%, transparent);
 }
+
+.scroller {
+  overflow-x: auto;
+}
+
+.zones {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.zones th,
+.zones td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.9rem 0.55rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.zones thead th {
+  font-weight: 600;
+}
+
+/* On a phone each store is a block: four columns do not fit 340 pixels. */
+@media (max-width: 34rem) {
+  .zones thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .zones tr,
+  .zones th,
+  .zones td {
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+
+  .zones tr {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+  }
+
+  .zones td:nth-of-type(1)::before {
+    content: "Onde lemos: ";
+  }
+
+  .zones td:nth-of-type(2)::before {
+    content: "Preços: ";
+  }
+
+  .zones td:nth-of-type(3)::before {
+    content: "Disponibilidade: ";
+  }
+
+  .zones td::before {
+    font-weight: 600;
+  }
+}

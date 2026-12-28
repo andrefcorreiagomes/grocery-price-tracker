@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { getComparableFoodTypes } from "@/lib/grupos";
-import { storeCountWord } from "@/lib/stores";
+import { shownStores } from "@/lib/hidden-stores";
+import { inStores, storeCountWord } from "@/lib/stores";
 import styles from "./page.module.css";
 
 // Always read the latest prices from the database rather than a build-time snapshot.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const entries = await getComparableFoodTypes();
+  const stores = shownStores();
+  const entries = await getComparableFoodTypes(stores);
   // Counted, not written in: the number changes whenever a kind of food is
   // added or set aside.
   const foodCount = new Set(entries.map((e) => e.id)).size;
@@ -26,21 +28,21 @@ export default async function Home() {
     <main className={styles.main}>
       <h1>Poupa Fácil</h1>
       <p className={styles.subtitle}>
-        Preços recolhidos diariamente no Continente, no Pingo Doce e no Auchan.
+        Preços recolhidos diariamente {inStores(stores)}.
         Escolha uma categoria para comparar.
       </p>
 
       <Link href="/grupos" className={styles.cabazCard}>
         <span className={styles.cabazTitle}>Onde é mais barato?</span>
         <span className={styles.cabazSubtitle}>
-          O preço de {foodCount} alimentos, das batatas ao azeite, nas {storeCountWord()} cadeias
+          O preço de {foodCount} alimentos, das batatas ao azeite, nas {storeCountWord(stores.length)} cadeias
         </span>
       </Link>
 
       <Link href="/cabaz" className={styles.cabazCard}>
         <span className={styles.cabazTitle}>Montar o meu cabaz</span>
         <span className={styles.cabazSubtitle}>
-          Escolha vários produtos e compare o total nas {storeCountWord()} lojas
+          Escolha vários produtos e compare o total nas {storeCountWord(stores.length)} lojas
         </span>
       </Link>
 

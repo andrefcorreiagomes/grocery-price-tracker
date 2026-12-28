@@ -83,3 +83,7 @@ reports/
 # Which listed Auchan products have no page behind them (src/scrapers/crawl/auchan-listed-gone.ts); server state
 /auchan-listed-gone.json
 /auchan-listed-gone.json.tmp
+
+# Which stores the site hides now (src/lib/hidden-stores.ts); each machine's own
+/hidden-stores.txt
+/hidden-stores.txt.tmp

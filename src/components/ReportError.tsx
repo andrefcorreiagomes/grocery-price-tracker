@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { sendErrorReport, type ReportState } from "@/app/grupos/[foodType]/report-action";
 import { COMMENT_MAX, REASONS } from "@/lib/error-report-choices";
-import { STORE_LABELS, STORE_ORDER } from "@/lib/stores";
+import { STORE_LABELS, type Store } from "@/lib/stores";
 import styles from "./ReportError.module.css";
 
 const START: ReportState = { status: "idle", message: "" };
@@ -28,7 +28,15 @@ async function send(previous: ReportState, form: FormData): Promise<ReportState>
  * 2026). Closed until asked for. No name or email. Which comparison it is
  * about travels in two hidden fields and is checked again on the server.
  */
-export default function ReportError({ foodType, comparison }: { foodType: string; comparison: string }) {
+export default function ReportError({
+  foodType,
+  comparison,
+  stores,
+}: {
+  foodType: string;
+  comparison: string;
+  stores: Store[];
+}) {
   const [state, submit, pending] = useActionState(send, START);
   return (
     <details className={styles.report}>
@@ -53,7 +61,7 @@ export default function ReportError({ foodType, comparison }: { foodType: string
             Loja
             <select name="store" defaultValue="">
               <option value="">Toda a comparação</option>
-              {STORE_ORDER.map((s) => (
+              {stores.map((s) => (
                 <option key={s} value={s}>
                   {STORE_LABELS[s]}
                 </option>
