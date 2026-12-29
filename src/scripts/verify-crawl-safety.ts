@@ -50,7 +50,7 @@ import { kindAssignments, kindChanges, rowsToClassify, writeKindChanges } from "
 import { buildGroups, shownOnSite } from "../lib/grouping";
 import { auchanBarcodeFromHtml } from "../scrapers/auchan";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
-import { changedFields, isPromotionEnding, isPromotionStarting, pageFieldsBefore, recordPageChanges, recordSitemapDates, type PageFields } from "../scrapers/crawl/sitemap-dates";
+import { AUCHAN_FIELDS, changedFields, isPromotionEnding, isPromotionStarting, pageFieldsBefore, recordPageChanges, recordSitemapDates, type PageFields } from "../scrapers/crawl/sitemap-dates";
 import { cheapestPerStore } from "../lib/comparison";
 import { CHANGE_DAY_MIN, SAMPLE_SIZE, changeMade, endedYesterday, waitForNewPromotions, type Look } from "../scrapers/crawl/campaign-wait";
 
@@ -695,12 +695,20 @@ async function verifySitemapDates() {
   check("a page read tonight with a new price leaves one change, the price", Object.keys(counts).join() === "price" && counts.price === 1 && kept.some((k) => k.field === "price" && k.before === "1.99" && k.after === "2.19"),
     JSON.stringify(counts));
 
-  // Auchan's nightly keeps names and shelves only, and a new name ends the
+  // Auchan's nightly keeps some fields only (AUCHAN_FIELDS), and a new name ends the
   // moves before it (src/lib/kind-shelf.ts, 22 December 2026).
   const beforeMove = await pageFieldsBefore(STORE);
   await prisma.catalogueProduct.updateMany({ where: { storeProductId: a }, data: { categoryPath: "Mercearia/Outros", price: 9.99 } });
   const moveCounts = await recordPageChanges(STORE, beforeMove, writer.seenAt, ["name", "shelf"]);
   check("only the fields asked for are recorded", JSON.stringify(moveCounts) === JSON.stringify({ shelf: 1 }), JSON.stringify(moveCounts));
+  // An offer beginning at Auchan (29 December 2026); the second reading writes its own hour.
+  const beforeOffer = await pageFieldsBefore(STORE);
+  const later = new Date(writer.seenAt.getTime() + 8 * 3_600_000);
+  await prisma.catalogueProduct.updateMany({ where: { storeProductId: a }, data: { price: 7.99, onPromotion: true, regularPrice: 9.99 } });
+  const offerCounts = await recordPageChanges(STORE, beforeOffer, writer.seenAt, AUCHAN_FIELDS, later);
+  const offerRows = await prisma.pageChange.findMany({ where: { storeProductId: a, seenAt: later }, orderBy: { field: "asc" } });
+  check("an offer beginning is kept, with the price before it and the hour it was read",
+    JSON.stringify(offerCounts) === JSON.stringify({ promotion: 1, regularPrice: 1 }) && offerRows.map((r) => `${r.field}>${r.after}`).join() === "promotion>true,regularPrice>9.99", JSON.stringify(offerCounts));
   const night2 = new Date(KIND_SHELF_SINCE.getTime() + 86_400_000);
   const night3 = new Date(night2.getTime() + 86_400_000);
   const shelfRow = (id: string, field: string, from: string, to: string, seenAt: Date) => ({ store: STORE, storeProductId: `${PREFIX}${id}`, field, before: from, after: to, seenAt });

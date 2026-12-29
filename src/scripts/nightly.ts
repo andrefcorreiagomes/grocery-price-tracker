@@ -43,7 +43,8 @@ import { diskVerdict, freeDiskGb } from "./disk-space";
  *      (verify:nightly, which includes the verified-kinds list) and the
  *      comparison check
  *      and check:saves: every product a crawl saw was saved, and every product
- *      on sale was seen or looked at; last, Auchan's risen prices read again
+ *      on sale was seen or looked at; then Auchan's risen prices read again; last,
+ *      check:history: no product, price, name or category the backups hold is gone
  *   5. a consistent backup of the database into backups/, opened and read before
  *      any older one is removed (backup-writing.ts), keeping the last 7 nights and
  *      one a week for 8 weeks (backup-keeping.ts)
@@ -114,6 +115,8 @@ const AFTER: { script: string; what: string; log?: string; needs?: string }[] = 
   // after check:saves, which judges what the crawl itself wrote (the owner's
   // yes, 25 December 2026).
   { script: "reread:auchan", what: "Auchan's risen prices read again", needs: "AUCHAN" },
+  // After everything that writes, and before tonight's backup (29 December 2026).
+  { script: "check:history", what: "no history gone" },
 ];
 
 interface StepResult {
@@ -282,6 +285,9 @@ async function main() {
     }
     if (a.script === "check:prices") {
       note = readFileSync(r.log, "utf8").match(/^prices: .*$/m)?.[0] ?? `stopped before its verdict: see ${r.log}`;
+    }
+    if (a.script === "check:history") {
+      note = readFileSync(r.log, "utf8").match(/^history: .*$/m)?.[0].replace(/\|/g, "/") ?? `stopped before its verdict: see ${r.log}`;
     }
     if (a.script === "check:saves") {
       const problems = readFileSync(r.log, "utf8").match(/(\d+) PROBLEM\(S\)/)?.[1];

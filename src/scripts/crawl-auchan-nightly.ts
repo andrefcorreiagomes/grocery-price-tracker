@@ -5,7 +5,7 @@ import { topSectionKind } from "../lib/store-sections";
 import { classifyAuchanPage } from "../scrapers/auchan";
 import { openCatalogueWriter } from "../scrapers/crawl/persist";
 import { lookAtListedPages, signFor } from "../scrapers/crawl/auchan-listed-gone";
-import { pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
+import { AUCHAN_FIELDS, pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
 import { recordSections, sectionLines, sectionProblems } from "../scrapers/crawl/section-watch";
 import { buildRotationReport } from "../scrapers/crawl/rotation-report";
 import { promotionLine, promotionWarning, tallyPromotions } from "../scrapers/crawl/promo-watch";
@@ -204,8 +204,8 @@ async function main() {
       `, ${walk.tilesKept.toLocaleString()} of ${walk.tilesSeen.toLocaleString()} tiles parsed`
   );
   if (unbuyable.size > 0) console.log(`  listed for sale but not on their own pages: ${overruled}, recorded as out of stock`);
-  const moved = await recordPageChanges(STORE, fieldsBefore, seenAt, ["name", "shelf"]);
-  console.log(`  page changes recorded: shelf ${moved.shelf ?? 0}, name ${moved.name ?? 0}`);
+  const moved = await recordPageChanges(STORE, fieldsBefore, seenAt, AUCHAN_FIELDS);
+  console.log(`  page changes recorded: shelf ${moved.shelf ?? 0}, name ${moved.name ?? 0}, promotion ${moved.promotion ?? 0}, regular price ${moved.regularPrice ?? 0}`);
 
   // Products the walk SAW but data/store-sections.ts left out stop being
   // tracked now. Before the missing set is read, so they are not mistaken for

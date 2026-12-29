@@ -6,7 +6,7 @@ import { STORE_LIST, storeCountWord } from "../lib/stores";
 import { lisbonDate, lisbonDayMonth } from "../lib/dates";
 import { LOG_KEEP_DAYS, logsToPrune } from "./log-retention";
 import { MAX_CHARS, failedChecks } from "./check-log";
-import { closeSync, mkdtempSync, existsSync, openSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { closeSync, linkSync, mkdtempSync, existsSync, openSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { judgeRobots, looksLikeRobots } from "./robots-copies";
@@ -14,6 +14,7 @@ import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../generated/prisma/client";
 import { backupPlan, weekOf } from "./backup-keeping";
 import { writeBackup } from "./backup-writing";
+import { copiesIn, historyLost } from "./check-history";
 import { diskVerdict, freeDiskGb } from "./disk-space";
 import { isPriceAlarm, largeChanges } from "./check-prices";
 import { newProblems } from "./validate-comparisons";
@@ -176,6 +177,7 @@ export async function verifyReports(): Promise<number> {
   verifyRobotsHeld();
   verifyBackupsKept();
   await verifyBackupsRead();
+  await verifyHistoryKept();
   verifyPriceJumps();
   verifyOddKindsMemory();
 
@@ -287,6 +289,72 @@ async function verifyBackupsRead() {
   check("little free disk is reported, enough is not, and an unknown amount never stops the night",
     !diskVerdict(9.9).ok && diskVerdict(10).ok && !diskVerdict(null).ok && freeDiskGb(path.join(os.tmpdir(), "zzrep-no-such-folder")) === null);
   check("the free disk of this machine can be read", (freeDiskGb(".") ?? 0) > 0);
+}
+
+/** No product, price, name or category a backup holds may be missing from the database (29 December 2026). */
+async function verifyHistoryKept() {
+  console.log("\n  history: what a backup holds is still in the database");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "zzrep-history-"));
+  const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: `file:${path.join(dir, "live.db")}` }) });
+  const run = async (...sql: string[]) => {
+    for (const s of sql) await db.$executeRawUnsafe(s);
+  };
+  try {
+    await run(
+      "CREATE TABLE CatalogueProduct (id TEXT PRIMARY KEY, store TEXT, storeProductId TEXT, name TEXT, categoryPath TEXT, supersededById TEXT)",
+      "CREATE TABLE CataloguePrice (id TEXT PRIMARY KEY, productId TEXT, price REAL, firstSeenAt TEXT, lastSeenAt TEXT)",
+      "CREATE TABLE PageChange (id TEXT PRIMARY KEY, store TEXT, storeProductId TEXT, field TEXT, before TEXT, after TEXT)",
+      "CREATE TABLE PriceSnapshot (id TEXT PRIMARY KEY, price REAL)",
+      "INSERT INTO CatalogueProduct VALUES ('p1','AUCHAN','1','Atum','Conservas',NULL), ('p2','AUCHAN','2','Arroz','Mercearia',NULL), ('p3','AUCHAN','3','Arroz','Mercearia',NULL)",
+      "INSERT INTO CataloguePrice VALUES ('a','p1',1.99,'2026-10-01T00:00:00.000+00:00','2026-10-05T00:00:00.000+00:00'), ('b','p2',0.99,'2026-10-01T00:00:00.000+00:00','2026-10-05T00:00:00.000+00:00'), ('c','p3',NULL,'2026-10-06T00:00:00.000+00:00','2026-10-07T00:00:00.000+00:00')",
+      "INSERT INTO PageChange VALUES ('x','AUCHAN','1','name','Atum velho','Atum')",
+      "INSERT INTO PriceSnapshot VALUES ('s', 1.5)"
+    );
+    const copy = path.join(dir, "nightly-2026-10-05-00-05.db");
+    await run(`VACUUM INTO '${copy.replace(/'/g, "''")}'`);
+    /** Makes the changes, asks what was lost, and puts everything back. */
+    const after = async (...sql: string[]) => {
+      await run("BEGIN");
+      await run(...sql);
+      await run("COMMIT");
+      const lost = (await historyLost(db, copy)).map((l) => `${l.count} ${l.what}`).join("; ");
+      await run(`ATTACH '${copy.replace(/'/g, "''")}' AS good`);
+      for (const t of ["CatalogueProduct", "CataloguePrice", "PageChange", "PriceSnapshot"]) await run(`DELETE FROM main.${t}`, `INSERT INTO main.${t} SELECT * FROM good.${t}`);
+      await run("DETACH good");
+      return lost;
+    };
+    const kept = {
+      "an ordinary night": await after("UPDATE CataloguePrice SET lastSeenAt = '2026-10-06T00:00:00.000+00:00' WHERE id = 'a'", "INSERT INTO CataloguePrice VALUES ('d','p2',1.09,'2026-10-06T00:00:00.000+00:00','2026-10-06T00:00:00.000+00:00')"),
+      "a new name and category, the old ones recorded": await after("UPDATE CatalogueProduct SET name = 'Atum novo', categoryPath = 'Peixe' WHERE id = 'p1'", "INSERT INTO PageChange VALUES ('y','AUCHAN','1','name','Atum','Atum novo'), ('z','AUCHAN','1','shelf','Conservas','Peixe')"),
+      "a product given a new number": await after("UPDATE CataloguePrice SET productId = 'p3' WHERE productId = 'p2'", "UPDATE CatalogueProduct SET supersededById = 'p3', storeProductId = '2~retired-2026-10-06' WHERE id = 'p2'"),
+      "two records of one product joined": await after("UPDATE CatalogueProduct SET supersededById = 'p3' WHERE id = 'p2'", "DELETE FROM CataloguePrice WHERE id = 'b'", "INSERT INTO CataloguePrice VALUES ('e','p3',0.99,'2026-09-30T00:00:00.000+00:00','2026-10-08T00:00:00.000+00:00')"),
+    };
+    for (const [what, lost] of Object.entries(kept)) check(`nothing lost: ${what}`, lost === "", lost);
+    const cases: [string, string, string[]][] = [
+      ["a product", "1 product(s) gone", ["DELETE FROM CatalogueProduct WHERE id = 'p1'"]],
+      ["a price line", "1 price line(s) gone or changed", ["DELETE FROM CataloguePrice WHERE id = 'a'"]],
+      ["a line with no price", "1 price line(s) gone or changed", ["DELETE FROM CataloguePrice WHERE id = 'c'"]],
+      ["a price written over", "1 price line(s) gone or changed", ["UPDATE CataloguePrice SET price = 2.49 WHERE id = 'a'"]],
+      ["the first days of a price", "1 price line(s) gone or changed", ["UPDATE CataloguePrice SET firstSeenAt = '2026-10-03T00:00:00.000+00:00' WHERE id = 'a'"]],
+      ["a joined product's other price", "1 price line(s) gone or changed", ["UPDATE CatalogueProduct SET supersededById = 'p3' WHERE id = 'p2'", "DELETE FROM CataloguePrice WHERE id = 'b'", "INSERT INTO CataloguePrice VALUES ('e','p3',0.89,'2026-09-30T00:00:00.000+00:00','2026-10-08T00:00:00.000+00:00')"]],
+      ["a recorded change", "1 recorded change(s) gone", ["DELETE FROM PageChange"]],
+      ["an older daily price", "1 older daily price(s) gone", ["DELETE FROM PriceSnapshot"]],
+      ["a name written over", "1 old name(s) not kept", ["UPDATE CatalogueProduct SET name = 'Atum novo' WHERE id = 'p1'"]],
+      ["a category emptied", "1 old categor(ies) not kept", ["UPDATE CatalogueProduct SET categoryPath = NULL WHERE id = 'p1'"]],
+    ];
+    for (const [what, expected, sql] of cases) {
+      const lost = await after(...sql);
+      check(`reported: ${what}`, lost === expected, lost);
+    }
+    writeFileSync(path.join(dir, "weekly-2026-09-28.db"), "not a database, only words ".repeat(400));
+    const broken = await historyLost(db, path.join(dir, "weekly-2026-09-28.db")).then(() => "compared", (e: Error) => e.message);
+    check("a copy that cannot be read is an error, and the next one is still compared", broken !== "compared" && (await after()) === "");
+    linkSync(copy, path.join(dir, "weekly-2026-10-05.db"));
+    check("every backup is compared, oldest first, one under two names once", copiesIn(dir).join() === "weekly-2026-09-28.db,nightly-2026-10-05-00-05.db", copiesIn(dir).join());
+  } finally {
+    await db.$disconnect();
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /** Prices that double or halve (assumption 8.4). */

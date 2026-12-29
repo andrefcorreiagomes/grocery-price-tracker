@@ -159,25 +159,34 @@ export function changedFields(before: PageFields, after: PageFields): { field: s
 }
 
 /**
+ * What Auchan's collection keeps of each change. Name and shelf decide a moved
+ * product's kind (src/lib/kind-shelf.ts); promotion and regular price since 29
+ * December 2026: without them the history has every price paid, but not whether
+ * it was an offer. The price itself is in CataloguePrice; its sitemap is not tested.
+ */
+export const AUCHAN_FIELDS = ["name", "shelf", "promotion", "regularPrice"] as const;
+
+/**
  * Record what changed on every page this run read (lastSeenAt = seenAt),
  * against the fields before the run. A product new tonight has nothing to
  * compare with and is skipped. Returns the count per field.
  *
- * `fields`: only these (Auchan's nightly keeps "shelf" and "name", which decide
- * a moved product's kind, src/lib/kind-shelf.ts; its sitemap is not tested).
+ * `fields`: only these (AUCHAN_FIELDS). `recordedAt`: the moment to write on the
+ * change, when it is not the run's (Auchan's second reading, reread-auchan.ts).
  */
 export async function recordPageChanges(
   store: Store,
   before: Map<string, PageFields>,
   seenAt: Date,
-  fields?: (keyof PageFields)[]
+  fields?: readonly (keyof PageFields)[],
+  recordedAt: Date = seenAt
 ): Promise<Record<string, number>> {
   const read = await prisma.catalogueProduct.findMany({ where: { store, lastSeenAt: seenAt }, select: SELECT });
   const rows: { store: string; storeProductId: string; field: string; before: string | null; after: string | null; seenAt: Date }[] = [];
   for (const r of read) {
     const was = before.get(r.storeProductId);
     if (!was) continue;
-    for (const c of changedFields(was, fieldsOf(r))) if (!fields || (fields as string[]).includes(c.field)) rows.push({ store, storeProductId: r.storeProductId, ...c, seenAt });
+    for (const c of changedFields(was, fieldsOf(r))) if (!fields || (fields as readonly string[]).includes(c.field)) rows.push({ store, storeProductId: r.storeProductId, ...c, seenAt: recordedAt });
   }
   await inSlices(rows, (slice) => prisma.pageChange.createMany({ data: slice }));
   const counts: Record<string, number> = {};

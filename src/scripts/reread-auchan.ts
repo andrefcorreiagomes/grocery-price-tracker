@@ -2,13 +2,14 @@ import { prisma } from "../lib/db";
 import { failedPageVerdict, fetchPage, requireCrawlerContact, StoreRefusingError } from "../scrapers/http";
 import { secondAnswer, SECOND_READING_SIGN, type Risen, type SecondAnswer } from "../scrapers/crawl/auchan-second-reading";
 import { recordPrices } from "../scrapers/crawl/price-history";
+import { AUCHAN_FIELDS, pageFieldsBefore, recordPageChanges } from "../scrapers/crawl/sitemap-dates";
 
 /**
  * `npm run reread:auchan`: open again the pages of the Auchan products whose
  * price rose last night, and take the lower price where the offer is back
  * (src/scrapers/crawl/auchan-second-reading.ts says why, and what is believed).
  *
- *   npm run reread:auchan                      # the nightly's last step before the backup
+ *   npm run reread:auchan                      # in the nightly, after the crawls and their checks
  *   npm run reread:auchan -- --dry-run         # opens the pages, writes nothing
  *   npm run reread:auchan -- --limit=20
  *
@@ -74,6 +75,7 @@ async function main() {
     }
   }
   if (!dryRun && lower.length > 0) {
+    const fieldsBefore = await pageFieldsBefore("AUCHAN");
     // lastSeenAt stays the night's: it says which products the night's run saw.
     await prisma.$transaction(
       lower.map(({ p, a }) =>
@@ -90,6 +92,7 @@ async function main() {
       lower.map(({ p, a }) => ({ productId: p.id, price: a.price, availability: "for_sale" as const, availabilitySign: SECOND_READING_SIGN })),
       readAt
     );
+    await recordPageChanges("AUCHAN", fieldsBefore, night.run, AUCHAN_FIELDS, readAt);
   }
 
   const count = (k: SecondAnswer["kind"]) => answers.filter((x) => x.a.kind === k).length;
