@@ -598,8 +598,11 @@ export function renderReport(report: DailyReport, options: RenderOptions = {}): 
             (d.verdictPrevTotal === null
               ? "  (no previous run to compare)"
               : `  (was ${d.verdictPrevTotal.toLocaleString()}, ${signedPercent(d.verdictNotFood + d.verdictDead, d.verdictPrevTotal)})`),
-          ...(d.verdictShrank
-            ? ["    !! this table shrank - it should only ever grow, so rows left a table nothing deletes from"]
+          ...(d.verdictMovedToFood > 0
+            ? [`    ${d.verdictMovedToFood.toLocaleString()} other(s) turned out to be food tonight and moved to the catalogue`]
+            : []),
+          ...(d.verdictMissing > 0
+            ? [`    !! ${d.verdictMissing.toLocaleString()} more left without becoming food - rows were lost`]
             : []),
         ],
         explain

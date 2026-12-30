@@ -129,12 +129,14 @@ export interface CheckTotalsChange extends CheckTotals {
   previousTotal: number | null;
   /** signed change against the previous run, null when nothing to compare */
   percent: number | null;
+  /** rows that left tonight because their product turned out to be food (clearChecks) */
+  movedToFood: number;
   /**
-   * True when the table SHRANK. ProductCheck only ever grows in normal
-   * operation, so a fall is not slow drift to warn about later - it means rows
-   * left a table nothing deletes from, which is worth flagging at once.
+   * How far the table fell beyond the rows clearChecks moved out; 0 on a normal
+   * night. Those are the only rows that may leave, so anything above 0 is rows
+   * lost, which is worth flagging at once.
    */
-  shrank: boolean;
+  missing: number;
 }
 
 /**
@@ -144,7 +146,8 @@ export interface CheckTotalsChange extends CheckTotals {
  */
 export function compareCheckTotals(
   now: CheckTotals,
-  previous: CheckTotals | null
+  previous: CheckTotals | null,
+  movedToFood: number
 ): CheckTotalsChange {
   const previousTotal = previous?.total ?? null;
   const percent =
@@ -155,7 +158,8 @@ export function compareCheckTotals(
     ...now,
     previousTotal,
     percent,
-    shrank: previousTotal !== null && now.total < previousTotal,
+    movedToFood,
+    missing: previousTotal === null ? 0 : Math.max(0, previousTotal - movedToFood - now.total),
   };
 }
 

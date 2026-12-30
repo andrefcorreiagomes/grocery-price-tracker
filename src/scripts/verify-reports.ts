@@ -70,6 +70,29 @@ function verifyRendering() {
   check("the notes no longer cite sections Continente removed", !/Bio e Saud|Frescos/.test(full), (full.match(/.{30}(Bio e Saud|Frescos).{30}/) ?? [""])[0]);
   check("the data quality counts products on sale", full.includes("17136 products on sale"));
 
+  // Products that turned out to be food leave ProductCheck. Until 30 December
+  // 2026 that alone was reported as rows lost, on seven nights.
+  const discovered = (moved: number, missing: number) =>
+    renderReport(
+      base({
+        discovery: {
+          sitemapEntries: 0, sitemapPrevious: null, sitemapBaselineAt: null, sitemapLastRun: null, sitemapTrusted: true,
+          sitemapDistrust: null, sitemapAccepted: null, sitemapFiles: 0, sitemapFilesPrevious: null, sitemapPerFile: [],
+          sitemapFileWarnings: [], sitemapUnparseable: 0, sitemapUnparseableSamples: [], examined: 0, rechecked: 110,
+          verdictNotFood: 54653, verdictDead: 32639, verdictPrevTotal: 87304, verdictMovedToFood: moved, verdictMissing: missing,
+          newFood: [], newFoodCount: moved, unexaminedRemaining: 0, nightsToComplete: 0, deadStillListed: null,
+          droppedFromSitemap: [], droppedFromSitemapCount: 0, delistedNow: [], delistedNowCount: 0, recategorised: [],
+          recategorisedCount: 0, unreachable: 0,
+        },
+      }),
+      { explain: true }
+    );
+  const movedOnly = discovered(52, 0);
+  check("products that became food are said to have moved, not to be lost",
+    movedOnly.includes("52 other(s) turned out to be food tonight") && !movedOnly.includes("rows were lost"));
+  const lost = discovered(52, 7);
+  check("rows that really are lost are still reported", lost.includes("!! 7 more left without becoming food - rows were lost"));
+
   const grid = renderReport(
     base({
       store: "AUCHAN",

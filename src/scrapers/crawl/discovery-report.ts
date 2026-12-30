@@ -79,8 +79,10 @@ export interface DiscoveryExtras {
   verdictDead: number;
   /** the ProductCheck total at the previous run, for run-over-run comparison */
   verdictPrevTotal: number | null;
-  /** true when ProductCheck shrank since the previous run - a real anomaly */
-  verdictShrank: boolean;
+  /** rows that left ProductCheck tonight because their product is food */
+  verdictMovedToFood: number;
+  /** rows ProductCheck lost beyond those - a real anomaly when above 0 */
+  verdictMissing: number;
   /** ids that turned out to be food and entered the catalogue */
   newFood: ProductNote[];
   newFoodCount: number;

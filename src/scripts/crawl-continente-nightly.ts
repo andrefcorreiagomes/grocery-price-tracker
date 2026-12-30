@@ -474,6 +474,7 @@ async function main() {
 
   const newFood: ProductNote[] = [];
   let examine: Awaited<ReturnType<typeof fetchProducts>> | null = null;
+  let leftChecks = 0;
 
   if (examineTargets.length > 0) {
     console.log(`\nphase 3: examining ${examineTargets.length.toLocaleString()} unknown or stale ids`);
@@ -516,7 +517,7 @@ async function main() {
     await recordChecks(STORE, checks, seenAt);
     // A re-checked verdict whose product is now food: it has just entered the
     // catalogue, so its old verdict goes.
-    const leftChecks = await clearChecks(STORE, newFood.map((f) => f.storeProductId));
+    leftChecks = await clearChecks(STORE, newFood.map((f) => f.storeProductId));
     if (leftChecks > 0) console.log(`  ${leftChecks} earlier verdict(s) cleared: those products are food now`);
     await recordDead(STORE, deadCatalogue, seenAt);
     await recordRecategorised(STORE, nonFoodCatalogue, seenAt);
@@ -657,7 +658,7 @@ async function main() {
   const catalogueByStore = compareSizes(sizesNow, sizesBefore);
 
   const totals = await checkTotals(STORE);
-  const checkChange = compareCheckTotals(totals, await previousCheckTotals(STORE, seenAt));
+  const checkChange = compareCheckTotals(totals, await previousCheckTotals(STORE, seenAt), leftChecks);
   const delistedNotes: ProductNote[] = delisted.slice(0, SAMPLE).map((id) => ({
     storeProductId: id,
     name: catalogue.find((c) => c.storeProductId === id)?.name ?? id,
@@ -689,7 +690,8 @@ async function main() {
     verdictNotFood: totals.notFood,
     verdictDead: totals.dead,
     verdictPrevTotal: checkChange.previousTotal,
-    verdictShrank: checkChange.shrank,
+    verdictMovedToFood: checkChange.movedToFood,
+    verdictMissing: checkChange.missing,
     newFood: newFood.slice(0, SAMPLE),
     newFoodCount: newFood.length,
     unexaminedRemaining: remaining,
@@ -831,11 +833,11 @@ async function main() {
     if (reason) report = escalate(report, "FAIL", reason);
   }
 
-  if (checkChange.shrank) {
+  if (checkChange.missing > 0) {
     report = escalate(
       report,
       "WARN",
-      `ProductCheck shrank from ${checkChange.previousTotal?.toLocaleString()} to ${checkChange.total.toLocaleString()} - rows left a table nothing deletes from`
+      `ProductCheck lost ${checkChange.missing.toLocaleString()} row(s): from ${checkChange.previousTotal?.toLocaleString()} to ${checkChange.total.toLocaleString()}, though only ${checkChange.movedToFood.toLocaleString()} moved to the catalogue as food`
     );
   }
 
