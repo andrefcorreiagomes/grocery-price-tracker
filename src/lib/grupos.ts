@@ -494,6 +494,17 @@ export interface NamedGroup {
   gap: number;
   /** the cheaper chain, or both on a tie - the answer the row exists to give */
   winners: string[];
+  /**
+   * The stores where we found no such product. Not the same as one that has it
+   * out of stock: the store may well sell it, and the page must not say it does
+   * not (Pingo Doce publishes no barcodes, so many are never found there).
+   */
+  notFound: string[];
+}
+
+/** The stores of `asked` with no member in a same-product group. Pure. */
+export function storesNotFound(members: { store: string }[], asked: readonly string[]): string[] {
+  return asked.filter((s) => !members.some((m) => m.store === s));
 }
 
 export interface NamedGroups {
@@ -624,6 +635,7 @@ export async function getNamedGroups(
       cells,
       gap: Math.max(...prices) - Math.min(...prices),
       winners: cheapestStores(cells),
+      notFound: storesNotFound(members, stores),
     });
   }
 

@@ -7,7 +7,7 @@ import { renderReport } from "../scrapers/crawl/render-report";
 import { stripAccents } from "../lib/text";
 import { productSitemapsFromIndex } from "../scrapers/crawl/pingodoce-sitemap";
 import { adminEnabled } from "../lib/admin";
-import { currentSince, MAX_NAMED_GROUPS, STALE_AFTER_DAYS } from "../lib/grupos";
+import { currentSince, MAX_NAMED_GROUPS, STALE_AFTER_DAYS, storesNotFound } from "../lib/grupos";
 import {
   cheapestPerStore,
   cheapestStores,
@@ -251,6 +251,10 @@ function verifyComparison(): number {
     "not a blank, and not a zero"
   );
   check("and the two that have it are priced", cheapestStores(pair).join() === "AUCHAN");
+  // Until 31 December 2026 the page said "Indisponível" there, as if the store
+  // had none. One that has it out of stock still says so.
+  check("the page says we did not find it there, not that the store has none",
+    storesNotFound([{ store: "AUCHAN" }, { store: "PINGO_DOCE" }], ["CONTINENTE", "PINGO_DOCE", "AUCHAN"]).join() === "CONTINENTE");
 
   // A tie names every store in it. Naming only the first highlighted
   // Continente alone where all three sold cooking oil at EUR 1.55 a litre.

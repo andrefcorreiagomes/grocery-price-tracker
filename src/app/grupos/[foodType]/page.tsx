@@ -72,7 +72,16 @@ function whyNoneCompared(named: NamedGroups): string {
  * not rare: about a tenth of Continente's products give no size (91% do,
  * 22 October 2026).
  */
-function StoreCell({ cell, unit, best }: { cell: Cell; unit: string; best: boolean }) {
+function StoreCell({ cell, unit, best, notFound = false }: { cell: Cell; unit: string; best: boolean; notFound?: boolean }) {
+  // In "the same product" only: we found no such product at this store. That is
+  // about our search, not the store's stock, so it is not "Indisponível".
+  if (notFound) {
+    return (
+      <div className={styles.cell}>
+        <span className={styles.absent}>Não encontrámos este produto</span>
+      </div>
+    );
+  }
   if (cell.kind === "not-stocked") {
     return (
       <div className={styles.cell}>
@@ -307,7 +316,7 @@ function NamedBlock({
             {stores.map((store) => (
               <div key={store} className={styles.store}>
                 <span className={styles.storeName}>{STORE_LABELS[store]}</span>
-                <StoreCell cell={g.cells.get(store) as Cell} unit={unit} best={g.winners.includes(store)} />
+                <StoreCell cell={g.cells.get(store) as Cell} unit={unit} best={g.winners.includes(store)} notFound={g.notFound.includes(store)} />
               </div>
             ))}
           </div>

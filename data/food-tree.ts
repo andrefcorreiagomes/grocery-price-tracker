@@ -102,9 +102,13 @@ export interface SubKind {
   id: string;
   label: string;
   match: RegExp;
+  /** read when no rule of the kind matches the name: the brand and the store's own shelf */
+  elsewhere?: RegExp;
 }
 
-const s = (id: string, label: string, match: RegExp): SubKind => ({ id, label, match });
+const s = (id: string, label: string, match: RegExp, elsewhere?: RegExp): SubKind => ({
+  id, label, match, ...(elsewhere && { elsewhere }),
+});
 
 /** Fresh fruit sold cut (pieces, cubes, slices, segments), not frozen, tinned, dried or juiced. */
 const CUT_FRUIT = /^(?!.*(congelad|calda|\blatas?\b|conserva|desidratad|\bsec[oa]s?\b|liofiliz|sumo|xarope|polpa|pure|compota|doce)).*(cortad|pedaco|\bcubos?\b|fatias|fatiad|rodelas|gomos|palitos)/;
@@ -375,6 +379,29 @@ export const SUB_KINDS: Record<string, SubKind[]> = {
     s("soluvel", "Solúvel", /soluvel|instant|nescafe/), // x1.48
     s("grao", "Em grão", /\bgrao\b/), // x0.88
     s("moido", "Moído", /moid/), // x0.87
+  ],
+  // By the machine they fit: a capsule for one is of no use in another, and one
+  // row for all made the pads (0.14 EUR each) the cheapest "capsule" at every
+  // chain. Measured 31 December 2026, 781 products on sale: the name says the
+  // machine for 551, Auchan's shelf or the brand for 31, and the
+  // barcode (src/lib/same-barcode.ts) for 90 of Continente's. What nothing says
+  // was read on the page or the box (data/kind-reviews.ts, batch 23); a new one
+  // that says nothing stays with no sub-kind, so it is not compared.
+  // Neo is another capsule than Dolce Gusto's, for other machines; a Dolce Gusto
+  // box with a free Neo one ("+ Oferta") is Dolce Gusto. NDG is Dolce Gusto too.
+  "cafe-capsula": [
+    s("neo", "Para Dolce Gusto Neo", /^(?!.*\+ ?oferta).*\bneo\b/, /neo.dolce.?gusto|dolce.?gusto.neo/),
+    s("tassimo", "Para Tassimo", /tassimo/),
+    s("dolce-gusto", "Para Dolce Gusto", /dolce ?-?gusto|\bn?dg\b/, /dolce.?gusto|\bdg\b/),
+    s("delta-q", "Para Delta Q", /delta ?-?q\b|\bdq\b/, /delta.?q\b/),
+    s("nespresso", "Para Nespresso", /nespress?o|\bnsp\b|\bnps\b/, /nespresso/),
+    // Systems one chain alone sells: Pingo Doce's machines (Caffitaly capsules),
+    // Continente's ("Exclusivo Continente" on the box) and Kaffa's ("SK").
+    s("pingo-doce", "Para máquinas Pingo Doce", /maquinas? pingo doce|caffitaly/),
+    s("continente", "Para máquinas Continente", /exclusivo continente/),
+    s("kaffa", "Para sistema Kaffa", /\bkaffa\b.*\bsk\b/),
+    s("senseo", "Pastilhas Senseo", /senseo/),
+    s("pastilha", "Pastilhas", /pastilha|\bpads?\b/),
   ],
   agua: [
     s("com-gas", "Com gás", /com gas|\bc ?\/ ?gas\b|gaseificad|frize|\bpedras\b|castelo/), // x1.24

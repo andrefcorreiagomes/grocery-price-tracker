@@ -43,6 +43,7 @@ export interface ClassifyRow {
   store: string;
   storeProductId: string;
   name: string;
+  brand?: string | null;
   categoryPath: string | null;
   delistedAt: Date | null;
   /** the store's own unit price's unit: "un" for teas sold per sachet */
@@ -62,7 +63,7 @@ export async function rowsToClassify() {
 function storedRows() {
   return prisma.catalogueProduct.findMany({
     select: {
-      id: true, store: true, storeProductId: true, name: true, categoryPath: true,
+      id: true, store: true, storeProductId: true, name: true, brand: true, categoryPath: true,
       packageSize: true, unit: true, price: true, delistedAt: true, shownUnitPriceUnit: true, eanNormalized: true,
       foodType: true, subKind: true, labels: true,
     },
@@ -134,7 +135,7 @@ export function kindAssignments(
     // unit price shows it at Continente and Pingo Doce.
     const type = teaFormKind(decideKind(r).id, r.name, r.shownUnitPriceUnit ?? null);
     if (!type) continue;
-    const place = reviewedTreePlace(r, { subKind: subKindOf(type, r.name), labels: labelsOf(type, r.name, r.categoryPath) });
+    const place = reviewedTreePlace(r, { subKind: subKindOf(type, r.name, r), labels: labelsOf(type, r.name, r.categoryPath) });
     places.push({ id: r.id, store: r.store, storeProductId: r.storeProductId, ean: r.eanNormalized ?? null, foodType: type, ...place });
   }
   const shared = shareByBarcode(places, LABEL_ORDER);

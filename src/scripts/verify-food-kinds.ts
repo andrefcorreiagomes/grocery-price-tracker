@@ -16,7 +16,7 @@ import { enrichment } from "../scrapers/crawl/persist";
 import { nameFromUrl } from "../scrapers/crawl/pingodoce-sitemap";
 import { correctedSize, implausiblePodSize, parseShownUnitPrice, pricedPerUnit, sizeFromUnitPrice } from "../scrapers/page-size";
 import { cheapestPerStore, comparable, ownBrandPerStore, unitsFor, type Cell, type ComparableProduct } from "../lib/comparison";
-import { showsOwnBrandRow } from "../lib/comparison-groups";
+import { comparisonGroups, shownGroups, showsOwnBrandRow } from "../lib/comparison-groups";
 import { decideKind, reviewedTreePlace } from "../lib/kind-decisions";
 import { shareByBarcode } from "../lib/same-barcode";
 import { promotionOf } from "../lib/promotion";
@@ -1745,6 +1745,31 @@ function verifyFoodTree(): number {
     capsuleCountFromName("Cápsulas de Café Intenso Int 13 Continente") === null);
   check("each pack's count comes from the right rule", itemCount("ovo", "OVOS M 12UN", 2.99, null, null) === 12 &&
     itemCount("cafe-capsula", "CAPSULAS DOLCE GUSTO ROBUSTO 30 UN", 10.49, null, null) === 30 && itemCount("arroz", "Arroz 1kg", 1, null, null) === null);
+
+  // Coffee capsules by the machine they fit, 31 December 2026: one row for all
+  // made the pads the cheapest "capsule" at every chain.
+  const cap = (name: string, elsewhere = {}) => subKindOf("cafe-capsula", name, elsewhere);
+  check("a capsule's machine is read in its name, however the store writes it",
+    cap("Cápsulas de Café Forte Nescafé Dolce Gusto") === "dolce-gusto" && cap("CÁPSULAS CAFÉ STARBUCKS NDG HAZELNUT MACHIATO 12 CAPS") === "dolce-gusto" &&
+      cap("CÁPSULAS CAFÉ TORRIÉ DQ DESCAFEINADO 10UN") === "delta-q" && cap("CÁPSULAS CAFÉ NPS LUNGO 10UN") === "nespresso" &&
+      cap("CÁPSULAS TASSIMO L'OR CAFÉ EXPRESSO FORTÍSSIMO 16UN") === "tassimo");
+  check("Neo is another capsule than Dolce Gusto's, unless it is only the free gift",
+    cap("CÁPSULAS CAFÉ SICAL SIST. NEO INTEN.8 12UN") === "neo" && cap("Cápsulas de Café Dolce Gusto Neo Sical") === "neo" &&
+      cap("Cápsulas de Café Buondi Int 8 Nescafé Dolce Gusto + Oferta Cápsulas de Café Nescafé Dolce Gusto Neo") === "dolce-gusto");
+  check("pads are not capsules, and Senseo's are not the others",
+    cap("Pastilhas de Café Intenso") === "pastilha" && cap("CAFÉ PASTILHAS SENSEO AUCHAN BAUNILHA INT.5 32UN") === "senseo");
+  const shelfOf = (last: string) => ({ categoryPath: `alimentação/mercearia/café,-chá-e-infusão/${last}` });
+  check("when the name says nothing, the brand or Auchan's shelf does; the name comes first",
+    cap("Cápsulas de Café Qalidus", { brand: "Delta Q" }) === "delta-q" &&
+      cap("CÁPSULAS CAFÉ 10UN", shelfOf("cápsulas-compatíveis-nespresso")) === "nespresso" &&
+      cap("CÁPSULAS CAFÉ 10UN", shelfOf("cápsula-delta-q-e-compatíveis")) === "delta-q" &&
+      cap("CÁPSULAS CAFÉ 10UN", shelfOf("cápsula-dolce-gusto-e-compatíveis/dg-e-compatíveis")) === "dolce-gusto" &&
+      cap("CÁPSULAS CAFÉ 10UN", shelfOf("cápsula-dolce-gusto-e-compatíveis/neo-dolce-gusto")) === "neo" &&
+      cap("CÁPSULAS TASSIMO 16UN", shelfOf("cápsulas-compatíveis-nespresso")) === "tassimo");
+  const quiet = (store: string) => ({ store, storeProductId: store, name: "Cápsulas de Café Intenso", brand: null, price: 1, packageSize: 10, unit: "un", subKind: null, labels: null });
+  check("a capsule that does not say its machine is not guessed, and is not compared",
+    cap("Cápsulas de Café Intenso Int 13 Continente", { brand: "Continente", categoryPath: "Mercearia/Café, Chá e Solúveis/Café em Cápsulas" }) === null &&
+      shownGroups(comparisonGroups("cafe-capsula", [quiet("AUCHAN"), quiet("CONTINENTE")])).length === 0);
 
   return failures - before;
 }

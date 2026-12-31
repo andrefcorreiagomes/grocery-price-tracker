@@ -241,7 +241,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Empanada de Atum Cozinha Continente",
     problem: "Priced \"3,69€/kg\" though 3,69 € is the price of one empanada (minimum 2 un = 7,38 €); read as 1 kg at 3.69 €/kg.",
     evidence: '"Quant. Mínima = 2 un 3,69€/kg 7,38€/un"; the chicken empanada beside it is "emb. 500 gr" at 3,69 €',
-    checkedOn: "2026-11-29",
+    checkedOn: "2026-12-30",
     listedSize: { packageSize: 1, unit: "kg" },
     listedPrice: 3.69, // the price on 30 November 2026
   },
@@ -259,7 +259,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Cápsulas de Café Qalidus Int 10 Delta Q",
     problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
     evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057262 is "CÁPSULAS CAFÉ DELTA Q QALIDUS 93 UN+7 UN OFERTA" at Auchan',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-31",
     listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
       packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
@@ -273,7 +273,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Cápsulas de Café EpiQ Int 14 Delta Q",
     problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
     evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057279 is "CÁPSULAS CAFÉ DELTA Q EPIQ 93 UN + 7 UN OFERTA" at Auchan',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-31",
     listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
       packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
@@ -287,7 +287,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Cápsulas de Café Mythiq Int 15 Delta Q",
     problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
     evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057286 is "CÁPSULAS DELTA Q MYTHIQ 93+7 UN" at Auchan',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-31",
     listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
       packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
@@ -301,7 +301,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Cápsulas de Café Qharacter Int 9  Delta Q",
     problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
     evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082057347 is "CÁPSULAS DELTA Q QHARACTER 93+7 UN" at Auchan',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-31",
     listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
       packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
@@ -315,7 +315,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Cápsulas de Café Uniq Int 16 Delta Q",
     problem: "Its page says emb. 93 un, the paid capsules; the box holds 93 + 7 free, 100 (Auchan, same barcode).",
     evidence: '"emb. 93 un" and "0,28€/un" beside 27,99 €; barcode 5601082061320 is "CÁPSULAS DELTA Q UNIQ PACK 93+7CAP" at Auchan',
-    checkedOn: "2026-11-30",
+    checkedOn: "2026-12-31",
     listedSize: { packageSize: 93, unit: "un" },
     trueSize: {
       packageSize: 100, unit: "un", holdsWhile: "listing-unchanged",
@@ -355,7 +355,7 @@ export const STORE_ERRORS: StoreError[] = [
     name: "Coco Fresco Biológico",
     problem: "Its page gives 0.4 kg, but its own price per kilo, 4.38 €/kg at 2.19 €, gives 0.5 kg; Continente (7137196) and Auchan (3511377) give the same Genuine Coconut 0.75 kg. Compared at 0.4 kg it was 5.48 €/kg against 2.65 €/kg.",
     evidence: 'Its page: "0.4 Kg | 4,38 €/Kg" beside 2,19 € and "1 Un" (page read 26 November 2026). Continente "Coco Fresco Biológico Genuine Coconut" 0.75 kg 1.99 €; Auchan "COCO FRESCO GENUINE COCONUT BIO 750 G" 1.99 €.',
-    checkedOn: "2026-11-26",
+    checkedOn: "2026-12-30",
     listedSize: { packageSize: 0.4, unit: "kg" },
     listedPrice: 2.19, // the price on 30 November 2026
   },

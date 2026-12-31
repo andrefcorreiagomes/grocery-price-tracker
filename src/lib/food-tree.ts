@@ -32,13 +32,22 @@ const plain = (name: string) => stripAccents(name).toLowerCase();
 /**
  * The sub-kind (cut or variety) of a product whose kind is known: the first
  * rule of that kind that matches the name. Null when the kind has no sub-kinds
- * or the name matches none of them - unknown is honest.
+ * or the name matches none of them - unknown is honest. A few rules also read
+ * the brand and the store's shelf, but only when the name says nothing: Auchan
+ * keeps a Tassimo box on its Nespresso shelf.
  */
-export function subKindOf(kind: string, name: string): string | null {
+export function subKindOf(
+  kind: string,
+  name: string,
+  elsewhere: { brand?: string | null; categoryPath?: string | null } = {}
+): string | null {
   const rules = SUB_KINDS[kind];
   if (!rules) return null;
   const n = plain(name);
-  return rules.find((r) => r.match.test(n))?.id ?? null;
+  const byName = rules.find((r) => r.match.test(n));
+  if (byName) return byName.id;
+  const around = [elsewhere.brand, elsewhere.categoryPath].map((t) => plain(t ?? ""));
+  return rules.find((r) => around.some((t) => r.elsewhere?.test(t)))?.id ?? null;
 }
 
 /**
