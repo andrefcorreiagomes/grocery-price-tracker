@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { prisma } from "../lib/db";
 import { STORE_LIST, type Store } from "../lib/stores";
+import { provenGone } from "../scrapers/crawl/auchan-health";
 import { SECOND_READING_SIGN } from "../scrapers/crawl/auchan-second-reading";
 
 /**
@@ -42,6 +43,8 @@ interface ReportFigures {
    * night of 3 November, which this check first took for a fault.
    */
   outOfStockOnPage: number;
+  /** Auchan: still on sale in our records, proved gone tonight (auchan-health.ts) */
+  provenGone: number;
   file: string;
 }
 
@@ -57,7 +60,7 @@ function reportFor(store: Store, seenAt: Date): ReportFigures | null {
     try {
       const r = JSON.parse(readFileSync(path.join("reports", file), "utf8"));
       if (Math.abs(new Date(r.runAt).getTime() - seenAt.getTime()) < 1_000) {
-        return { seen: r.catalogue.seen, prices: r.prices, outOfStockOnPage: r.gridHealth?.unavailable ?? 0, file };
+        return { seen: r.catalogue.seen, prices: r.prices, outOfStockOnPage: r.gridHealth?.unavailable ?? 0, provenGone: provenGone(r.gridHealth), file };
       }
     } catch {
       // an unreadable report is skipped; "no report" is said below
@@ -188,10 +191,12 @@ async function checkStore(store: Store) {
   const onlyLookedAt = await prisma.catalogueProduct.count({
     where: { store, delistedAt: null, lastSeenAt: { lt: first }, lastCheckedAt: { gte: first } },
   });
-  const share = onSale ? onlyLookedAt / onSale : 0;
+  const gone = Math.max(0, ...reports.map((r) => r.provenGone));
+  const share = onSale ? Math.max(0, onlyLookedAt - gone) / onSale : 0;
   say(share <= ONLY_LOOKED_AT_LIMIT,
-    `products on sale only looked at tonight, not read (gone, out of stock or not reached): ${onlyLookedAt.toLocaleString()} ` +
-      `(${(share * 100).toFixed(1)}% of ${onSale.toLocaleString()}; above ${ONLY_LOOKED_AT_LIMIT * 100}% means pages were refused or blocked)`);
+    `products on sale only looked at tonight, not read (gone, out of stock or not reached): ${onlyLookedAt.toLocaleString()}` +
+      (gone ? `, of them ${gone.toLocaleString()} proved gone; the others` : "") +
+      ` (${(share * 100).toFixed(1)}% of ${onSale.toLocaleString()}; above ${ONLY_LOOKED_AT_LIMIT * 100}% means pages were refused or blocked)`);
 }
 
 async function main() {

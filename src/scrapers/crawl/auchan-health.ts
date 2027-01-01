@@ -323,3 +323,55 @@ export function compareSegments(now: SegmentCount[], before: SegmentCount[]): Se
 
   return { appeared, vanished, firstRun: false };
 }
+
+// --- many missing products that all read "gone" ----------------------------
+
+/** Below this many pages opened, a share of "gone" says little. */
+const GONE_MIN_TRIED = 20;
+/** Share of the opened pages reading "gone" above which the page reader itself is checked (about 31% on 25 October 2026). */
+const GONE_SHARE = 0.8;
+/** Products just seen for sale that are opened for that check. */
+export const CONTROL_PAGES = 20;
+/** The night's answer, kept in its report. */
+export interface GoneControl {
+  opened: number;
+  forSale: number;
+  believed: boolean;
+}
+/** Share of them that must read as for sale: a listed product's page is not always (up to 8% of those sold by the kilo). */
+const CONTROL_READ_WELL = 0.8;
+
+/** Nearly every missing product reads as gone: a broken page reader, a protection page, or a season that ended. */
+export function nearlyAllGone(input: { opened: number; gone: number }): boolean {
+  return input.opened >= GONE_MIN_TRIED && input.gone / input.opened > GONE_SHARE;
+}
+
+/**
+ * The products to open for the check, spread evenly over the list given, so
+ * that in shelf order they come from all the shop. Pure, for the checks.
+ */
+export function controlSample<T>(seenForSale: readonly T[], size = CONTROL_PAGES): T[] {
+  if (seenForSale.length <= size) return [...seenForSale];
+  const step = seenForSale.length / size;
+  return Array.from({ length: size }, (_, i) => seenForSale[Math.floor((i + 0.5) * step)]);
+}
+
+/**
+ * Whether the "gone" answers can be believed: the same reader, at the same
+ * moment, reads products the walk has just seen for sale. On 1 January 2027
+ * Auchan took its Christmas range off, 648 of the 708 missing products read as
+ * gone, and it was true (39 of 40 opened in the afternoon). Until then such a
+ * night was always refused, and would have been every night after.
+ */
+export function goneIsBelieved(control: { opened: number; forSale: number }): boolean {
+  return control.opened >= CONTROL_PAGES && control.forSale / control.opened >= CONTROL_READ_WELL;
+}
+
+/**
+ * Products still on sale in our records that the night proved gone, so that
+ * check:saves does not take them for pages the store refused: until their third
+ * night they are looked at and not seen. 0 on a night without that proof.
+ */
+export function provenGone(report: { confirmedDead?: number; delistedNow?: number; goneControl?: GoneControl | null } | undefined): number {
+  return report?.goneControl?.believed ? Math.max(0, (report.confirmedDead ?? 0) - (report.delistedNow ?? 0)) : 0;
+}

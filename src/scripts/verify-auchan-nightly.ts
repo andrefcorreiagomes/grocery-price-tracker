@@ -2,15 +2,20 @@ import { afterLooks, notForSale, pagesToLook } from "../scrapers/crawl/auchan-li
 import { prisma } from "../lib/db";
 import { secondAnswer, type Risen } from "../scrapers/crawl/auchan-second-reading";
 import {
+  CONTROL_PAGES,
   EMPTY_CATEGORY_LIMIT,
   MISSING_LIMIT,
   TILE_MALFORMED_LIMIT,
   compareSegments,
+  controlSample,
+  goneIsBelieved,
   isEmptyCategoryStorm,
   isTileYieldCollapse,
   isTruncatedWalk,
   isUnderCollectedWalk,
   markedUnavailableReason,
+  nearlyAllGone,
+  provenGone,
   shouldConfirmAbsences,
   truncatedWalks,
   type SegmentCount,
@@ -93,10 +98,31 @@ function verifyListedGone() {
   check("the usual one in twenty is", afterLooks(state, many.map((m, i) => ({ ...m, status: i < 2 ? ("gone" as const) : ("alive" as const) })), now).believed);
 }
 
+/** Nearly every missing product reads as gone: a broken reader, or a season that ended (1 January 2027). Pure. */
+function verifyManyGone() {
+  console.log("");
+  console.log("  Auchan: nearly every missing product reads as gone");
+  check("the night of 1 January 2027 has its page reader checked", nearlyAllGone({ opened: 708, gone: 648 }));
+  check("an ordinary night does not, nor a handful of pages", !nearlyAllGone({ opened: 143, gone: 54 }) && !nearlyAllGone({ opened: 19, gone: 19 }));
+  const list = Array.from({ length: 17_689 }, (_, i) => i);
+  const sample = controlSample(list);
+  check("20 different products, from the start of the list to its end",
+    new Set(sample).size === CONTROL_PAGES && sample[0] < 1_000 && sample[CONTROL_PAGES - 1] > 16_600);
+  check("a short list is opened whole", controlSample([1, 2, 3]).length === 3);
+  check("products for sale that read well: the others are gone", goneIsBelieved({ opened: 20, forSale: 20 }) && goneIsBelieved({ opened: 20, forSale: 16 }));
+  check("products for sale that read badly: nothing is believed", !goneIsBelieved({ opened: 20, forSale: 0 }) && !goneIsBelieved({ opened: 20, forSale: 15 }));
+  check("too few products for sale to tell: nothing is believed", !goneIsBelieved({ opened: 3, forSale: 3 }) && !goneIsBelieved({ opened: 0, forSale: 0 }));
+  const night = { confirmedDead: 648, delistedNow: 30 };
+  check("the saving check sets aside those proved gone and still held", provenGone({ ...night, goneControl: { opened: 20, forSale: 20, believed: true } }) === 618);
+  check("and none on a night not believed, or without the check",
+    provenGone({ ...night, goneControl: { opened: 20, forSale: 2, believed: false } }) === 0 && provenGone(night) === 0 && provenGone(undefined) === 0);
+}
+
 export async function verifyAuchanNightly(): Promise<number> {
   failures = 0;
   await cleanup();
   verifyListedGone();
+  verifyManyGone();
 
   // --- the four grid guards, pure ------------------------------------------
   console.log("  guards (pure predicates)");

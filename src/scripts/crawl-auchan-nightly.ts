@@ -25,10 +25,13 @@ import { catalogueSizes, compareSizes, previousSizes } from "../scrapers/crawl/c
 import { churnCatastropheReason, isPriceChurnStorm, priceAlarmBase } from "../scrapers/crawl/reidentification";
 import {
   compareSegments,
+  controlSample,
+  goneIsBelieved,
   isEmptyCategoryStorm,
   isTileYieldCollapse,
   isUnderCollectedWalk,
   markedUnavailableReason,
+  nearlyAllGone,
   shouldConfirmAbsences,
   tileHealthReasons,
   truncatedWalks,
@@ -71,10 +74,6 @@ import { RUNS_BEFORE_ACCEPTING, judgeSitemap } from "../scrapers/crawl/sitemap-t
  */
 
 const STORE = "AUCHAN" as const;
-/** Below this many pages opened, a share of "gone" says little. */
-const AUCHAN_GONE_MIN_TRIED = 20;
-/** Share of opened pages reading "gone" above which the night is not believed (about 31% on 25 October 2026). */
-const AUCHAN_GONE_SHARE = 0.8;
 /** The nightly always walks the union of root and the departments. */
 const MODE: AuchanCrawlMode = "full";
 
@@ -287,6 +286,7 @@ async function main() {
   const unlisted: string[] = [];
   let sitemapState: SitemapState | null = null;
   let catastrophe: string | null = null;
+  let goneControl: { opened: number; forSale: number } | null = null;
 
   if (skipConfirmation) {
     console.log(
@@ -328,12 +328,25 @@ async function main() {
     // That share is of every product held (about 17,900), while only the few
     // dozen missing from the walk are opened, so it could never fire (assumption
     // 4.19, the audit of 25 October 2026). Judged on the pages actually opened:
-    // normally about a third answer gone; nearly all of them at once means a
-    // protection page or a broken page reader, not a store emptying its shelves.
-    if (!catastrophe && toConfirm.length >= AUCHAN_GONE_MIN_TRIED && confirmedDead.length / toConfirm.length > AUCHAN_GONE_SHARE) {
-      catastrophe =
-        `${confirmedDead.length} of the ${toConfirm.length} product pages opened read as gone ` +
-        `(more than ${AUCHAN_GONE_SHARE * 100}%) - a page reader or protection page, not turnover; nothing delisted tonight`;
+    // normally about a third answer gone. Nearly all of them at once is a
+    // protection page, a broken page reader, or the end of a season: products
+    // the walk has just seen for sale tell which (auchan-health.ts).
+    if (!catastrophe && nearlyAllGone({ opened: toConfirm.length, gone: confirmedDead.length })) {
+      const forSale = await prisma.catalogueProduct.findMany({
+        where: { store: STORE, delistedAt: null, lastSeenAt: seenAt, unavailableAt: null, price: { not: null } },
+        select: { url: true },
+        orderBy: [{ categoryPath: "asc" }, { storeProductId: "asc" }],
+      });
+      goneControl = { opened: 0, forSale: 0 };
+      for (const p of controlSample(forSale)) {
+        goneControl.opened++;
+        if ((await classifyAuchanPage(p.url)).status === "alive") goneControl.forSale++;
+      }
+      const facts =
+        `${confirmedDead.length} of the ${toConfirm.length} product pages opened read as gone, ` +
+        `and ${goneControl.forSale} of ${goneControl.opened} products just seen for sale read as for sale`;
+      if (goneIsBelieved(goneControl)) console.log(`  ${facts}: the store really withdrew them`);
+      else catastrophe = `${facts} - a page reader or protection page, not turnover; nothing delisted tonight`;
     }
     if (catastrophe) {
       console.log(`  !! ${catastrophe}`);
@@ -419,6 +432,7 @@ async function main() {
     segmentsVanished: segmentDiff.vanished.map((s) => ({ segment: s.segment, count: s.count })),
     segmentsAreBaseline: segmentDiff.firstRun,
     confirmedDead: confirmedDead.length,
+    goneControl: goneControl && { ...goneControl, believed: catastrophe === null },
     delistedNow: delisted.length,
     delistedSamples: delisted.slice(0, SAMPLE).map((id) => ({ storeProductId: id, name: nameOf.get(id) ?? id })),
     unavailable: unavailable.length,
@@ -573,6 +587,14 @@ async function main() {
     );
   }
   if (catastrophe) report = escalate(report, "FAIL", catastrophe);
+  else if (goneControl) {
+    report = escalate(
+      report,
+      "WARN",
+      `${confirmedDead.length.toLocaleString()} of the ${toConfirm.length.toLocaleString()} missing products are gone, far more than usual, and the page reader works ` +
+        `(${goneControl.forSale} of ${goneControl.opened} products just seen for sale read well): the store withdrew them, as at the end of a season`
+    );
+  }
   if (movedOut.refused) report = escalate(report, "FAIL", movedOut.refused);
   for (const reason of tileHealthReasons(tileHealth)) report = escalate(report, "FAIL", reason);
   {

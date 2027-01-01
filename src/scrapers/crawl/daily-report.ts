@@ -1,6 +1,7 @@
 import { prisma } from "../../lib/db";
 import type { Store } from "@/lib/stores";
 import { megabytes, totalStats, type HostStats } from "../http";
+import type { GoneControl } from "./auchan-health";
 import type { CategoryAudit } from "./continente-categories";
 import type { PriceHistorySummary } from "./price-history";
 import { SAMPLE, type CategoryResult } from "./types";
@@ -300,6 +301,8 @@ export interface GridHealthExtras {
   // phase 2: turning absence into a confirmed fact, one product page at a time
   /** missing products whose page returned 404/410 and advanced their dead count */
   confirmedDead: number;
+  /** when nearly all of them read as gone: products just seen for sale, opened to check the page reader (auchan-health.ts) */
+  goneControl?: GoneControl | null;
   /** of those, how many reached the third dead night and were delisted */
   delistedNow: number;
   delistedSamples: ProductNote[];
